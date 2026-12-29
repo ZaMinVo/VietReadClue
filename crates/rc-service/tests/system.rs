@@ -48,3 +48,81 @@ fn missing_cli_and_later_engines_are_reported_as_such() {
     let set_key = engines.set_api_key(EngineId::Codex, "sk-test".into());
     assert_eq!(set_key.unwrap_err().kind, ErrorKind::NotInThisBuild);
 }
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+mod cli {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+    use std::path::{Path, PathBuf};
+    use std::process::Command as Shell;
+
+    fn fake(folder: &Path) -> PathBuf {
+        let path = folder.join("claude");
+        std::fs::write(
+            &path,
+            r#"#!/bin/sh
+here="${0%/*}"
+case "$*" in
+  'auth status --json') if [ -f "$here/in" ]; then echo '{"loggedIn":true}'; else echo '{"loggedIn":false}'; exit 1; fi ;;
+  'auth login') touch "$here/in" ;;
+  'auth logout') rm -f "$here/in" ;;
+  *) exit 9 ;;
+esac
+"#,
+        )
+        .unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o700)).unwrap();
+        path
+    }
+
+    #[test]
+    fn cli_sign_in_and_out_through_system_engines() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = fake(folder.path());
+        let engines = SystemEngines::new(Arc::new(MemoryStore::default()), Some(path), None)
+            .with_terminal(Arc::new(|script: &Path| {
+                Shell::new("/bin/sh").arg(script).status().map(drop)
+            }));
+        let cancel = CancelFlag::default();
+        let id = EngineId::ClaudeCode;
+        assert_eq!(engines.state(id, &cancel), EngineState::SignedOut);
+
+        let mut prompts = Vec::new();
+        engines
+            .sign_in(id, &cancel, &mut |p| prompts.push(p))
+            .unwrap();
+        assert_eq!(prompts, [SignInPrompt::Terminal]);
+        assert_eq!(engines.state(id, &cancel), EngineState::Ready);
+
+        engines.sign_out(id).unwrap();
+        assert_eq!(engines.state(id, &cancel), EngineState::SignedOut);
+    }
+
+    #[test]
+    fn cli_is_looked_up_again_until_it_is_installed() {
+        let folder = tempfile::tempdir().unwrap();
+        let expected = folder.path().join("claude");
+        let engines = SystemEngines::new(Arc::new(MemoryStore::default()), None, None).with_finder(
+            Arc::new(move |_| expected.exists().then(|| expected.clone())),
+        );
+        let cancel = CancelFlag::default();
+        let id = EngineId::ClaudeCode;
+        assert_eq!(engines.state(id, &cancel), EngineState::NotInstalled);
+        fake(folder.path());
+        assert_eq!(engines.state(id, &cancel), EngineState::SignedOut);
+    }
+
+    #[test]
+    fn sign_in_without_a_cli_says_it_is_missing() {
+        let engines = SystemEngines::new(Arc::new(MemoryStore::default()), None, None);
+        let cancel = CancelFlag::default();
+        for id in [EngineId::ClaudeCode, EngineId::Codex] {
+            let failed = engines.sign_in(id, &cancel, &mut |_| {}).unwrap_err();
+            assert!(matches!(failed, rc_ai::AiFailure::App(e) if e.kind == ErrorKind::CliMissing));
+            assert_eq!(
+                engines.sign_out(id).unwrap_err().kind,
+                ErrorKind::CliMissing
+            );
+        }
+    }
+}

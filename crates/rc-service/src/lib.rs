@@ -17,7 +17,9 @@ use rc_ai::{AiFailure, CancelFlag, Engine};
 use rc_contract::*;
 
 use store::Store;
-pub use system::SystemEngines;
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+pub use system::Finder;
+pub use system::{SystemEngines, Terminal};
 
 /// Phần chạm tới CLI, API và kho khóa. Mọi hàm đều chạy ngoài luồng giao diện.
 pub trait Engines: Send + Sync {

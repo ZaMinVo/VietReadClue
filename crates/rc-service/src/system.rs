@@ -1,7 +1,9 @@
 //! `Engines` của app thật: khóa API trong kho khóa, CLI theo đường dẫn nơi gọi tìm được.
 
-use std::path::PathBuf;
+use std::io;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
 use rc_ai::api::{ApiEngine, MODEL, usable_key};
 use rc_ai::secrets::{Keychain, SecretStore};
@@ -11,10 +13,39 @@ use secrecy::ExposeSecret;
 
 use crate::{Engines, error};
 
+/// Mở tệp lệnh đăng nhập cho người dùng.
+pub type Terminal = Arc<dyn Fn(&Path) -> io::Result<()> + Send + Sync>;
+
+/// Tìm CLI khi nơi gọi không chỉ đường dẫn.
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+pub type Finder = Arc<dyn Fn(rc_ai::cli::CliKind) -> Option<PathBuf> + Send + Sync>;
+
+/// Thời gian chờ người dùng đăng nhập xong.
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+const SIGN_IN_LIMIT: Duration = Duration::from_secs(300);
+
 pub struct SystemEngines {
     secrets: Arc<dyn SecretStore>,
     claude: Option<PathBuf>,
     codex: Option<PathBuf>,
+    terminal: Terminal,
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    finder: Option<Finder>,
+}
+
+fn open_terminal(script: &Path) -> io::Result<()> {
+    if !cfg!(target_os = "macos") {
+        return Err(io::ErrorKind::Unsupported.into());
+    }
+    let status = std::process::Command::new("/usr/bin/open")
+        .args(["-a", "Terminal"])
+        .arg(script)
+        .status()?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(io::Error::other("open"))
+    }
 }
 
 impl SystemEngines {
@@ -28,12 +59,30 @@ impl SystemEngines {
             secrets,
             claude,
             codex,
+            terminal: Arc::new(open_terminal),
+            #[cfg(any(target_os = "macos", target_os = "linux"))]
+            finder: None,
         }
     }
 
-    /// Như `new`, với khóa API nằm trong Keychain.
+    pub fn with_terminal(mut self, terminal: Terminal) -> Self {
+        self.terminal = terminal;
+        self
+    }
+
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    pub fn with_finder(mut self, finder: Finder) -> Self {
+        self.finder = Some(finder);
+        self
+    }
+
+    /// Như `new`, với khóa API nằm trong Keychain. CLI nào là `None` thì tự tìm
+    /// mỗi lần cần, nên cài xong không phải mở lại app.
     pub fn with_keychain(claude: Option<PathBuf>, codex: Option<PathBuf>) -> Self {
-        Self::new(Arc::new(Keychain), claude, codex)
+        let engines = Self::new(Arc::new(Keychain), claude, codex);
+        #[cfg(any(target_os = "macos", target_os = "linux"))]
+        let engines = engines.with_finder(Arc::new(rc_ai::cli::find));
+        engines
     }
 
     #[cfg(any(target_os = "macos", target_os = "linux"))]
@@ -44,7 +93,10 @@ impl SystemEngines {
             EngineId::Codex => (CliKind::Codex, &self.codex),
             _ => return None,
         };
-        Some(CliEngine::new(kind, path.clone()?))
+        let path = path
+            .clone()
+            .or_else(|| self.finder.as_ref().and_then(|find| find(kind)))?;
+        Some(CliEngine::new(kind, path))
     }
 }
 
@@ -64,19 +116,31 @@ impl Engines for SystemEngines {
         }
     }
 
-    /// Đăng nhập CLI qua Terminal chưa làm.
     fn sign_in(
         &self,
-        _: EngineId,
-        _: &CancelFlag,
-        _: &mut dyn FnMut(SignInPrompt),
+        id: EngineId,
+        cancel: &CancelFlag,
+        waiting: &mut dyn FnMut(SignInPrompt),
     ) -> Result<(), AiFailure> {
-        Err(error(ErrorKind::NotInThisBuild).into())
+        match id {
+            #[cfg(any(target_os = "macos", target_os = "linux"))]
+            EngineId::ClaudeCode | EngineId::Codex => match self.cli(id) {
+                Some(cli) => cli.sign_in(cancel, waiting, &*self.terminal, SIGN_IN_LIMIT),
+                None => Err(error(ErrorKind::CliMissing).into()),
+            },
+            // Khóa API đi qua `set_api_key`.
+            _ => Err(error(ErrorKind::NotInThisBuild).into()),
+        }
     }
 
     fn sign_out(&self, id: EngineId) -> Result<(), AppError> {
         match id {
             EngineId::ApiKeyAnthropic => self.secrets.delete(),
+            #[cfg(any(target_os = "macos", target_os = "linux"))]
+            EngineId::ClaudeCode | EngineId::Codex => match self.cli(id) {
+                Some(cli) => cli.sign_out(),
+                None => Err(error(ErrorKind::CliMissing)),
+            },
             _ => Err(error(ErrorKind::NotInThisBuild)),
         }
     }

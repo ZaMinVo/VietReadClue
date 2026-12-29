@@ -1,5 +1,7 @@
 //! CLI đã đăng nhập sẵn. Chỉ nhận đường dẫn tuyệt đối từ bước tìm CLI của app.
 
+mod auth;
+mod find;
 mod process;
 
 use std::{
@@ -14,6 +16,7 @@ use tempfile::NamedTempFile;
 
 use crate::{AiFailure, AiRequest, CancelFlag, Engine, failure};
 
+pub use self::find::{find, find_in};
 use self::process::{Output, run};
 
 const CODEX_VERSION: &str = "codex-cli 0.180.0";

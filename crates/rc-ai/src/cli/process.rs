@@ -1,4 +1,5 @@
 use std::{
+    ffi::OsString,
     fs::File,
     io::{self, Read, Seek, Write},
     os::unix::process::CommandExt,
@@ -63,7 +64,7 @@ pub(super) fn run(
     let mut command = Command::new(executable);
     command
         .env_clear()
-        .env("PATH", "/usr/bin:/bin:/opt/homebrew/bin")
+        .env("PATH", search_path(executable))
         .env("LANG", "en_US.UTF-8");
     for name in ["HOME", "USER", "LOGNAME", "TMPDIR"] {
         if let Some(value) = std::env::var_os(name) {
@@ -109,6 +110,16 @@ pub(super) fn run(
         stdout: read(stdout)?,
         stderr: read(stderr)?,
     })
+}
+
+/// CLI cài qua npm chạy bằng `node` nằm cạnh nó.
+fn search_path(executable: &Path) -> OsString {
+    let mut path = OsString::from("/usr/bin:/bin:/opt/homebrew/bin");
+    if let Some(folder) = executable.parent() {
+        path.push(":");
+        path.push(folder);
+    }
+    path
 }
 
 struct OwnedGroup(Child);
