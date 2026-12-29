@@ -158,7 +158,13 @@ impl AdultState {
     }
 
     pub fn on_set_imported(&mut self, summary: SetSummary) {
-        self.notice = Some(format!("Đã nhập bộ câu hỏi: {}.", summary.title));
+        if summary.origin == rc_contract::SetOrigin::AiDraft {
+            self.notice = Some(
+                "Bộ này đang chờ duyệt. Nhập file không thay đổi trạng thái duyệt.".to_owned(),
+            );
+        } else {
+            self.notice = Some(format!("Đã nhập bộ câu hỏi: {}.", summary.title));
+        }
     }
 
     fn selected_engine_status(&self) -> Option<&EngineStatus> {

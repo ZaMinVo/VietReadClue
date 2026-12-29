@@ -77,6 +77,11 @@ impl ImportState {
         self.notice = Some("Đã xóa bài đọc.".to_owned());
     }
 
+    /// Khi xóa thất bại (vd: `AdultRequired`): đóng bước xác nhận, giữ bài trong danh sách.
+    pub fn on_delete_failed(&mut self) {
+        self.confirm_delete = None;
+    }
+
     /// Khi lỗi hoặc hủy: giữ nguyên bản nháp để người dùng sửa tiếp.
     pub fn on_failed_or_cancelled(&mut self) {
         self.busy = false;
@@ -86,7 +91,7 @@ impl ImportState {
         self.text.split_whitespace().count()
     }
 
-    pub fn show(&mut self, ui: &mut Ui) -> ImportAction {
+    pub fn show(&mut self, ui: &mut Ui, in_adult_area: bool) -> ImportAction {
         let mut action = ImportAction::None;
 
         ScrollArea::vertical()
@@ -245,7 +250,16 @@ impl ImportState {
                                     ))
                                     .color(TEXT_MUTED),
                                 );
-                                if self.confirm_delete == Some(doc.id) {
+                                let can_delete = doc.source != SourceKind::Bundled || in_adult_area;
+                                if can_delete && self.confirm_delete == Some(doc.id) {
+                                    if doc.source == SourceKind::Bundled {
+                                        ui.label(
+                                            RichText::new(
+                                                "Bài kèm sẵn sẽ không tự hồi lại. Bài làm của bài này cũng bị xóa.",
+                                            )
+                                            .color(WARN_TEXT),
+                                        );
+                                    }
                                     if ui
                                         .add(
                                             egui::Button::new(
@@ -262,12 +276,15 @@ impl ImportState {
                                     if ui.button("Hủy").clicked() {
                                         self.confirm_delete = None;
                                     }
-                                } else if ui
-                                    .add(
-                                        egui::Button::new(RichText::new("Xóa").color(ERR_TEXT))
+                                } else if can_delete
+                                    && ui
+                                        .add(
+                                            egui::Button::new(
+                                                RichText::new("Xóa").color(ERR_TEXT),
+                                            )
                                             .stroke(Stroke::new(1.0, ERR_TEXT)),
-                                    )
-                                    .clicked()
+                                        )
+                                        .clicked()
                                 {
                                     self.confirm_delete = Some(doc.id);
                                 }
