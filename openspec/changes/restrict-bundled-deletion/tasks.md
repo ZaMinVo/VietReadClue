@@ -18,7 +18,7 @@ Chỉ bắt đầu sau khi ZaMin duyệt đặc tả. Test viết theo Scenario,
 
 ## 4. Giao diện
 
-- [ ] 4.1 Trang: nút xóa, bước xác nhận và thông báo nhập theo mục "Giao diện" của design. File: `crates/rc-app/src/{import,adult}/mod.rs`, `app.rs`. Đạt: test ở 2.4 xanh
+- [x] 4.1 Trang: nút xóa, bước xác nhận và thông báo nhập theo mục "Giao diện" của design. File: `crates/rc-app/src/{import,adult}/mod.rs`, `app.rs`. Đạt: test ở 2.4 xanh
 
 ## 5. Kiểm cuối
 
