@@ -10,9 +10,12 @@ use std::{
 
 use rc_contract::{AppError, ErrorKind};
 
+pub mod api;
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 pub mod cli;
+pub mod mask;
 pub mod pipeline;
+pub mod secrets;
 
 #[derive(Clone, Default)]
 pub struct CancelFlag(Arc<AtomicBool>);

@@ -9,6 +9,13 @@ rc-contract.workspace = true
 rc-core.workspace = true
 rc-import.workspace = true
 rc-ai.workspace = true
+rusqlite.workspace = true
+secrecy.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+time.workspace = true
+uuid = { workspace = true, features = ["v4"] }
 
 [lints]
 workspace = true

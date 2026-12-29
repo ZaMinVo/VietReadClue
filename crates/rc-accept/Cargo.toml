@@ -10,6 +10,9 @@ rc-contract.workspace = true
 [dev-dependencies]
 rc-fake.workspace = true
 rc-service.workspace = true
+rc-ai.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
 
 [lints]
 workspace = true

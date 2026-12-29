@@ -1,7 +1,5 @@
 //! Tạo bản nháp qua tối đa hai vòng, với hai lượt làm lại không biết đáp án.
 
-mod mask;
-
 use std::time::{Duration, Instant};
 
 use rc_contract::{DropReason, ErrorKind, Level, QuestionContent, Stage, Uuid};
@@ -14,7 +12,7 @@ use serde_json::{Value, json};
 
 use crate::{AiFailure, AiRequest, CancelFlag, Engine, failure};
 
-pub use mask::mask_passage;
+pub use crate::mask::mask_passage;
 
 const LIMIT: usize = 5;
 const TIMEOUT: Duration = Duration::from_secs(180);

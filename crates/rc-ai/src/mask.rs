@@ -67,3 +67,26 @@ fn number_end(bytes: &[u8], start: usize) -> Option<usize> {
         end += separator;
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mask_hides_phone_and_id_numbers_and_keeps_byte_offsets() {
+        let text = "Gọi 0912 345 678 hoặc +84 912-345-678; số 001204012345.";
+        let (masked, count) = mask_passage(text);
+        assert_eq!(count, 3);
+        assert_eq!(masked.len(), text.len());
+        assert_eq!(
+            masked,
+            "Gọi XXXX XXX XXX hoặc +XX XXX-XXX-XXX; số XXXXXXXXXXXX."
+        );
+    }
+
+    #[test]
+    fn mask_leaves_ordinary_numbers() {
+        let text = "Năm 1945 có 12.000 người, 3 lớp, giá 250000 đồng.";
+        assert_eq!(mask_passage(text), (text.to_owned(), 0));
+    }
+}
