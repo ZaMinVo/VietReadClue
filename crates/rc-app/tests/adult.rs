@@ -229,10 +229,26 @@ fn adult_api_key_consent_names_provider_retention_fallback_and_uses_version() {
         "với API key phải nói rõ thời gian giữ dữ liệu 30 ngày"
     );
     assert!(
+        harness.query_by_label_contains("tối đa 30 ngày").is_none(),
+        "claude-opus-5-6 bắt buộc giữ 30 ngày, không viết 'tối đa 30 ngày'"
+    );
+    assert!(
+        harness.query_by_label_contains("cần đối chiếu").is_none(),
+        "đã đối chiếu xong tài liệu Anthropic, phải bỏ đoạn 'cần đối chiếu'"
+    );
+    assert!(
+        harness.query_by_label_contains("2 năm").is_some(),
+        "phải nêu rõ nội dung bị gắn cờ an toàn có thể được giữ tới 2 năm"
+    );
+    assert!(
         harness
             .query_by_label_contains("mô hình dự phòng")
             .is_some(),
         "với API key phải nói rõ câu trả lời có thể đến từ mô hình dự phòng"
+    );
+    assert!(
+        harness.query_by_label_contains("Claude khác").is_some(),
+        "phải nêu rõ mô hình dự phòng là một mô hình Claude khác"
     );
 
     // Chưa xem trước thì chưa đồng ý được (#4)
