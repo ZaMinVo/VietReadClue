@@ -1,6 +1,6 @@
 # Kế hoạch: ReadClue theo tổ chức và ràng buộc của VietExam
 
-Trạng thái: CHỜ ZaMinVo DUYỆT (cổng 1).
+Trạng thái: ZaMinVo ĐÃ DUYỆT ngày 29/12/2026 (cổng 1). Đặc tả của việc 2 và 3 còn phải duyệt trước khi viết mã.
 
 Đã làm: đẩy mã lên GitHub; `docs/plans`, `docs/decisions` ở nhánh `docs/mvp-plan`; bảo vệ `main` (PR, `check` xanh, áp cả admin, cấm force-push và xoá nhánh).
 
