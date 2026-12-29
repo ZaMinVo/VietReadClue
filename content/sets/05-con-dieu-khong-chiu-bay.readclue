@@ -1,0 +1,332 @@
+{
+  "format": "readclue-set",
+  "version": 1,
+  "set_id": "2ad0641b-70bf-55c9-b149-aa3d341a5476",
+  "title": "Con diều không chịu bay",
+  "document": {
+    "title": "Con diều không chịu bay",
+    "text": "Cả tuần Tí cặm cụi làm diều. Em vót hai thanh tre, buộc thành hình chữ thập, dán giấy báo lên thật phẳng. Con diều to gần bằng nửa người em. Tí tin rằng nó sẽ bay cao nhất cánh đồng.\nChiều thứ bảy gió đều. Tí chạy một đoạn rồi giật dây. Diều ngóc đầu lên, quay tít hai vòng và cắm xuống bờ ruộng. Lần thứ hai cũng thế. Đến lần thứ năm, một góc giấy rách toạc, còn mấy đứa bạn thì bắt đầu cười.\nTí ném cuộn dây xuống cỏ. Chị Na ngồi gần đó nhặt con diều lên, không chê câu nào. Chị đặt thanh sống diều nằm ngang trên một ngón tay. Con diều nghiêng hẳn về bên trái. Hóa ra thanh tre ngang một đầu dày, một đầu mỏng.\nHai chị em vót lại đầu tre dày, mỗi lần chỉ gọt một lớp mỏng rồi lại đặt lên ngón tay thử. Khi diều đã thăng bằng, chị bảo Tí dán thêm một cái đuôi dài. Đuôi kéo phần dưới xuống, giúp diều giữ đầu hướng lên và bớt lắc.\nHôm sau, gió còn yếu hơn hôm trước. Con diều vá một góc từ từ lên, đảo qua đảo lại vài cái rồi đứng yên trên nền trời. Nó không cao nhất cánh đồng. Diều của anh Bảo vẫn cao hơn một quãng. Tí nhìn một lúc, rồi quay sang hỏi anh Bảo buộc dây ở chỗ nào.",
+    "sha256": "1a60759ee27de1984a5321ae11d4983deb7946da16dc9a00c3ed04cb98be754c"
+  },
+  "provenance": {
+    "ai_generated": true,
+    "engine": "claude_code",
+    "model": "claude-sonnet-5-6",
+    "human_review": "all_approved",
+    "reviewed_on": "2026-12-29"
+  },
+  "questions": [
+    {
+      "id": "97d1b199-f456-5dcc-9367-61b8b22138d0",
+      "stem": "Tí dán thân diều bằng giấy gì?",
+      "options": [
+        {
+          "id": "2d4dfc5a-b340-5078-8dcb-0bb026b027ec",
+          "text": "Giấy vở"
+        },
+        {
+          "id": "81bfa35f-5f90-533f-928a-91a8d06757bb",
+          "text": "Giấy báo"
+        },
+        {
+          "id": "fafaadfc-97f5-5211-8499-2a26b404f5e2",
+          "text": "Giấy bóng kính"
+        },
+        {
+          "id": "d27bcff3-521c-5fa7-9717-9f40c98f37b0",
+          "text": "Giấy xi măng"
+        }
+      ],
+      "correct": "81bfa35f-5f90-533f-928a-91a8d06757bb",
+      "explanation": "Đoạn đầu nói em dán giấy báo lên khung.",
+      "evidence": [
+        {
+          "start": 98,
+          "end": 134,
+          "quote": "dán giấy báo lên thật phẳng"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "3cf59100-7aed-5881-b432-94de352dfc0a",
+      "stem": "Ai giúp Tí tìm ra chỗ sai?",
+      "options": [
+        {
+          "id": "dcae1815-368f-5a56-9f8b-ad600c204618",
+          "text": "Chị Na"
+        },
+        {
+          "id": "1e309f36-55fc-5536-a3ed-b5aa789c75b0",
+          "text": "Anh Bảo"
+        },
+        {
+          "id": "b2a7750f-e911-58d4-ab79-702b1b2660cf",
+          "text": "Bố của Tí"
+        },
+        {
+          "id": "e84d9e28-031b-5779-9757-bed3fba2bf0e",
+          "text": "Mấy đứa bạn"
+        }
+      ],
+      "correct": "dcae1815-368f-5a56-9f8b-ad600c204618",
+      "explanation": "Chị Na nhặt diều lên và thử thăng bằng.",
+      "evidence": [
+        {
+          "start": 563,
+          "end": 612,
+          "quote": "Chị Na ngồi gần đó nhặt con diều lên"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "1e2ab874-966b-5fbf-a540-e3de9b29f35f",
+      "stem": "Chị Na thử độ cân của diều bằng cách nào?",
+      "options": [
+        {
+          "id": "dbbedff5-48c2-55a0-8474-93c788c8601b",
+          "text": "Treo diều lên cành cây"
+        },
+        {
+          "id": "c1d94fff-3e81-5f7f-b5d6-caacde29667a",
+          "text": "Mang ra cân thử ở quầy tạp hóa gần cánh đồng"
+        },
+        {
+          "id": "881b3062-1756-5b42-8eee-7b509c373802",
+          "text": "Thả từ trên cao xuống"
+        },
+        {
+          "id": "6610e5bf-d812-5a3b-b95c-a0b256349ebe",
+          "text": "Đặt thanh sống nằm ngang trên một ngón tay"
+        }
+      ],
+      "correct": "6610e5bf-d812-5a3b-b95c-a0b256349ebe",
+      "explanation": "Diều nghiêng về bên trái khi đặt trên ngón tay.",
+      "evidence": [
+        {
+          "start": 643,
+          "end": 703,
+          "quote": "đặt thanh sống diều nằm ngang trên một ngón tay"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "ff7390a2-83b9-5257-aeb8-f62e87f5f3a6",
+      "stem": "Nguyên nhân khiến diều cứ quay rồi cắm đầu là gì?",
+      "options": [
+        {
+          "id": "391ef3b5-5f5a-54ef-9f24-b379f600d6bc",
+          "text": "Hôm đó trời hoàn toàn lặng gió"
+        },
+        {
+          "id": "98c2243d-2c2f-5ab6-9b0a-ba047bd10a79",
+          "text": "Giấy dán quá phẳng"
+        },
+        {
+          "id": "07e3a285-dcba-51e2-9461-09e026776c0c",
+          "text": "Hai bên khung nặng nhẹ không đều"
+        },
+        {
+          "id": "93ef9406-4317-5806-81b9-9aab150cd705",
+          "text": "Cuộn dây bị ném mạnh xuống cỏ nên rối tung"
+        }
+      ],
+      "correct": "07e3a285-dcba-51e2-9461-09e026776c0c",
+      "explanation": "Thanh ngang một đầu dày một đầu mỏng làm diều lệch.",
+      "evidence": [
+        {
+          "start": 756,
+          "end": 810,
+          "quote": "thanh tre ngang một đầu dày, một đầu mỏng"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "4b45d3da-1801-5a31-a689-a8fd9bb356b8",
+      "stem": "Vì sao mỗi lần hai chị em chỉ gọt một lớp mỏng?",
+      "options": [
+        {
+          "id": "816f23b2-4e9a-5cd7-b07f-9d73703ef5bb",
+          "text": "Vì con dao đã cùn"
+        },
+        {
+          "id": "ec1dc529-fbb9-5c47-be3f-e854b710aeef",
+          "text": "Để không gọt quá tay làm lệch sang phía kia"
+        },
+        {
+          "id": "13fd1fd8-66a5-593b-931f-0f70df55e0b4",
+          "text": "Để kéo dài thời gian chơi"
+        },
+        {
+          "id": "f6841d00-b8b1-5fbb-9686-d89284959210",
+          "text": "Vì loại tre tươi ấy quá cứng, không thể gọt sâu hơn được"
+        }
+      ],
+      "correct": "ec1dc529-fbb9-5c47-be3f-e854b710aeef",
+      "explanation": "Gọt ít rồi thử lại giúp dừng đúng lúc diều vừa cân.",
+      "evidence": [
+        {
+          "start": 853,
+          "end": 935,
+          "quote": "mỗi lần chỉ gọt một lớp mỏng rồi lại đặt lên ngón tay thử"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "5926a791-811c-5b84-9ec3-757f748f21ec",
+      "stem": "Lời Tí nói với anh Bảo ở cuối bài cho thấy em khác trước ra sao?",
+      "options": [
+        {
+          "id": "90e22f3f-3cbf-5f59-bbf1-8f07486b9aff",
+          "text": "Muốn học hỏi để làm tốt hơn thay vì bỏ cuộc"
+        },
+        {
+          "id": "a3e3fec7-b820-5d05-8b21-71e7d1d2ca87",
+          "text": "Ghen tức và muốn phá diều của bạn"
+        },
+        {
+          "id": "3be29d4c-3c7c-5595-8ea0-ee6fe1512ca3",
+          "text": "Chán trò thả diều"
+        },
+        {
+          "id": "823088b9-6e07-59fe-a943-1cbfd19085ae",
+          "text": "Cho rằng mình đã giỏi nhất"
+        }
+      ],
+      "correct": "90e22f3f-3cbf-5f59-bbf1-8f07486b9aff",
+      "explanation": "Trước đó em ném cuộn dây; giờ em hỏi người làm tốt hơn.",
+      "evidence": [
+        {
+          "start": 528,
+          "end": 561,
+          "quote": "Tí ném cuộn dây xuống cỏ"
+        },
+        {
+          "start": 1390,
+          "end": 1442,
+          "quote": "quay sang hỏi anh Bảo buộc dây ở chỗ nào"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "415dbee3-8805-54a9-bb6e-153a93ac1f10",
+      "stem": "Một chiếc diều khác cứ lắc mạnh và chúc đầu dù khung đã cân. Theo bài, nên thử gì?",
+      "options": [
+        {
+          "id": "6e103715-7691-5ce5-a2e6-786b5266a1e4",
+          "text": "Dán thêm giấy vào phần đầu"
+        },
+        {
+          "id": "3a70b634-f9c3-5dcc-a9e2-f60e6d4d278e",
+          "text": "Gọt cho một bên tre mỏng hẳn đi"
+        },
+        {
+          "id": "88d35815-fbd2-551c-934f-149adff50706",
+          "text": "Buộc đá vào đầu diều"
+        },
+        {
+          "id": "b688a4d9-aef9-52df-a35c-1f76799e43ba",
+          "text": "Gắn đuôi dài hơn"
+        }
+      ],
+      "correct": "b688a4d9-aef9-52df-a35c-1f76799e43ba",
+      "explanation": "Đuôi kéo phần dưới, giữ đầu hướng lên và bớt lắc.",
+      "evidence": [
+        {
+          "start": 1019,
+          "end": 1053,
+          "quote": "Đuôi kéo phần dưới xuống"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "026ecdaa-5b02-561d-a763-04bfbcd98bf6",
+      "stem": "Khi mô hình máy bay giấy cứ lượn về một phía, cách làm nào học theo chị Na?",
+      "options": [
+        {
+          "id": "78923235-3d55-536d-8875-7d82b58c431e",
+          "text": "Phóng mạnh hơn cho đến khi bay thẳng"
+        },
+        {
+          "id": "487c1819-5ec7-5160-a4b9-8c53b7a5a685",
+          "text": "Vứt chiếc cũ đi rồi gấp chiếc mới bằng loại giấy thật đắt tiền"
+        },
+        {
+          "id": "292a12b6-3ea3-5cdc-bc6a-d8bbbc16ba09",
+          "text": "Kiểm tra hai cánh có đều nhau không rồi chỉnh từng chút"
+        },
+        {
+          "id": "797856d3-96f2-57fe-802f-391d9153dc16",
+          "text": "Đổ lỗi cho gió rồi thôi"
+        }
+      ],
+      "correct": "292a12b6-3ea3-5cdc-bc6a-d8bbbc16ba09",
+      "explanation": "Chị tìm chỗ lệch trước, sau đó chỉnh dần và thử lại.",
+      "evidence": [
+        {
+          "start": 705,
+          "end": 746,
+          "quote": "Con diều nghiêng hẳn về bên trái"
+        },
+        {
+          "start": 853,
+          "end": 895,
+          "quote": "mỗi lần chỉ gọt một lớp mỏng"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "5ccf1b01-b720-5c84-875b-6984a6b84881",
+      "stem": "Câu nào phù hợp nhất để làm lời khuyên rút từ truyện?",
+      "options": [
+        {
+          "id": "b28417fa-80f5-5c6b-8c25-1b398ec399b3",
+          "text": "Làm càng to thì càng dễ thành công"
+        },
+        {
+          "id": "5b954976-9bb7-5447-a9a0-ddb02483ede1",
+          "text": "Hỏng thì tìm xem sai ở đâu rồi sửa"
+        },
+        {
+          "id": "6c2b0810-8b59-5348-b9f4-45dd2de6084b",
+          "text": "Bị cười thì nên dừng ngay"
+        },
+        {
+          "id": "65850ac7-b31a-581e-b765-1e260d47cd88",
+          "text": "Chỉ cần gió lớn là việc gì cũng xong"
+        }
+      ],
+      "correct": "5b954976-9bb7-5447-a9a0-ddb02483ede1",
+      "explanation": "Diều bay được nhờ tìm đúng chỗ lệch, không nhờ to hay gió mạnh.",
+      "evidence": [
+        {
+          "start": 748,
+          "end": 771,
+          "quote": "Hóa ra thanh tre ngang"
+        },
+        {
+          "start": 1122,
+          "end": 1156,
+          "quote": "gió còn yếu hơn hôm trước"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "main_idea"
+    }
+  ]
+}

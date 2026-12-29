@@ -1,0 +1,22 @@
+[package]
+name = "rc-import"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rc-contract.workspace = true
+unicode-normalization.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2.workspace = true
+objc2-foundation.workspace = true
+objc2-pdf-kit.workspace = true
+objc2-vision.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+# Không kế thừa lint workspace vì "forbid" không nới được.
+[lints.rust]
+unsafe_code = "deny"

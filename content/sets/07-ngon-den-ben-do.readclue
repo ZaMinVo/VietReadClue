@@ -1,0 +1,332 @@
+{
+  "format": "readclue-set",
+  "version": 1,
+  "set_id": "eb157d1f-d107-5e0d-924a-4fa529f937bb",
+  "title": "Ngọn đèn ở bến đò",
+  "document": {
+    "title": "Ngọn đèn ở bến đò",
+    "text": "Bến Cây Gạo không còn chở khách đã ba năm, từ ngày cây cầu mới bắc qua sông. Vậy mà tối nào ông Lữ cũng chống gậy xuống bến, châm cây đèn bão và treo lên cọc tre. Người trong làng gọi đó là cái tật của ông lái đò mất việc.\nThằng Đạt, cháu ông, ngượng nhất. Bạn nó hỏi ông mày đợi ai, nó đỏ mặt đáp bừa rằng ông lẫn rồi. Có lần nó giấu biệt bao diêm. Ông không mắng, chỉ lục lọi rất lâu, rồi đi bộ lên quán đầu dốc mua bao khác, lúc về thì trời đã tối mịt.\nĐêm rằm tháng tám, mưa lớn, điện cả vùng phụt tắt. Trên cầu không còn lấy một ngọn đèn. Quá nửa đêm, có tiếng gọi thất thanh ngoài sông. Một người đánh cá đêm bị lật thuyền, đang bám vào mạn ván, không biết bờ ở phía nào. Anh ta nói sau này rằng giữa bốn bề đen đặc, anh chỉ thấy đúng một chấm vàng, và cứ thế đạp nước về phía đó.\nSáng ra, người làng kéo xuống bến hỏi ông có phải đã đoán trước chuyện này. Ông lắc đầu. Ông bảo hồi trẻ, có đêm ông lạc giữa dòng, nhờ ngọn đèn của một người không quen mà vào được bờ. Người ấy cũng chẳng biết mình vừa giúp ai.\nChiều hôm đó, Đạt xuống bến sớm hơn ông. Nó ngồi lau bóng đèn bằng vạt áo, lau đi lau lại, rồi đặt bao diêm ngay ngắn bên cạnh.",
+    "sha256": "984dc9ab62f5a0c5b97af2281dbb265bc7c4d15eaa7d1d8748f1321ab01ac1d5"
+  },
+  "provenance": {
+    "ai_generated": true,
+    "engine": "claude_code",
+    "model": "claude-sonnet-5-6",
+    "human_review": "all_approved",
+    "reviewed_on": "2026-12-29"
+  },
+  "questions": [
+    {
+      "id": "21ebf197-ce50-5c0d-a6fe-c827ced8aed6",
+      "stem": "Vì sao bến Cây Gạo không còn chở khách?",
+      "options": [
+        {
+          "id": "af6f423d-2674-522b-a55e-f09a0a1f7aed",
+          "text": "Sông cạn nước quanh năm"
+        },
+        {
+          "id": "79032b8d-d0d2-55f1-a3f5-d0d4d7c91cb0",
+          "text": "Ông Lữ bán mất con đò"
+        },
+        {
+          "id": "0d9d0b1b-a70d-5fb2-9cf4-48104ad30e33",
+          "text": "Làng dời đi nơi khác"
+        },
+        {
+          "id": "a89acee1-36a9-54ec-82dd-2bb4f8a5a680",
+          "text": "Đã có cầu mới bắc qua sông"
+        }
+      ],
+      "correct": "a89acee1-36a9-54ec-82dd-2bb4f8a5a680",
+      "explanation": "Bến nghỉ từ khi có cầu.",
+      "evidence": [
+        {
+          "start": 56,
+          "end": 99,
+          "quote": "từ ngày cây cầu mới bắc qua sông"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "0b9380cc-b934-5b1f-b2bf-eb55defdf0b8",
+      "stem": "Đạt đã làm gì để ông không thắp đèn được?",
+      "options": [
+        {
+          "id": "d2479d64-120c-5b5b-8dfa-d5d1c49969f7",
+          "text": "Đập vỡ bóng đèn"
+        },
+        {
+          "id": "83895d3c-af68-5a65-a615-94d90a0ae33b",
+          "text": "Đổ hết dầu trong đèn"
+        },
+        {
+          "id": "483eec3c-a47a-5ef7-a405-285a2e13a7de",
+          "text": "Giấu bao diêm"
+        },
+        {
+          "id": "f0be218f-294c-52c3-84ee-2dc400a7723d",
+          "text": "Nhổ cọc tre"
+        }
+      ],
+      "correct": "483eec3c-a47a-5ef7-a405-285a2e13a7de",
+      "explanation": "Có lần Đạt giấu biệt bao diêm.",
+      "evidence": [
+        {
+          "start": 442,
+          "end": 469,
+          "quote": "nó giấu biệt bao diêm"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "c4825603-0cc7-5554-8e61-703ec898f001",
+      "stem": "Người gặp nạn trên sông đang làm việc gì?",
+      "options": [
+        {
+          "id": "339cdea4-354a-5f23-8a45-1290585128fc",
+          "text": "Chở hàng qua sông"
+        },
+        {
+          "id": "823832fc-bca8-5dfa-88ee-92e900966944",
+          "text": "Đánh cá đêm"
+        },
+        {
+          "id": "20c1d0ed-07c3-5a3c-995f-279f7416de89",
+          "text": "Sửa đèn trên cầu"
+        },
+        {
+          "id": "48031521-beff-5089-b6a2-5c7d772810a6",
+          "text": "Cắt cỏ ven bờ"
+        }
+      ],
+      "correct": "823832fc-bca8-5dfa-88ee-92e900966944",
+      "explanation": "Đó là một người đánh cá đêm bị lật thuyền.",
+      "evidence": [
+        {
+          "start": 798,
+          "end": 849,
+          "quote": "Một người đánh cá đêm bị lật thuyền"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "5d91fe6d-3cfd-5193-9c13-8af4ec9e4ddc",
+      "stem": "Vì sao Đạt bảo bạn rằng ông bị lẫn?",
+      "options": [
+        {
+          "id": "8fd5ee44-3171-539e-83f1-9d8955add083",
+          "text": "Vì xấu hổ trước việc làm khác thường của ông"
+        },
+        {
+          "id": "5e4c976a-4ef9-57d3-acb1-427910aae98f",
+          "text": "Vì bác sĩ trong làng đã khám và nói với cả nhà như vậy"
+        },
+        {
+          "id": "8c902b86-6d7a-551d-8ebe-74756a14619a",
+          "text": "Vì ông không nhận ra cháu nữa"
+        },
+        {
+          "id": "33170ab6-5472-5039-8c4d-81595be18c51",
+          "text": "Vì muốn bạn đến giúp ông"
+        }
+      ],
+      "correct": "8fd5ee44-3171-539e-83f1-9d8955add083",
+      "explanation": "Đạt đỏ mặt và đáp bừa, tức là không tin lời mình.",
+      "evidence": [
+        {
+          "start": 296,
+          "end": 340,
+          "quote": "Thằng Đạt, cháu ông, ngượng nhất"
+        },
+        {
+          "start": 379,
+          "end": 406,
+          "quote": "nó đỏ mặt đáp bừa"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "3a8a2334-1c0b-5c78-85ad-890f762be0c1",
+      "stem": "Lý do thật sự khiến ông Lữ giữ ngọn đèn là gì?",
+      "options": [
+        {
+          "id": "8838ee6e-1a65-598c-97d8-2212e91acb3a",
+          "text": "Ông biết trước đêm rằm sẽ mất điện"
+        },
+        {
+          "id": "a3c2b7e2-f15d-5099-9b89-48a319ac845e",
+          "text": "Ông mong khách quay lại đi đò"
+        },
+        {
+          "id": "a95ce114-c12a-5dd5-b111-eede39e9d775",
+          "text": "Ông được người trong làng góp tiền trả công hằng tháng để thắp đèn soi đường ở bến cũ"
+        },
+        {
+          "id": "0ca53f37-924d-5414-8b8a-4f2ba333f54c",
+          "text": "Ông từng được ánh đèn của người lạ cứu và muốn làm như thế cho người khác"
+        }
+      ],
+      "correct": "0ca53f37-924d-5414-8b8a-4f2ba333f54c",
+      "explanation": "Ông kể chuyện mình lạc giữa dòng hồi trẻ.",
+      "evidence": [
+        {
+          "start": 1244,
+          "end": 1318,
+          "quote": "nhờ ngọn đèn của một người không quen mà vào được bờ"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "674a1a29-382f-51b9-8d01-2e6a89726a4c",
+      "stem": "“Thất thanh” trong câu “có tiếng gọi thất thanh” gợi điều gì?",
+      "options": [
+        {
+          "id": "1f74cb8f-c27c-5077-be75-1c609713d438",
+          "text": "Tiếng gọi nhỏ nhẹ, thong thả"
+        },
+        {
+          "id": "fedcd14b-6071-515e-9595-240977d70bf2",
+          "text": "Tiếng hát vang xa"
+        },
+        {
+          "id": "6083fb6f-7e9e-5949-84d1-211d83b814f0",
+          "text": "Tiếng kêu hoảng hốt, lạc cả giọng"
+        },
+        {
+          "id": "2916e9d9-2f09-5129-851a-246a961dd0d1",
+          "text": "Tiếng gọi đùa giữa bạn bè"
+        }
+      ],
+      "correct": "6083fb6f-7e9e-5949-84d1-211d83b814f0",
+      "explanation": "Đó là tiếng của người đang gặp nguy giữa sông.",
+      "evidence": [
+        {
+          "start": 753,
+          "end": 796,
+          "quote": "có tiếng gọi thất thanh ngoài sông"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "vocabulary"
+    },
+    {
+      "id": "48e232e3-e772-5339-84d7-a1438feab505",
+      "stem": "Việc làm nào trong đời sống gần nhất với tinh thần ngọn đèn của ông?",
+      "options": [
+        {
+          "id": "48234ec6-0b94-569b-a70e-28db5ef68555",
+          "text": "Giúp bạn chép bài để được bạn trả ơn"
+        },
+        {
+          "id": "c2c73abb-a30b-5f73-b78b-9ab73dbdbddd",
+          "text": "Đều đặn để bình nước trước cửa cho người qua đường dù không biết ai sẽ uống"
+        },
+        {
+          "id": "8cd2a681-203a-508d-98cb-442d2e63b694",
+          "text": "Chỉ đứng ra quyên góp thật nhiều vào những lúc có máy quay đang ghi hình để được khen ngợi"
+        },
+        {
+          "id": "1faf81df-ecfa-5432-9865-9265cd2e92e1",
+          "text": "Chỉ giúp người quen đã từng giúp mình"
+        }
+      ],
+      "correct": "c2c73abb-a30b-5f73-b78b-9ab73dbdbddd",
+      "explanation": "Ông giúp người chưa biết là ai và không chờ đáp lại.",
+      "evidence": [
+        {
+          "start": 1320,
+          "end": 1375,
+          "quote": "Người ấy cũng chẳng biết mình vừa giúp ai"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "main_idea"
+    },
+    {
+      "id": "16fc56ef-4ed7-59a2-8f34-75bcfa846bac",
+      "stem": "Đạt lau đèn ở cuối truyện cho thấy điều gì?",
+      "options": [
+        {
+          "id": "17b091ba-480a-5981-a55b-429c48c57837",
+          "text": "Đạt đã hiểu và muốn cùng ông giữ việc ấy"
+        },
+        {
+          "id": "3e940f75-e5a6-5eef-82a4-e97e74b02a2b",
+          "text": "Đạt muốn đem đèn đi bán"
+        },
+        {
+          "id": "d8430a88-175e-5967-a9df-e12af58cbc9d",
+          "text": "Đạt bị người làng bắt xuống bến"
+        },
+        {
+          "id": "00663ffc-166a-5cca-b2a7-624724352ca9",
+          "text": "Đạt định cất đèn để ông nghỉ hẳn"
+        }
+      ],
+      "correct": "17b091ba-480a-5981-a55b-429c48c57837",
+      "explanation": "Nó đến sớm, lau đèn và đặt sẵn bao diêm nó từng giấu.",
+      "evidence": [
+        {
+          "start": 1396,
+          "end": 1432,
+          "quote": "Đạt xuống bến sớm hơn ông"
+        },
+        {
+          "start": 1504,
+          "end": 1544,
+          "quote": "đặt bao diêm ngay ngắn bên cạnh"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "24d642d5-feb8-521d-91e2-aaae8cfa58e7",
+      "stem": "Từ truyện này, khi thấy ai đó giữ một thói quen khó hiểu, ta nên làm gì đầu tiên?",
+      "options": [
+        {
+          "id": "cf9f9808-8f2a-525a-b273-57243050f1bc",
+          "text": "Cười cho họ biết mà bỏ"
+        },
+        {
+          "id": "cb1b4989-51f3-53ea-82ba-af96ac0674fb",
+          "text": "Lén cất đồ dùng của họ"
+        },
+        {
+          "id": "a913ce87-8b23-51a4-9fa7-032bd0d5ece4",
+          "text": "Đi kể với mọi người xung quanh rằng họ đã lẩm cẩm"
+        },
+        {
+          "id": "bedeba1b-b359-5d5e-b3b7-b790351b5ad3",
+          "text": "Hỏi và lắng nghe lý do trước khi phán xét"
+        }
+      ],
+      "correct": "bedeba1b-b359-5d5e-b3b7-b790351b5ad3",
+      "explanation": "Làng và Đạt đã đánh giá sai vì không biết lý do của ông.",
+      "evidence": [
+        {
+          "start": 214,
+          "end": 260,
+          "quote": "Người trong làng gọi đó là cái tật"
+        },
+        {
+          "start": 1185,
+          "end": 1207,
+          "quote": "Ông bảo hồi trẻ"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    }
+  ]
+}

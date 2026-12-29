@@ -1,0 +1,327 @@
+{
+  "format": "readclue-set",
+  "version": 1,
+  "set_id": "c56b81cf-884e-58b5-9826-1c0f1e972685",
+  "title": "Khu vườn trên sân thượng",
+  "document": {
+    "title": "Khu vườn trên sân thượng",
+    "text": "Khu tập thể số 4 có một sân thượng bỏ trống, chỉ để phơi chăn. Khi tổ dân phố đồng ý cho làm vườn chung, ai cũng hào hứng, cho đến buổi họp chia chỗ.\nBà Hòa muốn trồng rau ăn, vì giá rau dạo này đắt. Chú Định, người mê cây cảnh, muốn đặt hàng chậu hoa giấy dọc lan can cho đẹp mắt. Mấy bạn lớp 9, trong đó có Quân, xin một góc làm thử phân ủ từ vỏ rau quả. Chị Thu ở tầng năm, ngay dưới sân, lo nhất chuyện khác: nước tưới thấm xuống trần nhà chị, còn thùng ủ thì bốc mùi.\nCuộc họp đầu tiên tan trong bực dọc. Đến buổi thứ hai, Quân không mang đến ý kiến nào về việc ai được bao nhiêu mét. Cậu mang một tờ giấy ô li vẽ sân thượng, đánh dấu chỗ nào nắng cả ngày, chỗ nào râm sau mười giờ, ống thoát nước nằm đâu. Cả nhóm cậu đã ghi chép suốt một tuần.\nNhìn vào bản vẽ, nhiều chuyện tự gỡ. Rau cần nắng nên nhận phần giữa sân. Hoa giấy chịu nắng và gió tốt, đứng ở mép phía tây, lùi vào trong lan can cho an toàn. Thùng ủ có nắp đặt ở góc râm, xa cửa thông gió. Riêng nỗi lo của chị Thu thì bản vẽ không giải quyết được. Mọi người thống nhất kê chậu trên giá, lót khay hứng nước, và chị là người được quyền yêu cầu dừng tưới nếu trần bị ố.\nBa tháng sau, trần nhà chị vẫn khô. Chị trồng nhờ một khay húng bên cạnh luống cải của bà Hòa.",
+    "sha256": "5e1cb056f39ee2e104d8ceaf0434c913db00d24cc682a25ed071d9ddf04dac3c"
+  },
+  "provenance": {
+    "ai_generated": true,
+    "engine": "claude_code",
+    "model": "claude-sonnet-5-6",
+    "human_review": "all_approved",
+    "reviewed_on": "2026-12-29"
+  },
+  "questions": [
+    {
+      "id": "bb071e64-8ff4-5ece-a92c-f778afa5cf89",
+      "stem": "Trước khi làm vườn, sân thượng được dùng để làm gì?",
+      "options": [
+        {
+          "id": "b02c5c1a-82f6-51ca-9308-0344c372869e",
+          "text": "Để xe đạp"
+        },
+        {
+          "id": "98dda5c6-2bb3-52a0-be6f-2cd0e613e2c5",
+          "text": "Phơi chăn"
+        },
+        {
+          "id": "c4e79135-c657-5dc4-a398-ad598bd71cec",
+          "text": "Nuôi chim"
+        },
+        {
+          "id": "5db61c7d-5fbd-5b01-9f44-0f1401657550",
+          "text": "Họp tổ dân phố"
+        }
+      ],
+      "correct": "98dda5c6-2bb3-52a0-be6f-2cd0e613e2c5",
+      "explanation": "Sân bỏ trống, chỉ để phơi chăn.",
+      "evidence": [
+        {
+          "start": 62,
+          "end": 85,
+          "quote": "chỉ để phơi chăn"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "0bb934fa-d327-5fa6-8476-2f053b66d119",
+      "stem": "Chị Thu lo lắng nhất điều gì?",
+      "options": [
+        {
+          "id": "815beafc-ea55-5710-a7d5-ff38bd349711",
+          "text": "Nước thấm xuống trần và mùi từ thùng ủ"
+        },
+        {
+          "id": "c611da6f-63bd-5ea3-9c53-9833d4e3262a",
+          "text": "Không được chia đất trồng rau"
+        },
+        {
+          "id": "a9f6175b-1212-55f5-9b9b-d64c9d112fad",
+          "text": "Hoa giấy che mất ánh sáng"
+        },
+        {
+          "id": "68f145fd-8a08-501e-8e0b-cb7b92ab80dc",
+          "text": "Giá cây giống quá cao"
+        }
+      ],
+      "correct": "815beafc-ea55-5710-a7d5-ff38bd349711",
+      "explanation": "Chị sống ngay dưới sân.",
+      "evidence": [
+        {
+          "start": 547,
+          "end": 628,
+          "quote": "nước tưới thấm xuống trần nhà chị, còn thùng ủ thì bốc mùi"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "2e0f907a-5647-536d-9106-494c68c3406a",
+      "stem": "Luống nào được đặt ở phần giữa sân?",
+      "options": [
+        {
+          "id": "49e6be2a-ca86-5a8f-a5b2-6e2c045a1dda",
+          "text": "Hoa giấy"
+        },
+        {
+          "id": "094fa255-120c-5c77-85b2-6ca5933526e8",
+          "text": "Thùng ủ"
+        },
+        {
+          "id": "d89d39ad-67f4-5081-a018-93baa0289028",
+          "text": "Giá phơi chăn"
+        },
+        {
+          "id": "37bb8435-1dd3-5e2c-b263-4f1ca82eba3a",
+          "text": "Rau"
+        }
+      ],
+      "correct": "37bb8435-1dd3-5e2c-b263-4f1ca82eba3a",
+      "explanation": "Rau cần nắng nên nhận phần giữa.",
+      "evidence": [
+        {
+          "start": 1057,
+          "end": 1104,
+          "quote": "Rau cần nắng nên nhận phần giữa sân"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "151676f2-aae1-5a20-8cd2-b703361c9c5f",
+      "stem": "Vì sao bản vẽ của Quân giúp buổi bàn bạc dịu lại?",
+      "options": [
+        {
+          "id": "7d20674c-e4d5-502b-bdc2-3a002901010a",
+          "text": "Nó chia cho mỗi nhà số mét bằng nhau"
+        },
+        {
+          "id": "3f77eaf7-203c-5db9-8f88-a35a2ce69886",
+          "text": "Nó cho thấy nhóm của Quân nên được phần lớn nhất"
+        },
+        {
+          "id": "9081fdf1-5c68-5396-9176-3a5ac23b8cce",
+          "text": "Nó chuyển cuộc tranh giành sang việc xét chỗ nào hợp với thứ gì"
+        },
+        {
+          "id": "cd349405-b51c-55a2-b83f-8ef1e9e4fd7e",
+          "text": "Nó chứng minh rằng cả sân thượng chỉ nên trồng duy nhất một loại cây cho đỡ tranh cãi"
+        }
+      ],
+      "correct": "9081fdf1-5c68-5396-9176-3a5ac23b8cce",
+      "explanation": "Có dữ liệu về nắng và nước thì mỗi nhu cầu tự có chỗ phù hợp.",
+      "evidence": [
+        {
+          "start": 841,
+          "end": 882,
+          "quote": "đánh dấu chỗ nào nắng cả ngày"
+        },
+        {
+          "start": 1006,
+          "end": 1055,
+          "quote": "Nhìn vào bản vẽ, nhiều chuyện tự gỡ"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "57bad95d-f9aa-5637-a72c-e481eaad9b9c",
+      "stem": "Việc cho chị Thu quyền yêu cầu dừng tưới có ý nghĩa gì?",
+      "options": [
+        {
+          "id": "2f3ad21a-6ffd-5b5e-ac93-d930f48aa496",
+          "text": "Chị trở thành chủ của cả khu vườn"
+        },
+        {
+          "id": "be7ae58b-09fb-545d-94c6-4441d0ba12bd",
+          "text": "Người chịu rủi ro nhiều nhất có cách tự bảo vệ"
+        },
+        {
+          "id": "daf0f7e2-85c4-5e9a-93c9-d1c58be1942f",
+          "text": "Mọi người không còn phải lót khay"
+        },
+        {
+          "id": "9dd7c92f-ed92-57a9-93d4-f0d7443d8f2c",
+          "text": "Chị được miễn đóng góp công sức"
+        }
+      ],
+      "correct": "be7ae58b-09fb-545d-94c6-4441d0ba12bd",
+      "explanation": "Trần nhà chị là nơi bị ảnh hưởng nên chị được quyền dừng.",
+      "evidence": [
+        {
+          "start": 1442,
+          "end": 1525,
+          "quote": "chị là người được quyền yêu cầu dừng tưới nếu trần bị ố"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "cad67610-a367-5d32-87b1-01c3f07c3ce9",
+      "stem": "Từ “gỡ” trong “nhiều chuyện tự gỡ” có nghĩa là gì?",
+      "options": [
+        {
+          "id": "ef8c782a-f475-50e4-bcab-63fb059c4314",
+          "text": "Được giải quyết, không còn vướng mắc"
+        },
+        {
+          "id": "8cf89f9f-e300-5855-986b-844e87968c2f",
+          "text": "Bị tháo dỡ đem đi"
+        },
+        {
+          "id": "d0379745-9fa3-5896-bbe3-de3c8f8dd83b",
+          "text": "Bị xóa khỏi bản vẽ"
+        },
+        {
+          "id": "f240f528-81a9-570d-a026-3915bf85f828",
+          "text": "Trở nên rắc rối thêm"
+        }
+      ],
+      "correct": "ef8c782a-f475-50e4-bcab-63fb059c4314",
+      "explanation": "Sau khi xem bản vẽ, các mâu thuẫn về chỗ trồng được giải quyết.",
+      "evidence": [
+        {
+          "start": 1029,
+          "end": 1055,
+          "quote": "nhiều chuyện tự gỡ"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "vocabulary"
+    },
+    {
+      "id": "debb0d84-9e1f-5e8e-9894-a2f0f79b7b62",
+      "stem": "Nhóm em tranh nhau góc học tập: người muốn tĩnh lặng, người cần bàn rộng để vẽ. Theo cách của Quân, nên bắt đầu thế nào?",
+      "options": [
+        {
+          "id": "abf3661a-a1ee-56a3-bb05-5314e766702f",
+          "text": "Bốc thăm ngay cho nhanh"
+        },
+        {
+          "id": "a08d9d67-a54e-5f87-998c-3a2190fdf5cd",
+          "text": "Ai nói to nhất được chọn trước"
+        },
+        {
+          "id": "d8d76133-4d90-5b9c-9f86-f3eb9e363f48",
+          "text": "Đo rồi chia đều diện tích cho từng người, bất kể mỗi người cần học theo kiểu nào"
+        },
+        {
+          "id": "6973e3a9-324e-5399-a174-41a2454e1e5f",
+          "text": "Ghi lại từng khu trong lớp ồn hay yên, sáng hay tối rồi mới xếp"
+        }
+      ],
+      "correct": "6973e3a9-324e-5399-a174-41a2454e1e5f",
+      "explanation": "Tìm hiểu điều kiện thực tế trước khi phân chỗ.",
+      "evidence": [
+        {
+          "start": 953,
+          "end": 1004,
+          "quote": "Cả nhóm cậu đã ghi chép suốt một tuần"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "f53849c9-c4a5-5d94-888e-edf3a5ac7f93",
+      "stem": "Chi tiết cuối bài, chị Thu trồng nhờ khay húng, gợi điều gì?",
+      "options": [
+        {
+          "id": "3fb08d02-7672-58ff-b275-502bcf8ff8cc",
+          "text": "Chị muốn giành luống của bà Hòa"
+        },
+        {
+          "id": "c489eb20-1f4c-554c-b3bf-a2d4f659f1be",
+          "text": "Chị sắp chuyển đi nơi khác"
+        },
+        {
+          "id": "f1c5f7ec-ae4d-571e-b6f5-a714b56f11c4",
+          "text": "Người từng e ngại nay đã cùng tham gia"
+        },
+        {
+          "id": "247a15d4-254c-582c-a760-c0fdc7142eb6",
+          "text": "Trần nhà chị đã bị hỏng nặng"
+        }
+      ],
+      "correct": "f1c5f7ec-ae4d-571e-b6f5-a714b56f11c4",
+      "explanation": "Trần khô và chị góp cây vào vườn.",
+      "evidence": [
+        {
+          "start": 1542,
+          "end": 1570,
+          "quote": "trần nhà chị vẫn khô"
+        },
+        {
+          "start": 1572,
+          "end": 1608,
+          "quote": "Chị trồng nhờ một khay húng"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "602941ba-82d1-5e28-aa54-30e055a2e717",
+      "stem": "Bài học nào có thể rút ra cho việc chung?",
+      "options": [
+        {
+          "id": "7bd2c4d1-84d1-5dce-8ca2-d5665c8dd819",
+          "text": "Ý kiến của người lớn tuổi nhất phải được theo"
+        },
+        {
+          "id": "7d08aaa8-df83-5eea-9049-9af55955f76f",
+          "text": "Hiểu điều kiện thật và lắng nghe nỗi lo riêng giúp tìm được thỏa thuận"
+        },
+        {
+          "id": "3f2f9800-dfd1-5345-953c-8fb62c77a3eb",
+          "text": "Muốn mọi người hết cãi nhau thì cách tốt nhất là bỏ luôn việc chung, nhà nào lo nhà nấy"
+        },
+        {
+          "id": "a3871e2c-d45b-5ca7-9443-c6cb122661d3",
+          "text": "Chỉ cần đa số đồng ý, không cần để tâm thiểu số"
+        }
+      ],
+      "correct": "7d08aaa8-df83-5eea-9049-9af55955f76f",
+      "explanation": "Bản vẽ giải quyết chỗ trồng, còn lo ngại của chị Thu được xử lý riêng.",
+      "evidence": [
+        {
+          "start": 1279,
+          "end": 1357,
+          "quote": "Riêng nỗi lo của chị Thu thì bản vẽ không giải quyết được"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "main_idea"
+    }
+  ]
+}

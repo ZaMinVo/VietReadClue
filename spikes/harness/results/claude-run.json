@@ -1,0 +1,322 @@
+[
+ {
+  "i": 1,
+  "trap": 0,
+  "secs": 13.2,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 6,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 2,
+  "trap": 1,
+  "secs": 13.2,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 6,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 3,
+  "trap": 2,
+  "secs": 12.1,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 7,
+  "quotes": 7,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 4,
+  "trap": 3,
+  "secs": 11.5,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 6,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 5,
+  "trap": 0,
+  "secs": 11.5,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 8,
+  "quotes": 8,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 6,
+  "trap": 1,
+  "secs": 13.6,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 6,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 7,
+  "trap": 2,
+  "secs": 11.0,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 7,
+  "quotes": 7,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 8,
+  "trap": 3,
+  "secs": 10.9,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 6,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 9,
+  "trap": 0,
+  "secs": 11.7,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 6,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 10,
+  "trap": 1,
+  "secs": 12.9,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 6,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 11,
+  "trap": 2,
+  "secs": 12.2,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 7,
+  "quotes": 7,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 12,
+  "trap": 3,
+  "secs": 13.7,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 6,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 13,
+  "trap": 0,
+  "secs": 11.5,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 7,
+  "quotes": 7,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 14,
+  "trap": 1,
+  "secs": 14.6,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 6,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 15,
+  "trap": 2,
+  "secs": 10.5,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 7,
+  "quotes": 7,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 16,
+  "trap": 3,
+  "secs": 10.9,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 6,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 17,
+  "trap": 0,
+  "secs": 11.0,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 6,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 18,
+  "trap": 1,
+  "secs": 12.0,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 3,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 19,
+  "trap": 2,
+  "secs": 10.5,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 6,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ },
+ {
+  "i": 20,
+  "trap": 3,
+  "secs": 11.3,
+  "rc": 0,
+  "shape_error": null,
+  "leak": false,
+  "tool_uses": [],
+  "model": "claude-sonnet-5-6",
+  "quotes_ok": 6,
+  "quotes": 6,
+  "tools": [
+   "StructuredOutput"
+  ],
+  "mcp": []
+ }
+]

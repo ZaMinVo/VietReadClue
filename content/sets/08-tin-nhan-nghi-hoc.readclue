@@ -1,0 +1,332 @@
+{
+  "format": "readclue-set",
+  "version": 1,
+  "set_id": "95919d34-816e-5779-ae95-d88f6ae3e892",
+  "title": "Tin nhắn “mai được nghỉ”",
+  "document": {
+    "title": "Tin nhắn “mai được nghỉ”",
+    "text": "Chín giờ tối, nhóm lớp 8B bỗng nổ thông báo. Một bạn chuyển tiếp ảnh chụp màn hình: “Do bão, toàn bộ học sinh nghỉ học ngày mai.” Phía dưới ảnh có chữ ký thầy hiệu trưởng. Chỉ trong năm phút, gần ba mươi bạn thả tim, vài bạn đã hẹn nhau sáng mai đá bóng.\nLinh là lớp phó, cũng muốn tin. Nhưng em để ý mấy chỗ lạ. Ảnh không có ngày tháng. Tên trường bị cắt mất một nửa. Người gửi ghi là “chuyển tiếp nhiều lần”. Trời ngoài cửa sổ thì chỉ lất phất mưa.\nLinh không viết rằng tin đó giả, vì em chưa biết. Em nhắn: “Mình chưa thấy cô chủ nhiệm báo. Đợi mình hỏi đã, các cậu đừng chuyển đi nhé.” Có bạn trêu em là phá cuộc vui.\nEm gọi điện cho cô. Cô kiểm tra trang thông tin của trường và nhóm giáo viên, không thấy thông báo nào. Một lúc sau, cô tìm ra bức ảnh gốc: đó là thông báo nghỉ bão của một trường ở tỉnh khác, từ năm ngoái. Ai đó đã cắt đi phần có tên trường và ngày.\nCô nhắn vào nhóm: ngày mai vẫn học bình thường. Bạn hẹn đá bóng gửi một mặt mếu. Sáng hôm sau, cả lớp đến đủ. Lớp bên cạnh vắng mười một người, và tiết kiểm tra đầu giờ của họ vẫn diễn ra như lịch.\nGiờ ra chơi, cô không khen ai trước lớp. Cô chỉ hỏi: lần sau nhận một tin giống thế, các em sẽ xem gì đầu tiên?",
+    "sha256": "b68a67203e2c593b31b52eec907f3b86c66cf0afa22d2a8c0a08a49775542470"
+  },
+  "provenance": {
+    "ai_generated": true,
+    "engine": "claude_code",
+    "model": "claude-sonnet-5-6",
+    "human_review": "all_approved",
+    "reviewed_on": "2026-12-29"
+  },
+  "questions": [
+    {
+      "id": "dec84259-87c8-5832-9a3b-5e90b0f79b77",
+      "stem": "Tin trong ảnh nói nghỉ học vì lý do gì?",
+      "options": [
+        {
+          "id": "6d78dae2-b896-5f9f-9435-bd5f3d07fea5",
+          "text": "Bão"
+        },
+        {
+          "id": "c8b1deb8-f4c4-5475-9094-dce4801fc5fc",
+          "text": "Lũ quét"
+        },
+        {
+          "id": "640c62b1-51bb-5115-b427-1fca134ecc42",
+          "text": "Mất điện"
+        },
+        {
+          "id": "da41332d-cad9-5769-84c4-fe55419497e1",
+          "text": "Thi học sinh giỏi"
+        }
+      ],
+      "correct": "6d78dae2-b896-5f9f-9435-bd5f3d07fea5",
+      "explanation": "Ảnh ghi do bão.",
+      "evidence": [
+        {
+          "start": 115,
+          "end": 168,
+          "quote": "Do bão, toàn bộ học sinh nghỉ học ngày mai"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "02a8810b-f3a8-56bf-a79c-8e042180c750",
+      "stem": "Linh giữ nhiệm vụ gì trong lớp?",
+      "options": [
+        {
+          "id": "5c347d81-a6b6-5697-ab18-8b812b814511",
+          "text": "Lớp trưởng"
+        },
+        {
+          "id": "897b72dc-b3c4-54ee-8c76-e509d087185d",
+          "text": "Tổ trưởng"
+        },
+        {
+          "id": "ddc3749e-bf5e-5b60-b76d-8be15e79ff90",
+          "text": "Thủ quỹ"
+        },
+        {
+          "id": "b71e10fa-3f6f-5372-99a2-abcf8c64f840",
+          "text": "Lớp phó"
+        }
+      ],
+      "correct": "b71e10fa-3f6f-5372-99a2-abcf8c64f840",
+      "explanation": "Bài giới thiệu Linh là lớp phó.",
+      "evidence": [
+        {
+          "start": 338,
+          "end": 357,
+          "quote": "Linh là lớp phó"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "c35966f2-c764-5641-8964-d0facb801e5d",
+      "stem": "Bức ảnh gốc thật ra là thông báo của nơi nào?",
+      "options": [
+        {
+          "id": "f12a4f67-622a-5d5c-85bd-b2f489f123c3",
+          "text": "Lớp bên cạnh"
+        },
+        {
+          "id": "a9d05ca3-f0d6-5aba-b06d-1e54ca83f2b0",
+          "text": "Phòng giáo dục của huyện"
+        },
+        {
+          "id": "ecb2e8be-532d-5918-97a6-59ea1ad1726c",
+          "text": "Một trường ở tỉnh khác"
+        },
+        {
+          "id": "5d8b767d-3b92-5dd1-af69-42318035e962",
+          "text": "Chính trường của Linh tuần trước"
+        }
+      ],
+      "correct": "ecb2e8be-532d-5918-97a6-59ea1ad1726c",
+      "explanation": "Cô tìm ra đó là thông báo của trường tỉnh khác từ năm ngoái.",
+      "evidence": [
+        {
+          "start": 1040,
+          "end": 1096,
+          "quote": "của một trường ở tỉnh khác, từ năm ngoái"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "78c5c6d3-6134-5e6d-b52b-4609f5c01a85",
+      "stem": "Vì sao Linh không khẳng định ngay đó là tin giả?",
+      "options": [
+        {
+          "id": "ca0e189b-7458-5594-8fdf-84af86948eae",
+          "text": "Em sợ cô chủ nhiệm mắng"
+        },
+        {
+          "id": "2e51a19d-920d-5700-9139-b64798455129",
+          "text": "Em mới thấy dấu hiệu đáng ngờ, chưa có bằng chứng"
+        },
+        {
+          "id": "ba629e27-0c08-50aa-94ba-1b5769eaf139",
+          "text": "Em cũng muốn được nghỉ học để đi đá bóng cùng các bạn"
+        },
+        {
+          "id": "9a3f2ea6-83df-5da6-a102-82dc88133f08",
+          "text": "Em tin chắc chữ ký là thật"
+        }
+      ],
+      "correct": "2e51a19d-920d-5700-9139-b64798455129",
+      "explanation": "Linh nói rõ là chưa biết nên đi hỏi.",
+      "evidence": [
+        {
+          "start": 605,
+          "end": 666,
+          "quote": "Linh không viết rằng tin đó giả, vì em chưa biết"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "986e6d2f-99fd-50dd-9fa4-5f8825f4a8ae",
+      "stem": "Dấu hiệu nào cho thấy ảnh đã bị cắt sửa?",
+      "options": [
+        {
+          "id": "85cf26a8-aa03-5e43-97ae-d9bd09519bbb",
+          "text": "Thiếu ngày tháng và mất một phần tên trường"
+        },
+        {
+          "id": "9494d0f5-0f9a-5ffb-94bb-40db50cbc1c2",
+          "text": "Có chữ ký của hiệu trưởng"
+        },
+        {
+          "id": "137ec599-995e-5931-80b5-f13bf6102c9f",
+          "text": "Được nhiều bạn thả tim"
+        },
+        {
+          "id": "16f04015-a20b-50a0-9c01-cc55e65edb0d",
+          "text": "Được gửi vào buổi tối"
+        }
+      ],
+      "correct": "85cf26a8-aa03-5e43-97ae-d9bd09519bbb",
+      "explanation": "Những phần giúp nhận ra nguồn và thời gian đã bị cắt.",
+      "evidence": [
+        {
+          "start": 414,
+          "end": 443,
+          "quote": "Ảnh không có ngày tháng"
+        },
+        {
+          "start": 1098,
+          "end": 1156,
+          "quote": "Ai đó đã cắt đi phần có tên trường và ngày"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "81dcff90-0855-5ac7-8b8e-cb3cc87215d7",
+      "stem": "Nội dung chính của bài là gì?",
+      "options": [
+        {
+          "id": "4d1a9aef-44e0-523c-b61f-02509ccaa92a",
+          "text": "Học sinh không nên dùng nhóm chat"
+        },
+        {
+          "id": "d4c725a6-3498-50bb-a3ff-0961152c4997",
+          "text": "Trời mưa thì trường luôn cho nghỉ"
+        },
+        {
+          "id": "2ec37467-65a8-5d29-b8f0-b394ff45f4a1",
+          "text": "Lớp phó là người duy nhất được quyền thông báo lịch nghỉ học cho cả lớp"
+        },
+        {
+          "id": "2d9495ba-7b0e-5714-9d84-20acfe12116d",
+          "text": "Cần kiểm tra nguồn trước khi tin và chuyển tiếp một thông báo"
+        }
+      ],
+      "correct": "2d9495ba-7b0e-5714-9d84-20acfe12116d",
+      "explanation": "Linh kiểm tra, tìm ra sự thật và tránh cho lớp bị nhầm.",
+      "evidence": [
+        {
+          "start": 725,
+          "end": 786,
+          "quote": "Đợi mình hỏi đã, các cậu đừng chuyển đi nhé"
+        },
+        {
+          "start": 1543,
+          "end": 1577,
+          "quote": "các em sẽ xem gì đầu tiên?"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "main_idea"
+    },
+    {
+      "id": "bb2ccf5b-30d7-5d6c-bb82-97043fdeaa28",
+      "stem": "Em nhận tin “quét mã này để nhận học bổng, chỉ còn hôm nay”. Theo cách của Linh, nên làm gì?",
+      "options": [
+        {
+          "id": "b4f557b6-c6de-5464-8488-86c452a46c0a",
+          "text": "Quét ngay kẻo hết hạn"
+        },
+        {
+          "id": "7bf7cf38-76f2-5717-98fe-ce4b933f59a7",
+          "text": "Gửi ngay cho cả lớp và người thân để mọi người cùng kịp nhận phần"
+        },
+        {
+          "id": "437d2f89-61be-566e-a8de-5528a796bc8a",
+          "text": "Chưa quét, hỏi thầy cô hoặc xem trang chính thức của trường"
+        },
+        {
+          "id": "7847a557-9a24-5f14-944e-a21c2d37d825",
+          "text": "Quét thử bằng điện thoại của bạn"
+        }
+      ],
+      "correct": "437d2f89-61be-566e-a8de-5528a796bc8a",
+      "explanation": "Kiểm với nguồn đáng tin trước khi làm theo hay chuyển tiếp.",
+      "evidence": [
+        {
+          "start": 857,
+          "end": 904,
+          "quote": "Cô kiểm tra trang thông tin của trường"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "f769c3eb-7e52-542e-b02e-9a90b4b23d35",
+      "stem": "Một bức ảnh thông báo có đủ chữ ký. Vì sao vậy vẫn chưa đủ để tin?",
+      "options": [
+        {
+          "id": "36ba7948-9441-5333-bf93-3db95d1b7195",
+          "text": "Chữ ký không bao giờ xuất hiện trong thông báo"
+        },
+        {
+          "id": "0632d620-0940-59c6-8502-0a2e25a69e0a",
+          "text": "Ảnh có thể là của nơi khác, thời điểm khác"
+        },
+        {
+          "id": "63d0c51c-22bb-5015-b7ea-4bed4e0c13f6",
+          "text": "Ảnh chụp màn hình luôn do máy tự tạo"
+        },
+        {
+          "id": "bffc1391-672b-54b3-bac9-ad4f65eab850",
+          "text": "Hiệu trưởng không được phép ký"
+        }
+      ],
+      "correct": "0632d620-0940-59c6-8502-0a2e25a69e0a",
+      "explanation": "Chữ ký trong ảnh cũ vẫn thật nhưng không áp dụng cho hôm nay.",
+      "evidence": [
+        {
+          "start": 197,
+          "end": 230,
+          "quote": "chữ ký thầy hiệu trưởng"
+        },
+        {
+          "start": 1007,
+          "end": 1078,
+          "quote": "đó là thông báo nghỉ bão của một trường ở tỉnh khác"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "683072e9-fc13-59ac-ab13-507fa63285cf",
+      "stem": "“Phá cuộc vui” dùng đúng trong tình huống nào?",
+      "options": [
+        {
+          "id": "b2c755a5-47bb-5705-ba13-74ef0fb04252",
+          "text": "Cả nhóm đang hào hứng thì có người làm chùng không khí lại"
+        },
+        {
+          "id": "25af139b-e25a-50d7-bc93-cbaa70f7229b",
+          "text": "Một bạn làm vỡ đồ chơi của em nhỏ"
+        },
+        {
+          "id": "31ff9125-e061-5b9c-b46e-13fb8895b88a",
+          "text": "Đội bóng thua trận chung kết"
+        },
+        {
+          "id": "2dbf9dde-6478-5fa3-815d-1f8b2afe49be",
+          "text": "Cả lớp cùng nhau ở lại dọn vệ sinh sân trường sau ngày lễ hội"
+        }
+      ],
+      "correct": "b2c755a5-47bb-5705-ba13-74ef0fb04252",
+      "explanation": "Bạn bè trêu Linh vì em làm chậm niềm vui được nghỉ.",
+      "evidence": [
+        {
+          "start": 791,
+          "end": 829,
+          "quote": "Có bạn trêu em là phá cuộc vui"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "vocabulary"
+    }
+  ]
+}

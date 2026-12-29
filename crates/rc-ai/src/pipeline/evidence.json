@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["answers"],
+  "properties": {
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "answer"],
+        "properties": {
+          "question": {"type": "integer", "minimum": 0},
+          "answer": {"type": ["integer", "null"], "minimum": 0, "maximum": 3}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "format": "readclue-set",
+  "version": 1,
+  "set_id": "58bc68f2-d1e8-5ed8-99b5-d6f1deb8a2c7",
+  "title": "Chiếc đồng hồ chạy nhanh mười phút",
+  "document": {
+    "title": "Chiếc đồng hồ chạy nhanh mười phút",
+    "text": "Trong phòng khách nhà Phong, chiếc đồng hồ quả lắc luôn chạy nhanh mười phút. Đó là chủ ý của mẹ. Mẹ bảo vặn như thế thì cả nhà sẽ không bao giờ muộn.\nHồi lớp sáu, mẹo ấy linh nghiệm thật. Nghe đồng hồ điểm sáu rưỡi, Phong cuống cuồng xỏ giày, ra đến ngõ mới biết còn sớm. Nhưng sang lớp chín, cậu đã quen phép trừ. Chuông báo, cậu nằm yên nhẩm: thật ra mới sáu giờ hai mươi. Rồi cậu nhẩm tiếp rằng mười phút ấy đủ để ngủ thêm một chút. Có hôm một chút kéo dài quá mười phút.\nSáng thi giữa kỳ, pin điện thoại cạn, Phong chỉ còn trông vào chiếc đồng hồ treo tường. Cậu trừ đi mười phút như thường lệ và thong thả ăn hết bát mì. Cậu không biết rằng tối qua bố đã thay pin và chỉnh đồng hồ về đúng giờ. Đến cổng trường, trống vào phòng thi đã đánh.\nTối đó, mẹ định vặn kim nhanh trở lại, lần này hẳn mười lăm phút. Phong xin mẹ đừng. Cậu nói khi đã biết đồng hồ nói dối, cậu không còn tin nó nữa, mà chỉ lo đoán xem nó dối bao nhiêu. Mẹ nhìn cậu một lúc, hỏi vậy lấy gì giữ cho con khỏi muộn. Phong chưa trả lời được trọn vẹn. Cậu chỉ đặt chuông sớm hơn, để điện thoại ở bàn học thay vì đầu giường, và đề nghị chiếc đồng hồ cứ chạy đúng.",
+    "sha256": "47ba22e7f0776234aaa0aced5c003d29aa87d491e400b0fb57e184d9330c6ef5"
+  },
+  "provenance": {
+    "ai_generated": true,
+    "engine": "claude_code",
+    "model": "claude-sonnet-5-6",
+    "human_review": "all_approved",
+    "reviewed_on": "2026-12-29"
+  },
+  "questions": [
+    {
+      "id": "c8a93980-0016-586b-a5e8-946c35aa760e",
+      "stem": "Ai là người chủ ý cho đồng hồ chạy nhanh?",
+      "options": [
+        {
+          "id": "cc7d85c8-068d-5518-8170-9d839d2ba0d3",
+          "text": "Bố của Phong"
+        },
+        {
+          "id": "ea9fa8b5-b5d1-5b68-8cbe-3752589c5ce1",
+          "text": "Chính Phong"
+        },
+        {
+          "id": "10322007-d8f3-580e-b8af-38390c24c1d1",
+          "text": "Mẹ của Phong"
+        },
+        {
+          "id": "6b099373-1f4b-5aa1-8875-391a4fb9fe14",
+          "text": "Người thợ sửa đồng hồ"
+        }
+      ],
+      "correct": "10322007-d8f3-580e-b8af-38390c24c1d1",
+      "explanation": "Đó là chủ ý của mẹ.",
+      "evidence": [
+        {
+          "start": 99,
+          "end": 127,
+          "quote": "Đó là chủ ý của mẹ"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "268b4e64-e592-5041-9fe1-9ccf02ca8d98",
+      "stem": "Sáng hôm thi, Phong đã ăn món gì?",
+      "options": [
+        {
+          "id": "0aae3352-e68e-5bc5-ad03-f78edd7b5fb8",
+          "text": "Xôi"
+        },
+        {
+          "id": "b376ffa4-5423-5ec5-9f3a-99c6287faccd",
+          "text": "Mì"
+        },
+        {
+          "id": "bcf9819a-605f-5f55-bb00-3f891e83ad5d",
+          "text": "Cháo"
+        },
+        {
+          "id": "e6d9899a-2b05-56d8-bd47-a74d4b4da22f",
+          "text": "Bánh mì"
+        }
+      ],
+      "correct": "b376ffa4-5423-5ec5-9f3a-99c6287faccd",
+      "explanation": "Cậu thong thả ăn hết bát mì.",
+      "evidence": [
+        {
+          "start": 808,
+          "end": 838,
+          "quote": "thong thả ăn hết bát mì"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "65acdb99-8623-5745-b830-ff488c2ad23c",
+      "stem": "Ai đã chỉnh đồng hồ về đúng giờ?",
+      "options": [
+        {
+          "id": "e9799f72-983c-5a27-ba4b-d1e6b05084ef",
+          "text": "Bố"
+        },
+        {
+          "id": "3b7d8e46-3e86-51c1-96a5-206b45a39743",
+          "text": "Mẹ"
+        },
+        {
+          "id": "e1955b36-585f-5634-b46d-097f343d6f29",
+          "text": "Phong"
+        },
+        {
+          "id": "4ed037a9-32e3-5158-bc4d-7598c087c340",
+          "text": "Bạn của Phong"
+        }
+      ],
+      "correct": "e9799f72-983c-5a27-ba4b-d1e6b05084ef",
+      "explanation": "Tối trước bố thay pin và chỉnh lại.",
+      "evidence": [
+        {
+          "start": 877,
+          "end": 938,
+          "quote": "bố đã thay pin và chỉnh đồng hồ về đúng giờ"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "ac642ebe-6683-5d95-8eb6-1d29e2df981a",
+      "stem": "Vì sao mẹo của mẹ không còn tác dụng khi Phong lên lớp chín?",
+      "options": [
+        {
+          "id": "72a76548-8b1d-5a99-9242-fd4b1334537b",
+          "text": "Đồng hồ bắt đầu chạy chậm"
+        },
+        {
+          "id": "ed95de7e-dc8b-5bd0-ad36-a2efb7c62057",
+          "text": "Trường đổi sang học buổi chiều"
+        },
+        {
+          "id": "f0cdfa3d-a571-5750-8174-f344da3db29f",
+          "text": "Cậu không còn nghe được tiếng chuông"
+        },
+        {
+          "id": "9d9ff6bb-cdd9-5035-b558-59ab5d93ada2",
+          "text": "Cậu đã quen trừ đi số phút chênh"
+        }
+      ],
+      "correct": "9d9ff6bb-cdd9-5035-b558-59ab5d93ada2",
+      "explanation": "Biết trước độ chênh nên cậu tự trừ và nằm thêm.",
+      "evidence": [
+        {
+          "start": 392,
+          "end": 419,
+          "quote": "cậu đã quen phép trừ"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "b327fd10-d84f-5064-bc46-5982a20c261d",
+      "stem": "Nguyên nhân trực tiếp khiến Phong đến muộn buổi thi là gì?",
+      "options": [
+        {
+          "id": "ced55e45-f109-5a9f-a4da-c91af9fde368",
+          "text": "Đồng hồ treo tường bị hết pin từ đêm hôm trước nên đứng kim"
+        },
+        {
+          "id": "1405c4e6-5a5a-567a-a961-fd39e4e0f2dd",
+          "text": "Trường cho đánh trống sớm"
+        },
+        {
+          "id": "a7391f25-c58a-504c-8f9c-95a9d02d7d4d",
+          "text": "Cậu trừ mười phút trong khi đồng hồ đã chỉ đúng"
+        },
+        {
+          "id": "30b0ae03-3383-52a5-a589-5b11303ecdf2",
+          "text": "Cậu đi nhầm sang cổng khác"
+        }
+      ],
+      "correct": "a7391f25-c58a-504c-8f9c-95a9d02d7d4d",
+      "explanation": "Cậu không biết bố đã chỉnh, nên tưởng còn dư giờ.",
+      "evidence": [
+        {
+          "start": 754,
+          "end": 803,
+          "quote": "Cậu trừ đi mười phút như thường lệ"
+        },
+        {
+          "start": 900,
+          "end": 938,
+          "quote": "chỉnh đồng hồ về đúng giờ"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "10443efd-b82d-5769-a592-2d3c0c5e228f",
+      "stem": "“Linh nghiệm” trong bài có nghĩa là gì?",
+      "options": [
+        {
+          "id": "7ab17a1b-ca0d-5804-aa40-2f364f1baa66",
+          "text": "Huyền bí không giải thích được"
+        },
+        {
+          "id": "4afaf71b-1d0c-5047-9b28-7283c6edc2f2",
+          "text": "Có hiệu quả đúng như mong đợi"
+        },
+        {
+          "id": "51aab13a-9c90-5aa7-a4e3-819dfb3d503c",
+          "text": "Gây ra nguy hiểm"
+        },
+        {
+          "id": "0ec0b518-22df-56fa-815a-9fbe03ae24ce",
+          "text": "Chỉ đúng được một lần"
+        }
+      ],
+      "correct": "4afaf71b-1d0c-5047-9b28-7283c6edc2f2",
+      "explanation": "Hồi lớp sáu, mẹo khiến Phong dậy kịp.",
+      "evidence": [
+        {
+          "start": 220,
+          "end": 251,
+          "quote": "mẹo ấy linh nghiệm thật"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "vocabulary"
+    },
+    {
+      "id": "d58b3212-1593-5d86-a525-fce7c1270c0f",
+      "stem": "Một bạn luôn tự viết vào sổ hạn nộp bài sớm hơn thật ba ngày. Theo truyện, điều gì dễ xảy ra về lâu dài?",
+      "options": [
+        {
+          "id": "3f2b001b-2ddb-5c53-90af-36483fef3754",
+          "text": "Bạn ấy nhớ mình ghi dư và bắt đầu trì hoãn"
+        },
+        {
+          "id": "3190a9cd-a354-5524-b72f-5ddd2cc162f9",
+          "text": "Bạn ấy quên mất cách làm bài"
+        },
+        {
+          "id": "93c8d20f-b006-5381-8cf9-f6b034d2fb96",
+          "text": "Thầy cô sẽ lùi hạn thêm"
+        },
+        {
+          "id": "af30f7bf-9c5a-5e50-b27b-7d9acdf33738",
+          "text": "Bạn ấy chắc chắn luôn nộp sớm"
+        }
+      ],
+      "correct": "3f2b001b-2ddb-5c53-90af-36483fef3754",
+      "explanation": "Giống Phong: biết con số bị thổi lên thì sẽ tự trừ.",
+      "evidence": [
+        {
+          "start": 532,
+          "end": 586,
+          "quote": "mười phút ấy đủ để ngủ thêm một chút"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "204ada56-6fbd-5f76-b8bd-4967953d783d",
+      "stem": "Cách Phong chọn ở cuối truyện dựa trên ý nào?",
+      "options": [
+        {
+          "id": "762ae480-2a13-5285-b81c-44d7225f3c16",
+          "text": "Vặn đồng hồ nhanh nhiều hơn nữa"
+        },
+        {
+          "id": "104c6f77-e546-5a6f-a36a-17754073ee15",
+          "text": "Nhờ bố đánh thức mỗi ngày"
+        },
+        {
+          "id": "906c8d72-501d-5ff0-88a8-4b8e2afc75eb",
+          "text": "Bỏ hẳn đồng hồ trong nhà"
+        },
+        {
+          "id": "85e2e9ca-6c07-53d3-8cfd-83b175c9757e",
+          "text": "Thay đổi thói quen của mình thay vì tự đánh lừa"
+        }
+      ],
+      "correct": "85e2e9ca-6c07-53d3-8cfd-83b175c9757e",
+      "explanation": "Cậu đặt chuông sớm và để điện thoại xa giường.",
+      "evidence": [
+        {
+          "start": 1387,
+          "end": 1450,
+          "quote": "đặt chuông sớm hơn, để điện thoại ở bàn học"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "f149dfb9-d063-53af-a174-6a2552c55828",
+      "stem": "Câu nào nêu đúng nhất điều truyện muốn gợi suy nghĩ?",
+      "options": [
+        {
+          "id": "4801f12e-8820-5aa2-84c0-df87c301c3b4",
+          "text": "Đồng hồ quả lắc không đáng tin bằng điện thoại"
+        },
+        {
+          "id": "6d48d373-153b-549f-b65b-002a3e5e755e",
+          "text": "Ăn sáng nhanh là cách duy nhất để đúng giờ"
+        },
+        {
+          "id": "872aafb2-7ac2-5d11-87fe-a511ff5089c9",
+          "text": "Một lời nói sai dù có ý tốt cũng làm người ta mất tin"
+        },
+        {
+          "id": "5719d407-62ee-50d5-8669-2ad4f5dcce59",
+          "text": "Cha mẹ tuyệt đối không nên can thiệp vào bất cứ chuyện học hành, thi cử nào của con"
+        }
+      ],
+      "correct": "872aafb2-7ac2-5d11-87fe-a511ff5089c9",
+      "explanation": "Phong không còn tin đồng hồ một khi biết nó sai có chủ ý.",
+      "evidence": [
+        {
+          "start": 1128,
+          "end": 1200,
+          "quote": "khi đã biết đồng hồ nói dối, cậu không còn tin nó nữa"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "main_idea"
+    }
+  ]
+}

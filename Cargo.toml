@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["spikes"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.dependencies]
+keyring = "4.2.0"
+ureq = { version = "3.6.1", default-features = false, features = ["rustls", "json"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+rc-contract = { path = "crates/rc-contract" }
+rc-core = { path = "crates/rc-core" }
+rc-import = { path = "crates/rc-import" }
+rc-ai = { path = "crates/rc-ai" }
+rc-service = { path = "crates/rc-service" }
+rc-fake = { path = "crates/rc-fake" }
+rc-app = { path = "crates/rc-app" }
+objc2 = "0.6"
+objc2-foundation = "0.3.2"
+objc2-pdf-kit = "0.3.2"
+objc2-vision = "0.3.2"
+secrecy = "0.10.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+unicode-normalization = "0.1.26"
+time = "0.3.55"
+uuid = "1.30.0"
+eframe = "0.38.1"
+egui = "0.38.1"
+egui_kittest = "0.38.1"
+rustix = { version = "1.1.7", features = ["process"] }
+tempfile = "3.27.0"
