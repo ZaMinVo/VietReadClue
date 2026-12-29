@@ -2,6 +2,8 @@
 
 Ngày 29/12/2026, macOS (Darwin 24.6.0), codex-cli 0.180.0 tại `/opt/homebrew/bin/codex`, mã ở commit `526e0c5`. Đi qua `rc-service` → `rc-ai` → `rc-core`, DB tạm, 3 bài tự soạn, kho khóa giả. Không gọi Claude hay API key, không đăng nhập/đăng xuất.
 
+> **Cập nhật 29/12/2026:** lỗi chặn bên dưới đã sửa ở `fc6a914`. Lin chạy lại `codex_real --ignored` bằng Codex thật (codex-cli 0.180.0): 2/2 đạt, cả 3 bài tạo được câu hỏi. Phần dưới giữ nguyên làm hồ sơ trước khi sửa.
+
 ## Lỗi chặn: engine Codex trong app hỏng ở mọi bài (giao Lin, mức nghiêm trọng)
 
 - **Kết quả mong đợi:** `GenerateQuiz` với Codex trả bộ nháp.
