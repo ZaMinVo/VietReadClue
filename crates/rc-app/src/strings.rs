@@ -263,7 +263,7 @@ pub fn consent_notice(id: EngineId) -> String {
     match id {
         EngineId::ApiKeyAnthropic => format!(
             "Nội dung bài đọc (đã che số theo quy tắc cục bộ) sẽ được gửi tới {provider} qua API key. \
-             Dữ liệu gửi qua API được {provider} giữ 30 ngày; nội dung bị hệ thống an toàn gắn cờ có thể được giữ tới 2 năm. \
+             Dữ liệu gửi qua API được {provider} giữ 30 ngày; nội dung bị hệ thống an toàn gắn cờ có thể được giữ tới 2 năm và điểm phân loại an toàn của nội dung bị gắn cờ có thể được giữ tới 7 năm. \
              Khi mô hình chính từ chối, câu trả lời có thể đến từ một mô hình dự phòng (Claude khác) của {provider}."
         ),
         EngineId::LocalGemma => {

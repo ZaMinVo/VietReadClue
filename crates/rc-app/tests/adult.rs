@@ -241,6 +241,14 @@ fn adult_api_key_consent_names_provider_retention_fallback_and_uses_version() {
         "phải nêu rõ nội dung bị gắn cờ an toàn có thể được giữ tới 2 năm"
     );
     assert!(
+        harness.query_by_label_contains("7 năm").is_some(),
+        "phải nêu rõ điểm phân loại an toàn của nội dung bị gắn cờ có thể được giữ tới 7 năm"
+    );
+    assert!(
+        harness.query_by_label_contains("điểm phân loại").is_some(),
+        "phải nói rõ mục được giữ tới 7 năm là điểm phân loại an toàn"
+    );
+    assert!(
         harness
             .query_by_label_contains("mô hình dự phòng")
             .is_some(),
@@ -272,9 +280,14 @@ fn adult_api_key_consent_names_provider_retention_fallback_and_uses_version() {
     harness.run();
 
     assert_eq!(
+        rc_contract::CONSENT_NOTICE_VERSION,
+        3,
+        "đổi chữ thông báo nên phải tăng phiên bản từ 2 lên 3"
+    );
+    assert_eq!(
         spy.last_consent_version(),
-        Some(rc_app::adult::CONSENT_NOTICE_VERSION),
-        "phải gửi đúng hằng số phiên bản thông báo"
+        Some(3),
+        "phải gửi đúng hằng số phiên bản thông báo mới (3)"
     );
 }
 
