@@ -1,0 +1,23 @@
+[
+ {
+  "after_s": 1.0,
+  "cancelled": true,
+  "processes_seen": 1,
+  "survivors": 0,
+  "cancel_s": 1.054
+ },
+ {
+  "after_s": 3.0,
+  "cancelled": true,
+  "processes_seen": 1,
+  "survivors": 0,
+  "cancel_s": 1.103
+ },
+ {
+  "after_s": 6.0,
+  "cancelled": true,
+  "processes_seen": 1,
+  "survivors": 0,
+  "cancel_s": 1.106
+ }
+]
