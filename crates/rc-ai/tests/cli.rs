@@ -196,3 +196,45 @@ fn cli_claude_preserves_duplicate_json_keys_for_validation() {
         .unwrap();
     assert!(rc_core::filter::parse_candidates(&reply).is_err());
 }
+
+/// Dòng codex-cli 0.180.0 in ra khi app tắt `code_mode_host`.
+const CODE_MODE_WARNING: &str = r#"{"type":"item.completed","item":{"type":"error","message":"Code Mode is unavailable because code-mode host is disabled. Nested tools are not available.","severity":"warning"}}"#;
+
+fn codex_reply_with(item: &str) -> Result<String, AiFailure> {
+    let (_dir, path) = fixture(&format!(
+        r#"
+if [ "$1" = '--version' ]; then printf 'codex-cli 0.180.0\n'; exit 0; fi
+cat >/dev/null
+printf '%s\n' '{{"type":"thread.started"}}' '{item}' '{{"type":"turn.started"}}' '{{"type":"item.completed","item":{{"type":"agent_message","text":"{{\"value\":9}}"}}}}' '{{"type":"turn.completed"}}'
+"#
+    ));
+    CliEngine::new(CliKind::Codex, path).complete(&request(), &CancelFlag::default())
+}
+
+#[test]
+fn cli_codex_ignores_the_disabled_code_mode_warning() {
+    assert_eq!(
+        codex_reply_with(CODE_MODE_WARNING).unwrap(),
+        r#"{"value":9}"#
+    );
+}
+
+#[test]
+fn cli_codex_still_refuses_every_other_unexpected_item() {
+    for item in [
+        // Lỗi khác, cùng mức cảnh báo.
+        CODE_MODE_WARNING.replace("Code Mode is unavailable", "Something else happened"),
+        // Đúng thông báo nhưng không phải cảnh báo.
+        CODE_MODE_WARNING.replace(r#""warning""#, r#""error""#),
+        CODE_MODE_WARNING.replace(r#","severity":"warning""#, ""),
+        // Đúng nội dung nhưng là loại mục khác.
+        CODE_MODE_WARNING.replace(r#""type":"error""#, r#""type":"command_execution""#),
+        CODE_MODE_WARNING.replace("item.completed", "item.started"),
+    ] {
+        let failed = codex_reply_with(&item).unwrap_err();
+        assert!(
+            matches!(&failed, AiFailure::App(e) if e.kind == ErrorKind::Refused),
+            "{item} -> {failed:?}"
+        );
+    }
+}

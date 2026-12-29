@@ -254,6 +254,17 @@ fn claude_reply(stdout: &str) -> Result<String, AiFailure> {
     result.ok_or_else(bad_output)
 }
 
+/// Vì app tắt `code_mode_host`, codex-cli 0.180.0 báo một cảnh báo trước khi
+/// trả lời. Chỉ đúng mục đó được bỏ qua; mục lạ khác vẫn là từ chối.
+fn is_code_mode_warning(event: &Value) -> bool {
+    let item = &event["item"];
+    event["type"] == "item.completed"
+        && item["severity"] == "warning"
+        && item["message"].as_str().is_some_and(|message| {
+            message.starts_with("Code Mode is unavailable because code-mode host is disabled.")
+        })
+}
+
 fn codex_reply(stdout: &str) -> Result<String, AiFailure> {
     let mut message = None;
     let mut completed = false;
@@ -267,6 +278,7 @@ fn codex_reply(stdout: &str) -> Result<String, AiFailure> {
                         message = item["text"].as_str().map(str::to_owned);
                     }
                     Some("reasoning" | "agent_message") => {}
+                    Some("error") if is_code_mode_warning(&event) => {}
                     _ => return Err(failure(ErrorKind::Refused, false)),
                 }
             }
