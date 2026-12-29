@@ -1,0 +1,119 @@
+{
+  "format": "readclue-set",
+  "version": 1,
+  "set_id": "00000000-0000-4000-8000-000000000001",
+  "title": "Vườn rau của ông",
+  "document": {
+    "title": "Vườn rau của ông",
+    "text": "Sáng sớm, bé Na theo ông ra vườn tưới rau. Ông dặn Na tưới vào gốc để lá không bị dập.\nĐến trưa, trời nắng gắt. Na lấy rơm phủ lên luống cải cho đất giữ được hơi ẩm.",
+    "sha256": "39541ae45a35bce2361852bbb994557f023083499746eb26356ea41a7a3480a8"
+  },
+  "provenance": {
+    "ai_generated": false,
+    "engine": null,
+    "model": null,
+    "human_review": "all_approved",
+    "reviewed_on": "2026-12-29"
+  },
+  "questions": [
+    {
+      "id": "00000000-0000-4000-8000-000000000101",
+      "stem": "Buổi sớm, hai ông cháu làm gì?",
+      "options": [
+        {
+          "id": "00000000-0000-4000-8000-000000001010",
+          "text": "Tưới rau"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000001011",
+          "text": "Bắt cá"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000001012",
+          "text": "Quét sân"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000001013",
+          "text": "Hái ổi"
+        }
+      ],
+      "correct": "00000000-0000-4000-8000-000000001010",
+      "explanation": "Câu đầu của bài nói rõ việc này.",
+      "evidence": [
+        {
+          "start": 30,
+          "end": 52,
+          "quote": "ra vườn tưới rau"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000102",
+      "stem": "Ông bảo Na tưới nước vào đâu?",
+      "options": [
+        {
+          "id": "00000000-0000-4000-8000-000000001020",
+          "text": "Gốc cây"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000001021",
+          "text": "Ngọn cây"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000001022",
+          "text": "Lối đi"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000001023",
+          "text": "Mái hiên"
+        }
+      ],
+      "correct": "00000000-0000-4000-8000-000000001020",
+      "explanation": "Tưới như vậy thì lá không bị dập.",
+      "evidence": [
+        {
+          "start": 68,
+          "end": 86,
+          "quote": "tưới vào gốc"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000103",
+      "stem": "Na dùng thứ gì che cho luống cải?",
+      "options": [
+        {
+          "id": "00000000-0000-4000-8000-000000001030",
+          "text": "Rơm"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000001031",
+          "text": "Bao tải"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000001032",
+          "text": "Tấm ván"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000001033",
+          "text": "Lá chuối"
+        }
+      ],
+      "correct": "00000000-0000-4000-8000-000000001030",
+      "explanation": "Lớp phủ giúp đất giữ hơi ẩm.",
+      "evidence": [
+        {
+          "start": 154,
+          "end": 189,
+          "quote": "lấy rơm phủ lên luống cải"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    }
+  ]
+}

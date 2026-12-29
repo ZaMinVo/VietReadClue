@@ -8,5 +8,11 @@ publish.workspace = true
 rc-app.workspace = true
 rc-service.workspace = true
 
+[dev-dependencies]
+egui.workspace = true
+egui_kittest = { workspace = true, features = ["wgpu", "snapshot"] }
+rc-ai.workspace = true
+tempfile.workspace = true
+
 [lints]
 workspace = true
