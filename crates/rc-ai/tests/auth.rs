@@ -4,7 +4,6 @@
 
 use std::{
     cell::OnceCell,
-    ffi::OsStr,
     fs,
     os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
@@ -54,45 +53,35 @@ fn kind_of(result: Result<(), AiFailure>) -> ErrorKind {
 }
 
 #[test]
-fn auth_find_checks_known_folders_then_absolute_path_entries() {
+fn auth_find_checks_known_folders_only() {
     let root = tempfile::tempdir().unwrap();
     let home = root.path().join("home");
     let system = root.path().join("system");
-    let other = root.path().join("other");
-    let find = |kind, path: &str| find_in(kind, Some(&home), Some(OsStr::new(path)), &[&system]);
+    let find = |kind| find_in(kind, Some(&home), &[&system]);
 
-    assert_eq!(find(CliKind::Claude, ""), None);
+    assert_eq!(find(CliKind::Claude), None);
 
     // Thư mục và tệp không chạy được đều không phải CLI.
     fs::create_dir_all(home.join(".local/bin/claude")).unwrap();
     fs::create_dir_all(&system).unwrap();
     fs::write(system.join("claude"), "chữ").unwrap();
-    assert_eq!(find(CliKind::Claude, ""), None);
+    assert_eq!(find(CliKind::Claude), None);
 
-    executable(&other.join("claude"), "exit 0");
-    let path = format!("relative:{}", other.display());
-    assert_eq!(find(CliKind::Claude, &path), Some(other.join("claude")));
-
+    executable(&system.join("codex"), "exit 0");
+    assert_eq!(find(CliKind::Codex), Some(system.join("codex")));
     executable(&home.join(".local/bin/codex"), "exit 0");
-    executable(&other.join("codex"), "exit 0");
-    assert_eq!(
-        find(CliKind::Codex, &path),
-        Some(home.join(".local/bin/codex"))
-    );
+    assert_eq!(find(CliKind::Codex), Some(home.join(".local/bin/codex")));
 }
 
 #[test]
-fn auth_find_ignores_relative_entries_and_relative_home() {
+fn auth_find_ignores_relative_home_and_folders() {
     // Cargo chạy test tại thư mục crate: CLI này có thật nhưng chỉ tới được bằng đường tương đối.
     let folder = tempfile::tempdir_in(".").unwrap();
     let name = PathBuf::from(folder.path().file_name().unwrap());
     executable(&name.join(".local/bin/claude"), "exit 0");
     executable(&name.join("claude"), "exit 0");
     assert!(name.join("claude").is_file());
-    assert_eq!(
-        find_in(CliKind::Claude, Some(&name), Some(name.as_os_str()), &[]),
-        None
-    );
+    assert_eq!(find_in(CliKind::Claude, Some(&name), &[&name]), None);
 }
 
 #[test]
