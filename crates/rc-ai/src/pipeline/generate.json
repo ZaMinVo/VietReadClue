@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["questions"],
+  "properties": {
+    "questions": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stem", "options", "correct_index", "level", "kind", "explanation", "evidence"],
+        "properties": {
+          "stem": {"type": "string"},
+          "options": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "string"}},
+          "correct_index": {"type": "integer", "minimum": 0, "maximum": 3},
+          "level": {"type": "string", "enum": ["nhan_biet", "thong_hieu", "van_dung"]},
+          "kind": {"type": "string", "enum": ["main_idea", "detail", "inference", "vocabulary"]},
+          "explanation": {"type": "string"},
+          "evidence": {
+            "type": "array", "minItems": 1, "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["paragraph", "quote"],
+              "properties": {"paragraph": {"type": "integer", "minimum": 0}, "quote": {"type": "string"}}
+            }
+          }
+        }
+      }
+    }
+  }
+}
