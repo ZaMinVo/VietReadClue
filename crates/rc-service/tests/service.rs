@@ -273,7 +273,7 @@ fn engine_commands_report_status_consent_and_preview() {
     });
     app.done(Command::RecordConsent {
         engine: EngineId::ClaudeCode,
-        notice_version: 1,
+        notice_version: CONSENT_NOTICE_VERSION,
     });
     let generate = Command::GenerateQuiz {
         document: document.id,
@@ -299,6 +299,33 @@ fn engine_commands_report_status_consent_and_preview() {
         engine: EngineId::ClaudeCode,
     });
     assert_eq!(app.error(generate), ErrorKind::ConsentRequired);
+}
+
+/// Đồng ý ghi theo thông báo cũ (hoặc lạ) không còn hiệu lực: phải hỏi lại.
+#[test]
+fn consent_for_another_notice_version_is_asked_again() {
+    let (_dir, db) = dir();
+    let app = App::open(&db);
+    app.adult();
+    let document = app.save();
+    for notice_version in [CONSENT_NOTICE_VERSION - 1, CONSENT_NOTICE_VERSION + 1] {
+        app.done(Command::RecordConsent {
+            engine: EngineId::ClaudeCode,
+            notice_version,
+        });
+        assert_eq!(
+            app.error(Command::GenerateQuiz {
+                document: document.id,
+                engine: EngineId::ClaudeCode,
+                level: Level::NhanBiet,
+            }),
+            ErrorKind::ConsentRequired
+        );
+        let Reply::Engines(engines) = app.done(Command::ListEngines) else {
+            panic!()
+        };
+        assert!(engines.iter().all(|e| !e.consented));
+    }
 }
 
 const CHILD_DB: &str = "RC_SERVICE_TEST_CHILD_DB";

@@ -14,12 +14,11 @@ use crate::strings::{
     kind_label, level_label, review_status_label, set_origin_label,
 };
 
-/// Phiên bản thông báo đồng ý hiện tại (tạm giữ ở `rc-app`; chuyển sang hằng số của `rc-contract`/`rc-service` khi Lin commit).
-pub const CONSENT_NOTICE_VERSION: u32 = 1;
 use crate::theme::{
     ACCENT, BG_CARD, BORDER_SUBTLE, ERR_TEXT, OK_BG, OK_TEXT, TEXT_MUTED, WARN_BG, WARN_TEXT,
     bold_font,
 };
+pub use rc_contract::CONSENT_NOTICE_VERSION;
 
 pub enum AdultAction {
     None,

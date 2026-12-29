@@ -11,6 +11,10 @@ pub use uuid::Uuid;
 
 pub const CONTRACT_VERSION: u32 = 1;
 
+/// Phiên bản thông báo đồng ý gửi bài. Tăng khi nội dung thông báo đổi về nghĩa;
+/// đồng ý ghi theo phiên bản khác không còn hiệu lực.
+pub const CONSENT_NOTICE_VERSION: u32 = 2;
+
 /// Tăng dần trong một lần mở app.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct JobId(pub u64);

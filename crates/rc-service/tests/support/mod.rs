@@ -226,7 +226,7 @@ impl App {
         self.adult();
         self.done(Command::RecordConsent {
             engine: EngineId::ClaudeCode,
-            notice_version: 1,
+            notice_version: CONSENT_NOTICE_VERSION,
         });
         let document = self.save();
         match self.done(Command::GenerateQuiz {

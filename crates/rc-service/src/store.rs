@@ -429,9 +429,11 @@ impl Store {
 
     pub fn consented(&self) -> Result<HashSet<EngineId>, AppError> {
         Ok(self
-            .list("SELECT engine FROM consent", [], |row| {
-                engine_from(&row.get::<_, String>(0).map_err(sql)?)
-            })?
+            .list(
+                "SELECT engine FROM consent WHERE notice_version = ?1",
+                [CONSENT_NOTICE_VERSION],
+                |row| engine_from(&row.get::<_, String>(0).map_err(sql)?),
+            )?
             .into_iter()
             .collect())
     }

@@ -27,7 +27,7 @@ pub trait Subject {
     fn app(&self) -> Arc<dyn ReadClue>;
 
     /// Engine tạo câu được ngay sau khi vào khu người lớn và đồng ý
-    /// (`notice_version` 1), trả đầu ra hợp lệ cho bài đọc bất kỳ.
+    /// (`CONSENT_NOTICE_VERSION`), trả đầu ra hợp lệ cho bài đọc bất kỳ.
     fn engine(&self) -> EngineId;
 
     /// Gửi một `GenerateQuiz` không tự xong cho tới khi bị hủy (cài đặt thật:
@@ -212,7 +212,7 @@ impl Client {
         let engine = self.subject.engine();
         self.done(Command::RecordConsent {
             engine,
-            notice_version: 1,
+            notice_version: CONSENT_NOTICE_VERSION,
         })?;
         let document = self.save_document()?.id;
         Ok(Command::GenerateQuiz {

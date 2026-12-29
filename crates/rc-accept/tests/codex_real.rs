@@ -167,7 +167,7 @@ fn prepare(service: &Service, title: &str, text: &str) -> DocumentId {
         service,
         Command::RecordConsent {
             engine: EngineId::Codex,
-            notice_version: 1,
+            notice_version: CONSENT_NOTICE_VERSION,
         },
     );
     let Reply::Document(document) = done(
