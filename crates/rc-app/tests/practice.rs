@@ -1,13 +1,26 @@
 use std::sync::Arc;
-use std::time::Duration;
 
 use egui::Key;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use rc_app::app::ReadClueApp;
 use rc_app::practice::{extract_evidence_slices, highlight_spans};
-use rc_contract::{Document, DocumentId, SourceKind, Span, Uuid};
-use rc_fake::{Fake, Scenario};
+use rc_contract::{Command, Document, DocumentId, Event, JobId, ReadClue, SourceKind, Span, Uuid};
+use rc_fake::Fake;
+
+/// Backend giả luôn giữ job ở trạng thái đang chạy để test trạng thái tải ổn định 100%, không phụ thuộc thời gian.
+struct PendingBackend;
+
+impl ReadClue for PendingBackend {
+    fn submit(&self, _cmd: Command) -> JobId {
+        JobId(1)
+    }
+    fn cancel(&self, _job: JobId) {}
+    fn drain_events(&self) -> Vec<Event> {
+        Vec::new()
+    }
+    fn set_waker(&self, _wake: Arc<dyn Fn() + Send + Sync>) {}
+}
 
 #[test]
 fn evidence_highlight_matches_exact_vietnamese_multiline_quote() {
@@ -159,15 +172,11 @@ fn practice_report_question_saves_locally_and_shows_confirmation() {
 
 #[test]
 fn practice_shows_loading_state_while_slow_backend_runs() {
-    let fake = Arc::new(Fake::new());
-    fake.set_scenario(Scenario::Slow {
-        step: Duration::from_millis(250),
-    });
     let mut harness = Harness::builder()
         .with_size(egui::vec2(960.0, 680.0))
         .build_ui_state(
             |ui, app: &mut ReadClueApp| app.render_ui(ui),
-            ReadClueApp::new(fake),
+            ReadClueApp::new(Arc::new(PendingBackend)),
         );
     harness.run();
 

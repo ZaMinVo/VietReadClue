@@ -132,3 +132,14 @@ fn progress_shows_due_reviews_after_wrong_answer_and_starts_review() {
         "bấm Bắt đầu ôn tập phải mở phiên ôn tập"
     );
 }
+
+#[test]
+fn progress_default_export_path_is_absolute_in_user_home() {
+    let app = ReadClueApp::new(Arc::new(Fake::new()));
+    let path = std::path::Path::new(&app.progress.export_path);
+    assert!(
+        path.is_absolute(),
+        "đường xuất dữ liệu mặc định phải là đường dẫn tuyệt đối, đang là: {}",
+        app.progress.export_path
+    );
+}

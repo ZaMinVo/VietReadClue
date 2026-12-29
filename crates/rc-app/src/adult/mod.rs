@@ -4,15 +4,18 @@ use std::path::PathBuf;
 
 use egui::{Color32, RichText, ScrollArea, Stroke, Ui};
 use rc_contract::{
-    Command, Decision, DocumentSummary, EngineId, EngineState, EngineStatus, Generated, Level,
-    OutboundPreview, QuestionId, ReviewItem, ReviewSet, ReviewStatus, SecretString, SetId,
+    Command, Decision, DocumentId, DocumentSummary, EngineId, EngineState, EngineStatus, Generated,
+    Level, OutboundPreview, QuestionId, ReviewItem, ReviewSet, ReviewStatus, SecretString, SetId,
     SetSummary,
 };
 
 use crate::strings::{
-    drop_reason_label, engine_label, engine_state_label, kind_label, level_label,
-    review_status_label, set_origin_label,
+    consent_notice, drop_reason_label, engine_label, engine_provider_name, engine_state_label,
+    kind_label, level_label, review_status_label, set_origin_label,
 };
+
+/// Phiên bản thông báo đồng ý hiện tại (tạm giữ ở `rc-app`; chuyển sang hằng số của `rc-contract`/`rc-service` khi Lin commit).
+pub const CONSENT_NOTICE_VERSION: u32 = 1;
 use crate::theme::{
     ACCENT, BG_CARD, BORDER_SUBTLE, ERR_TEXT, OK_BG, OK_TEXT, TEXT_MUTED, WARN_BG, WARN_TEXT,
     bold_font,
@@ -33,7 +36,9 @@ pub struct AdultState {
     pub selected_document_idx: usize,
     pub selected_level: Level,
     pub outbound_preview: Option<OutboundPreview>,
+    pub preview_for: Option<(DocumentId, EngineId)>,
     pub consent_checked: bool,
+    pub confirm_sign_out: bool,
     pub last_generated: Option<Generated>,
     pub sets: Vec<SetSummary>,
     pub review_set: Option<ReviewSet>,
@@ -58,14 +63,16 @@ impl Default for AdultState {
             selected_document_idx: 0,
             selected_level: Level::NhanBiet,
             outbound_preview: None,
+            preview_for: None,
             consent_checked: false,
+            confirm_sign_out: false,
             last_generated: None,
             sets: Vec::new(),
             review_set: None,
             editing_item: None,
             edit_stem: String::new(),
             edit_explanation: String::new(),
-            export_path: "bo-cau-hoi.readclue".to_owned(),
+            export_path: crate::default_export_path("bo-cau-hoi.readclue"),
             import_set_path: String::new(),
             notice: None,
             initialized: false,
@@ -83,11 +90,17 @@ impl AdultState {
     pub fn on_left(&mut self) {
         self.in_area = false;
         self.attested_18_plus = false;
-        self.outbound_preview = None;
-        self.consent_checked = false;
+        self.reset_consent_preview();
+        self.confirm_sign_out = false;
         self.review_set = None;
         self.editing_item = None;
         self.api_key_input.clear();
+    }
+
+    pub fn reset_consent_preview(&mut self) {
+        self.outbound_preview = None;
+        self.preview_for = None;
+        self.consent_checked = false;
     }
 
     pub fn on_engines_loaded(&mut self, engines: Vec<EngineStatus>) {
@@ -110,8 +123,22 @@ impl AdultState {
         self.sets = sets;
     }
 
-    pub fn on_outbound_preview(&mut self, preview: OutboundPreview) {
+    pub fn on_outbound_preview(
+        &mut self,
+        document: DocumentId,
+        engine: EngineId,
+        preview: OutboundPreview,
+    ) {
         self.outbound_preview = Some(preview);
+        self.preview_for = Some((document, engine));
+    }
+
+    /// Chốt chặn cứng (#4): chưa xem trước đúng `(bài đọc, engine)` hiện tại thì chưa đồng ý được.
+    pub fn can_record_consent(&self) -> bool {
+        let Some(doc) = self.documents.get(self.selected_document_idx) else {
+            return false;
+        };
+        self.outbound_preview.is_some() && self.preview_for == Some((doc.id, self.selected_engine))
     }
 
     pub fn on_generated(&mut self, generated: Generated) {
@@ -271,6 +298,7 @@ impl AdultState {
                 return;
             }
 
+            let prev_engine = self.selected_engine;
             ui.horizontal_wrapped(|ui| {
                 for engine in &self.engines {
                     ui.selectable_value(
@@ -280,6 +308,10 @@ impl AdultState {
                     );
                 }
             });
+            if self.selected_engine != prev_engine {
+                self.reset_consent_preview();
+                self.confirm_sign_out = false;
+            }
             ui.add_space(6.0);
 
             if let Some(status) = self.selected_engine_status().cloned() {
@@ -319,12 +351,51 @@ impl AdultState {
                         {
                             *action = AdultAction::Send(Command::SignIn { engine: status.id });
                         }
-                        if status.state == EngineState::Ready && ui.button("Đăng xuất").clicked()
+                        if status.state == EngineState::Ready && !self.confirm_sign_out && ui.button("Đăng xuất").clicked()
                         {
-                            *action = AdultAction::Send(Command::SignOut { engine: status.id });
+                            self.confirm_sign_out = true;
                         }
                     }
                 });
+
+                if self.confirm_sign_out && status.state == EngineState::Ready {
+                    ui.add_space(6.0);
+                    egui::Frame::NONE
+                        .fill(WARN_BG)
+                        .stroke(Stroke::new(1.0, WARN_TEXT))
+                        .corner_radius(6)
+                        .inner_margin(egui::Margin::same(10))
+                        .show(ui, |ui| {
+                            ui.set_width(ui.available_width());
+                            ui.label(
+                                RichText::new(format!(
+                                    "Đăng xuất {} sẽ đăng xuất tài khoản trên cả máy (không chỉ trong ReadClue). Bạn chắc chắn muốn tiếp tục?",
+                                    engine_label(status.id)
+                                ))
+                                .color(WARN_TEXT),
+                            );
+                            ui.add_space(6.0);
+                            ui.horizontal_wrapped(|ui| {
+                                if ui
+                                    .add(
+                                        egui::Button::new(
+                                            RichText::new("Xác nhận đăng xuất")
+                                                .color(Color32::WHITE),
+                                        )
+                                        .fill(ERR_TEXT),
+                                    )
+                                    .clicked()
+                                {
+                                    self.confirm_sign_out = false;
+                                    *action =
+                                        AdultAction::Send(Command::SignOut { engine: status.id });
+                                }
+                                if ui.button("Hủy").clicked() {
+                                    self.confirm_sign_out = false;
+                                }
+                            });
+                        });
+                }
             }
         });
     }
@@ -343,13 +414,17 @@ impl AdultState {
                 return;
             }
 
-            // Chọn bài đọc
+            // Chọn bài đọc (#10: đổi bài thì đặt lại ô đồng ý và bản xem trước)
+            let prev_doc_idx = self.selected_document_idx;
             ui.horizontal_wrapped(|ui| {
                 ui.label("Bài đọc:");
                 for (idx, doc) in self.documents.iter().enumerate() {
                     ui.selectable_value(&mut self.selected_document_idx, idx, &doc.title);
                 }
             });
+            if self.selected_document_idx != prev_doc_idx {
+                self.reset_consent_preview();
+            }
 
             // Chọn mức độ
             ui.horizontal_wrapped(|ui| {
@@ -381,14 +456,21 @@ impl AdultState {
                         ui.set_width(ui.available_width());
                         ui.label(
                             RichText::new(format!(
-                                "Nội dung sẽ gửi tới {} (đã che {} mục):",
-                                preview.provider, preview.masked
+                                "Nội dung sẽ gửi tới {} (đã che {} mục, toàn bộ {} ký tự):",
+                                preview.provider,
+                                preview.masked,
+                                preview.text.chars().count()
                             ))
                             .font(bold_font(14.0))
                             .color(WARN_TEXT),
                         );
-                        let snippet: String = preview.text.chars().take(240).collect();
-                        ui.label(snippet);
+                        ui.add_space(4.0);
+                        ScrollArea::vertical()
+                            .id_salt("rc_outbound_preview_scroll")
+                            .max_height(220.0)
+                            .show(ui, |ui| {
+                                ui.label(&preview.text);
+                            });
                     });
             }
 
@@ -399,20 +481,37 @@ impl AdultState {
                 .unwrap_or(false);
 
             if !consented {
+                let provider = engine_provider_name(self.selected_engine);
                 ui.label(
                     RichText::new("Cần xác nhận đồng ý trước khi tạo câu hỏi.").color(WARN_TEXT),
                 );
-                ui.checkbox(
-                    &mut self.consent_checked,
-                    "Tôi đồng ý gửi văn bản này tới nhà cung cấp AI đã chọn",
+                ui.label(consent_notice(self.selected_engine));
+                let preview_ready = self.can_record_consent();
+                if !preview_ready {
+                    ui.label(
+                        RichText::new(
+                            "Hãy bấm \"Xem trước nội dung gửi\" để kiểm tra toàn bộ văn bản trước khi đồng ý.",
+                        )
+                        .color(TEXT_MUTED),
+                    );
+                }
+                ui.add_enabled(
+                    preview_ready,
+                    egui::Checkbox::new(
+                        &mut self.consent_checked,
+                        format!("Tôi đồng ý gửi văn bản này tới {provider}"),
+                    ),
                 );
                 if ui
-                    .add_enabled(self.consent_checked, egui::Button::new("Ghi nhận đồng ý"))
+                    .add_enabled(
+                        preview_ready && self.consent_checked,
+                        egui::Button::new("Ghi nhận đồng ý"),
+                    )
                     .clicked()
                 {
                     *action = AdultAction::Send(Command::RecordConsent {
                         engine: self.selected_engine,
-                        notice_version: 1,
+                        notice_version: CONSENT_NOTICE_VERSION,
                     });
                 }
             } else {

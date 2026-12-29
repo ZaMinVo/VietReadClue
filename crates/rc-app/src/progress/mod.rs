@@ -31,7 +31,7 @@ impl Default for ProgressState {
         Self {
             analytics: None,
             loading: false,
-            export_path: "readclue-du-lieu.json".to_owned(),
+            export_path: crate::default_export_path("readclue-du-lieu.json"),
             export_notice: None,
             confirm_delete: false,
             delete_notice: None,

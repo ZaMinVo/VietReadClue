@@ -106,8 +106,10 @@ fn capture_rc_app_screenshots() {
     adult_h.run();
     adult_h.get_by_label("Vào khu người lớn").click();
     adult_h.run();
+    adult_h.get_by_label("Xem trước nội dung gửi").click();
+    adult_h.run();
     adult_h
-        .get_by_label_contains("Tôi đồng ý gửi văn bản này")
+        .get_by_label_contains("Tôi đồng ý gửi văn bản")
         .click();
     adult_h.run();
     adult_h.get_by_label("Ghi nhận đồng ý").click();
@@ -121,4 +123,25 @@ fn capture_rc_app_screenshots() {
         .click();
     adult_h.run();
     save_png(&mut adult_h, out, "07-adult-review.png");
+
+    // 8. Thẻ đồng ý mới với Khóa API Anthropic (hiện tên nhà cung cấp, giữ 30 ngày, mô hình dự phòng, xem trước đầy đủ)
+    let fake_consent = Arc::new(Fake::new());
+    let mut consent_app = ReadClueApp::new(fake_consent);
+    consent_app.active_tab = rc_app::app::Tab::Adult;
+    let mut consent_h = Harness::builder()
+        .with_size(egui::vec2(1080.0, 920.0))
+        .wgpu()
+        .build_ui_state(|ui, app: &mut ReadClueApp| app.render_ui(ui), consent_app);
+    consent_h.run();
+    consent_h
+        .get_by_label_contains("Tôi xác nhận từ 18 tuổi")
+        .click();
+    consent_h.run();
+    consent_h.get_by_label("Vào khu người lớn").click();
+    consent_h.run();
+    consent_h.get_by_label("Khóa API Anthropic").click();
+    consent_h.run();
+    consent_h.get_by_label("Xem trước nội dung gửi").click();
+    consent_h.run();
+    save_png(&mut consent_h, out, "08-adult-consent-api-key.png");
 }

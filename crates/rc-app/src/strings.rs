@@ -250,6 +250,31 @@ pub fn engine_label(id: EngineId) -> &'static str {
     }
 }
 
+pub fn engine_provider_name(id: EngineId) -> &'static str {
+    match id {
+        EngineId::ClaudeCode | EngineId::ApiKeyAnthropic => "Anthropic",
+        EngineId::Codex | EngineId::ChatGptPlan => "OpenAI",
+        EngineId::LocalGemma => "Mô hình trên máy",
+    }
+}
+
+pub fn consent_notice(id: EngineId) -> String {
+    let provider = engine_provider_name(id);
+    match id {
+        EngineId::ApiKeyAnthropic => format!(
+            "Nội dung bài đọc (đã che số theo quy tắc cục bộ) sẽ được gửi tới {provider} qua API key. \
+             Theo cấu hình hiện tại: dữ liệu gửi qua API có thể được lưu tối đa 30 ngày (cần đối chiếu điều khoản hiện hành trước khi phát hành) \
+             và câu trả lời có thể đến từ mô hình dự phòng của {provider}."
+        ),
+        EngineId::LocalGemma => {
+            "Văn bản chỉ được xử lý trên máy này, không gửi ra ngoài mạng.".to_owned()
+        }
+        _ => format!(
+            "Nội dung bài đọc (đã che số theo quy tắc cục bộ) sẽ được gửi tới {provider} qua công cụ bạn đã đăng nhập trên máy."
+        ),
+    }
+}
+
 pub fn engine_state_label(state: EngineState) -> String {
     match state {
         EngineState::NotInstalled => "Chưa cài đặt".to_owned(),

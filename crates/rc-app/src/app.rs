@@ -4,7 +4,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use egui::{Color32, RichText, Ui};
-use rc_contract::{AppError, Command, EventBody, JobId, QuestionId, ReadClue, Reply, SetId};
+use rc_contract::{
+    AppError, Command, DocumentId, EngineId, EventBody, JobId, QuestionId, ReadClue, Reply, SetId,
+};
 
 use crate::adult::{AdultAction, AdultState};
 use crate::import::{ImportAction, ImportState};
@@ -50,7 +52,7 @@ enum JobKind {
     SignIn,
     SignOut,
     SetApiKey,
-    PreviewOutbound,
+    PreviewOutbound(DocumentId, EngineId),
     RecordConsent,
     RevokeConsent,
     GenerateQuiz,
@@ -119,7 +121,9 @@ impl ReadClueApp {
             Command::SignIn { .. } => JobKind::SignIn,
             Command::SignOut { .. } => JobKind::SignOut,
             Command::SetApiKey { .. } => JobKind::SetApiKey,
-            Command::PreviewOutbound { .. } => JobKind::PreviewOutbound,
+            Command::PreviewOutbound { document, engine } => {
+                JobKind::PreviewOutbound(*document, *engine)
+            }
             Command::RecordConsent { .. } => JobKind::RecordConsent,
             Command::RevokeConsent { .. } => JobKind::RevokeConsent,
             Command::GenerateQuiz { .. } => JobKind::GenerateQuiz,
@@ -257,8 +261,8 @@ impl ReadClueApp {
             ) => {
                 self.send(Command::ListEngines);
             }
-            (Some(JobKind::PreviewOutbound), Reply::Outbound(preview)) => {
-                self.adult.on_outbound_preview(preview);
+            (Some(JobKind::PreviewOutbound(doc, engine)), Reply::Outbound(preview)) => {
+                self.adult.on_outbound_preview(doc, engine, preview);
             }
             (Some(JobKind::GenerateQuiz), Reply::Generated(generated)) => {
                 self.adult.on_generated(generated);

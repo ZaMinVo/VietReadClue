@@ -14,6 +14,7 @@ fn main() -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
             eprintln!("ReadClue: {message}");
+            let _ = rc_app::run_fatal_error("ReadClue không thể khởi động", message);
             ExitCode::FAILURE
         }
     }

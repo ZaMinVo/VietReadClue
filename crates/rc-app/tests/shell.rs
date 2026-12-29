@@ -85,3 +85,27 @@ fn shell_renders_bundled_set_list_on_first_open_with_be_vietnam_pro() {
         "phải có nhãn Bài kèm sẵn"
     );
 }
+
+#[test]
+fn fatal_error_window_renders_title_and_detail() {
+    let app = rc_app::FatalErrorApp::new(
+        "Không mở được cơ sở dữ liệu",
+        "Chi tiết lỗi mẫu: không thể ghi vào thư mục dữ liệu.",
+    );
+    let mut harness = Harness::builder()
+        .with_size(egui::vec2(520.0, 260.0))
+        .build_ui_state(|ui, a: &mut rc_app::FatalErrorApp| a.render_ui(ui), app);
+    harness.run();
+
+    assert!(
+        harness
+            .query_by_label_contains("Không mở được cơ sở dữ liệu")
+            .is_some()
+    );
+    assert!(
+        harness
+            .query_by_label_contains("Chi tiết lỗi mẫu")
+            .is_some()
+    );
+    assert!(harness.query_by_label("Đóng").is_some());
+}
