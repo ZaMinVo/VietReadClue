@@ -4,13 +4,16 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use egui::{Color32, RichText, Ui};
-use rc_contract::{AppError, Command, EventBody, JobId, QuestionId, ReadClue, Reply};
+use rc_contract::{AppError, Command, EventBody, JobId, QuestionId, ReadClue, Reply, SetId};
 
+use crate::adult::{AdultAction, AdultState};
+use crate::import::{ImportAction, ImportState};
 use crate::practice::{PracticeAction, PracticeState};
+use crate::progress::{ProgressAction, ProgressState};
 use crate::strings::{error_message, progress_label};
 use crate::theme::{
-    ACCENT, BG_HEADER, BORDER_SUBTLE, ERR_BG, ERR_TEXT, TEXT_MUTED, TEXT_PRIMARY, WARN_BG,
-    WARN_TEXT, apply_theme, bold_font,
+    ACCENT, BG_HEADER, BORDER_SUBTLE, ERR_BG, ERR_TEXT, TEXT_PRIMARY, WARN_BG, WARN_TEXT,
+    apply_theme, bold_font,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -23,17 +26,47 @@ pub enum Tab {
 
 #[derive(Debug, Clone)]
 enum JobKind {
+    // Thực hành
     ListSets,
     StartPractice,
+    StartReview,
     GetDocument,
     SubmitAnswer(QuestionId),
     ReportQuestion(QuestionId),
+    // Tiến độ
+    GetAnalytics,
+    ExportStudentData,
+    DeleteStudentData,
+    // Nhập bài
+    ImportText,
+    ImportFile,
+    SaveDocument,
+    ListDocuments,
+    DeleteDocument,
+    // Khu người lớn
+    EnterAdultArea,
+    LeaveAdultArea,
+    ListEngines,
+    SignIn,
+    SignOut,
+    SetApiKey,
+    PreviewOutbound,
+    RecordConsent,
+    RevokeConsent,
+    GenerateQuiz,
+    GetSetForReview,
+    ReviewQuestion(SetId),
+    ExportSet,
+    ImportSet,
 }
 
 pub struct ReadClueApp {
     backend: Arc<dyn ReadClue>,
     pub active_tab: Tab,
     pub practice: PracticeState,
+    pub progress: ProgressState,
+    pub import: ImportState,
+    pub adult: AdultState,
     in_flight: HashMap<JobId, JobKind>,
     active_progress: Option<(JobId, String)>,
     last_error: Option<AppError>,
@@ -47,6 +80,9 @@ impl ReadClueApp {
             backend,
             active_tab: Tab::Practice,
             practice: PracticeState::default(),
+            progress: ProgressState::default(),
+            import: ImportState::default(),
+            adult: AdultState::default(),
             in_flight: HashMap::new(),
             active_progress: None,
             last_error: None,
@@ -62,9 +98,40 @@ impl ReadClueApp {
                 JobKind::ListSets
             }
             Command::StartPractice { .. } => JobKind::StartPractice,
+            Command::StartReview => JobKind::StartReview,
             Command::GetDocument { .. } => JobKind::GetDocument,
             Command::SubmitAnswer { question, .. } => JobKind::SubmitAnswer(*question),
             Command::ReportQuestion { id, .. } => JobKind::ReportQuestion(*id),
+            Command::GetAnalytics => {
+                self.progress.loading = true;
+                JobKind::GetAnalytics
+            }
+            Command::ExportStudentData { .. } => JobKind::ExportStudentData,
+            Command::DeleteStudentData => JobKind::DeleteStudentData,
+            Command::ImportText { .. } => JobKind::ImportText,
+            Command::ImportFile { .. } => JobKind::ImportFile,
+            Command::SaveDocument { .. } => JobKind::SaveDocument,
+            Command::ListDocuments => JobKind::ListDocuments,
+            Command::DeleteDocument { .. } => JobKind::DeleteDocument,
+            Command::EnterAdultArea { .. } => JobKind::EnterAdultArea,
+            Command::LeaveAdultArea => JobKind::LeaveAdultArea,
+            Command::ListEngines => JobKind::ListEngines,
+            Command::SignIn { .. } => JobKind::SignIn,
+            Command::SignOut { .. } => JobKind::SignOut,
+            Command::SetApiKey { .. } => JobKind::SetApiKey,
+            Command::PreviewOutbound { .. } => JobKind::PreviewOutbound,
+            Command::RecordConsent { .. } => JobKind::RecordConsent,
+            Command::RevokeConsent { .. } => JobKind::RevokeConsent,
+            Command::GenerateQuiz { .. } => JobKind::GenerateQuiz,
+            Command::GetSetForReview { .. } => JobKind::GetSetForReview,
+            Command::ReviewQuestion { .. } => {
+                let Some(set_id) = self.adult.review_set.as_ref().map(|s| s.summary.id) else {
+                    return;
+                };
+                JobKind::ReviewQuestion(set_id)
+            }
+            Command::ExportSet { .. } => JobKind::ExportSet,
+            Command::ImportSet { .. } => JobKind::ImportSet,
             _ => return,
         };
         let job = self.backend.submit(cmd);
@@ -92,12 +159,7 @@ impl ReadClueApp {
                     if self.active_progress.as_ref().map(|(j, _)| *j) == Some(ev.job) {
                         self.active_progress = None;
                     }
-                    if matches!(kind, Some(JobKind::ListSets)) {
-                        self.practice.loading_sets = false;
-                    }
-                    if matches!(kind, Some(JobKind::SubmitAnswer(_))) {
-                        self.practice.submitting_answer = false;
-                    }
+                    self.handle_failed_or_cancelled(kind);
                     self.last_error = Some(err);
                 }
                 EventBody::Cancelled => {
@@ -105,23 +167,32 @@ impl ReadClueApp {
                     if self.active_progress.as_ref().map(|(j, _)| *j) == Some(ev.job) {
                         self.active_progress = None;
                     }
-                    if matches!(kind, Some(JobKind::ListSets)) {
-                        self.practice.loading_sets = false;
-                    }
-                    if matches!(kind, Some(JobKind::SubmitAnswer(_))) {
-                        self.practice.submitting_answer = false;
-                    }
+                    self.handle_failed_or_cancelled(kind);
                 }
             }
+        }
+    }
+
+    fn handle_failed_or_cancelled(&mut self, kind: Option<JobKind>) {
+        match kind {
+            Some(JobKind::ListSets) => self.practice.loading_sets = false,
+            Some(JobKind::SubmitAnswer(_)) => self.practice.submitting_answer = false,
+            Some(JobKind::GetAnalytics) => self.progress.loading = false,
+            Some(JobKind::ImportText | JobKind::ImportFile | JobKind::SaveDocument) => {
+                self.import.on_failed_or_cancelled();
+            }
+            _ => {}
         }
     }
 
     fn handle_reply(&mut self, kind: Option<JobKind>, reply: Reply) {
         match (kind, reply) {
             (Some(JobKind::ListSets), Reply::Sets(sets)) => {
-                self.practice.on_sets_loaded(sets);
+                self.practice.on_sets_loaded(sets.clone());
+                self.adult.on_sets_loaded(sets);
             }
-            (Some(JobKind::StartPractice), Reply::Session(session)) => {
+            (Some(JobKind::StartPractice | JobKind::StartReview), Reply::Session(session)) => {
+                self.active_tab = Tab::Practice;
                 if let Some(cmd) = self.practice.on_session_started(session) {
                     self.send(cmd);
                 }
@@ -134,6 +205,91 @@ impl ReadClueApp {
             }
             (Some(JobKind::ReportQuestion(question_id)), Reply::Unit) => {
                 self.practice.on_report_saved(question_id);
+            }
+            (Some(JobKind::GetAnalytics), Reply::Analytics(analytics)) => {
+                self.progress.on_analytics_loaded(analytics);
+            }
+            (Some(JobKind::ExportStudentData), Reply::Exported { path, bytes }) => {
+                self.progress.on_exported(path, bytes);
+            }
+            (Some(JobKind::DeleteStudentData), Reply::Unit) => {
+                self.progress.on_deleted();
+                self.send(Command::GetAnalytics);
+            }
+            (Some(JobKind::ImportText | JobKind::ImportFile), Reply::Draft(draft)) => {
+                self.import.on_draft_loaded(draft);
+            }
+            (Some(JobKind::SaveDocument), Reply::Document(doc)) => {
+                self.import.on_document_saved(doc);
+                self.send(Command::ListDocuments);
+            }
+            (Some(JobKind::ListDocuments), Reply::Documents(docs)) => {
+                self.import.on_documents_loaded(docs.clone());
+                self.adult.on_documents_loaded(docs);
+            }
+            (Some(JobKind::DeleteDocument), Reply::Unit) => {
+                self.import.on_document_deleted();
+                self.send(Command::ListDocuments);
+                self.send(Command::ListSets);
+            }
+            (Some(JobKind::EnterAdultArea), Reply::Unit) => {
+                self.adult.on_entered();
+                self.send(Command::ListEngines);
+                self.send(Command::ListDocuments);
+                self.send(Command::ListSets);
+            }
+            (Some(JobKind::LeaveAdultArea), Reply::Unit) => {
+                self.adult.on_left();
+                self.send(Command::ListSets);
+            }
+            (Some(JobKind::ListEngines), Reply::Engines(engines)) => {
+                self.adult.on_engines_loaded(engines);
+            }
+            (
+                Some(
+                    JobKind::SignIn
+                    | JobKind::SignOut
+                    | JobKind::SetApiKey
+                    | JobKind::RecordConsent
+                    | JobKind::RevokeConsent,
+                ),
+                Reply::Unit,
+            ) => {
+                self.send(Command::ListEngines);
+            }
+            (Some(JobKind::PreviewOutbound), Reply::Outbound(preview)) => {
+                self.adult.on_outbound_preview(preview);
+            }
+            (Some(JobKind::GenerateQuiz), Reply::Generated(generated)) => {
+                self.adult.on_generated(generated);
+                self.send(Command::ListSets);
+            }
+            (Some(JobKind::GetSetForReview), Reply::SetForReview(set)) => {
+                self.adult.on_review_set_loaded(set);
+            }
+            (Some(JobKind::ReviewQuestion(set_id)), Reply::Unit) => {
+                self.send(Command::GetSetForReview { id: set_id });
+                self.send(Command::ListSets);
+            }
+            (Some(JobKind::ExportSet), Reply::Exported { path, bytes }) => {
+                self.adult.on_exported(path, bytes);
+            }
+            (Some(JobKind::ImportSet), Reply::SetSummary(summary)) => {
+                self.adult.on_set_imported(summary);
+                self.send(Command::ListSets);
+            }
+            _ => {}
+        }
+    }
+
+    fn ensure_tab_loaded(&mut self) {
+        match self.active_tab {
+            Tab::Review if !self.progress.loaded_once && !self.progress.loading => {
+                self.send(Command::GetAnalytics);
+            }
+            Tab::Import if !self.import.loaded_docs => {
+                self.import.loaded_docs = true;
+                self.send(Command::ListDocuments);
             }
             _ => {}
         }
@@ -154,7 +310,9 @@ impl ReadClueApp {
         }
 
         self.poll_events();
+        self.ensure_tab_loaded();
 
+        let prev_tab = self.active_tab;
         egui::Panel::top("rc_header")
             .frame(
                 egui::Frame::NONE
@@ -176,6 +334,10 @@ impl ReadClueApp {
                     ui.selectable_value(&mut self.active_tab, Tab::Adult, "Khu người lớn");
                 });
             });
+
+        if self.active_tab != prev_tab && self.active_tab == Tab::Review {
+            self.send(Command::GetAnalytics);
+        }
 
         egui::CentralPanel::default().show(ui, |ui| {
             // Dải tiến độ / đang tải
@@ -206,7 +368,11 @@ impl ReadClueApp {
                     .inner_margin(egui::Margin::same(12))
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width());
-                        ui.label(RichText::new(&text.title).font(bold_font(15.0)).color(ERR_TEXT));
+                        ui.label(
+                            RichText::new(&text.title)
+                                .font(bold_font(15.0))
+                                .color(ERR_TEXT),
+                        );
                         ui.label(RichText::new(&text.next_step).color(TEXT_PRIMARY));
                         ui.add_space(4.0);
                         ui.horizontal_wrapped(|ui| {
@@ -237,30 +403,24 @@ impl ReadClueApp {
                         self.send(cmd);
                     }
                 }
-                Tab::Review => show_placeholder(
-                    ui,
-                    "Ôn tập & Tiến độ",
-                    "Mục ôn câu sai, thống kê và xuất dữ liệu sẽ có ở task 5.3.",
-                ),
-                Tab::Import => show_placeholder(
-                    ui,
-                    "Nhập bài",
-                    "Mục dán văn bản, nhập PDF/ảnh và sửa bản nháp sẽ có ở task 5.4.",
-                ),
-                Tab::Adult => show_placeholder(
-                    ui,
-                    "Khu người lớn",
-                    "Mục kết nối AI, xác nhận đồng ý, tạo câu hỏi, duyệt và xuất file sẽ có ở task 5.5.",
-                ),
+                Tab::Review => {
+                    if let ProgressAction::Send(cmd) = self.progress.show(ui) {
+                        self.send(cmd);
+                    }
+                }
+                Tab::Import => {
+                    if let ImportAction::Send(cmd) = self.import.show(ui) {
+                        self.send(cmd);
+                    }
+                }
+                Tab::Adult => {
+                    if let AdultAction::Send(cmd) = self.adult.show(ui) {
+                        self.send(cmd);
+                    }
+                }
             }
         });
     }
-}
-
-fn show_placeholder(ui: &mut Ui, title: &str, description: &str) {
-    ui.heading(title);
-    ui.add_space(6.0);
-    ui.label(RichText::new(description).color(TEXT_MUTED));
 }
 
 impl eframe::App for ReadClueApp {

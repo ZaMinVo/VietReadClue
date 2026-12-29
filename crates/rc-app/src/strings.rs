@@ -1,6 +1,9 @@
 //! Câu chữ tiếng Việt và bảng đổi lỗi `ErrorKind` sang thông báo dễ hiểu.
 
-use rc_contract::{ErrorKind, Kind, Level, Progress, ReportReason, SetOrigin, SignInPrompt, Stage};
+use rc_contract::{
+    DraftWarning, DropReason, EngineId, EngineState, ErrorKind, Kind, Level, Progress,
+    ReportReason, ReviewStatus, SetOrigin, SignInPrompt, Stage,
+};
 
 /// Thông báo lỗi cho người dùng: tiêu đề ngắn và việc cần làm tiếp.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -216,5 +219,68 @@ pub fn progress_label(progress: &Progress) -> String {
             }
             SignInPrompt::Browser => "Đang chờ bạn hoàn tất đăng nhập trên trình duyệt…".to_owned(),
         },
+    }
+}
+
+pub fn draft_warning_label(warning: &DraftWarning) -> String {
+    match warning {
+        DraftWarning::OcrNeedsCheck => {
+            "Văn bản nhận dạng từ ảnh/PDF: hãy đọc lại và sửa lỗi chính tả trước khi lưu."
+                .to_owned()
+        }
+        DraftWarning::LooksGarbled => {
+            "Nội dung có vẻ bị lỗi phông hoặc ký tự lạ, hãy kiểm tra lại.".to_owned()
+        }
+        DraftWarning::TooShort { min } => {
+            format!("Bài đọc ngắn hơn mức tối thiểu ({min} từ).")
+        }
+        DraftWarning::TooLong { max } => {
+            format!("Bài đọc dài hơn mức tối đa ({max} từ).")
+        }
+    }
+}
+
+pub fn engine_label(id: EngineId) -> &'static str {
+    match id {
+        EngineId::ClaudeCode => "Claude Code",
+        EngineId::Codex => "Codex",
+        EngineId::ChatGptPlan => "Gói ChatGPT",
+        EngineId::ApiKeyAnthropic => "Khóa API Anthropic",
+        EngineId::LocalGemma => "Gemma trên máy",
+    }
+}
+
+pub fn engine_state_label(state: EngineState) -> String {
+    match state {
+        EngineState::NotInstalled => "Chưa cài đặt".to_owned(),
+        EngineState::SignedOut => "Chưa đăng nhập".to_owned(),
+        EngineState::Ready => "Sẵn sàng".to_owned(),
+        EngineState::Unknown => "Chưa rõ".to_owned(),
+        EngineState::NotInThisBuild => "Chưa có trong bản này".to_owned(),
+        EngineState::ModelMissing { bytes } => {
+            let gb = (bytes as f64) / (1024.0 * 1024.0 * 1024.0);
+            format!("Chưa tải mô hình ({gb:.1} GB)")
+        }
+    }
+}
+
+pub fn review_status_label(status: ReviewStatus) -> &'static str {
+    match status {
+        ReviewStatus::Pending => "Chờ duyệt",
+        ReviewStatus::Approved => "Đã duyệt",
+        ReviewStatus::Rejected => "Đã bỏ",
+    }
+}
+
+pub fn drop_reason_label(reason: DropReason) -> &'static str {
+    match reason {
+        DropReason::BadShape => "sai khuôn",
+        DropReason::EvidenceNotFound => "không tìm thấy căn cứ",
+        DropReason::DuplicateOptions => "trùng phương án",
+        DropReason::WordOverlap => "trùng lặp câu chữ",
+        DropReason::SolverDisagrees => "kiểm tra không khớp đáp án",
+        DropReason::EvidenceInsufficient => "căn cứ chưa đủ",
+        DropReason::DuplicateQuestion => "trùng câu hỏi",
+        DropReason::Unsuitable => "chưa phù hợp lứa tuổi",
     }
 }

@@ -1,7 +1,10 @@
 //! Giao diện egui của ReadClue. Chỉ phụ thuộc `rc-contract` (và `rc-fake` khi bật feature `fake`).
 
+pub mod adult;
 pub mod app;
+pub mod import;
 pub mod practice;
+pub mod progress;
 pub mod strings;
 pub mod theme;
 

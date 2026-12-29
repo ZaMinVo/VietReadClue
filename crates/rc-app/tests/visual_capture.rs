@@ -62,4 +62,63 @@ fn capture_rc_app_screenshots() {
     small.get_by_label("Trả lời").click();
     small.run();
     save_png(&mut small, out, "04-practice-small-screen.png");
+
+    // 5. Màn Ôn tập & Tiến độ (có trạng thái trống + "Chưa đủ dữ liệu")
+    let fake_progress = Arc::new(Fake::new());
+    let mut progress_app = ReadClueApp::new(fake_progress);
+    progress_app.active_tab = rc_app::app::Tab::Review;
+    let mut progress_h = Harness::builder()
+        .with_size(egui::vec2(1024.0, 720.0))
+        .wgpu()
+        .build_ui_state(|ui, app: &mut ReadClueApp| app.render_ui(ui), progress_app);
+    progress_h.run();
+    save_png(&mut progress_h, out, "05-progress.png");
+
+    // 6. Màn Nhập bài
+    let fake_import = Arc::new(Fake::new());
+    let mut import_app = ReadClueApp::new(fake_import);
+    import_app.active_tab = rc_app::app::Tab::Import;
+    let mut import_h = Harness::builder()
+        .with_size(egui::vec2(1024.0, 720.0))
+        .wgpu()
+        .build_ui_state(|ui, app: &mut ReadClueApp| app.render_ui(ui), import_app);
+    import_h.run();
+    import_h.state_mut().import.title = "Khu vườn trên sân thượng".to_owned();
+    import_h.state_mut().import.text =
+        "Mỗi sáng thứ bảy, nhóm bạn cùng nhau tưới nước cho những luống rau nhỏ.".to_owned();
+    import_h.run();
+    import_h.get_by_label("Kiểm tra bản nháp").click();
+    import_h.run();
+    save_png(&mut import_h, out, "06-import.png");
+
+    // 7. Khu người lớn (đã vào, đăng nhập, đồng ý, tạo và mở duyệt bộ nháp)
+    let fake_adult = Arc::new(Fake::new());
+    let mut adult_app = ReadClueApp::new(fake_adult);
+    adult_app.active_tab = rc_app::app::Tab::Adult;
+    let mut adult_h = Harness::builder()
+        .with_size(egui::vec2(1080.0, 820.0))
+        .wgpu()
+        .build_ui_state(|ui, app: &mut ReadClueApp| app.render_ui(ui), adult_app);
+    adult_h.run();
+    adult_h
+        .get_by_label_contains("Tôi xác nhận từ 18 tuổi")
+        .click();
+    adult_h.run();
+    adult_h.get_by_label("Vào khu người lớn").click();
+    adult_h.run();
+    adult_h
+        .get_by_label_contains("Tôi đồng ý gửi văn bản này")
+        .click();
+    adult_h.run();
+    adult_h.get_by_label("Ghi nhận đồng ý").click();
+    adult_h.run();
+    adult_h.get_by_label("Tạo câu hỏi").click();
+    adult_h.run();
+    adult_h
+        .get_all_by_label("Mở duyệt")
+        .next()
+        .expect("Mở duyệt")
+        .click();
+    adult_h.run();
+    save_png(&mut adult_h, out, "07-adult-review.png");
 }
