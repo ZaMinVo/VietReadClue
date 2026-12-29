@@ -1,7 +1,4 @@
-//! Bài có sẵn trong `content/drafts` (task 6.2, ADR-0006) đọc được bằng code của app.
-//!
-//! Bản nháp chưa giáo viên nào duyệt nên cố ý thiếu `human_review` và `reviewed_on`.
-//! Test chỉ thêm hai trường đó vào bản sao trong thư mục tạm để app nhập được.
+//! Bài có sẵn trong `content/sets` (task 6.2, ADR-0006) nhập được bằng code của app.
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -67,8 +64,8 @@ fn content_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")
 }
 
-fn drafts() -> Vec<(PathBuf, Value)> {
-    let mut paths: Vec<PathBuf> = std::fs::read_dir(content_dir().join("drafts"))
+fn sets() -> Vec<(PathBuf, Value)> {
+    let mut paths: Vec<PathBuf> = std::fs::read_dir(content_dir().join("sets"))
         .unwrap()
         .map(|entry| entry.unwrap().path())
         .collect();
@@ -83,35 +80,10 @@ fn drafts() -> Vec<(PathBuf, Value)> {
 }
 
 #[test]
-fn content_drafts_wait_for_a_teacher_and_the_app_refuses_them() {
-    let dir = tempfile::tempdir().unwrap();
-    let service = Service::open(&dir.path().join("readclue.db"), Arc::new(NoEngines)).unwrap();
-    let review = std::fs::read_to_string(content_dir().join("ban-doc-giao-vien.md")).unwrap();
-
-    let drafts = drafts();
-    assert_eq!(drafts.len(), 10);
-    for (path, json) in drafts {
-        let provenance = &json["provenance"];
-        assert_eq!(provenance["ai_generated"], true, "{path:?}");
-        assert!(provenance.get("human_review").is_none(), "{path:?}");
-        assert!(provenance.get("reviewed_on").is_none(), "{path:?}");
-        for question in json["questions"].as_array().unwrap() {
-            let stem = question["stem"].as_str().unwrap();
-            assert!(review.contains(stem), "bản đọc thiếu câu: {stem}");
-        }
-        let body = run(&service, Command::ImportSet { path: path.clone() });
-        assert!(matches!(body, EventBody::Failed(_)), "{path:?}: {body:?}");
-    }
-    let Reply::Sets(sets) = done(&service, Command::ListSets) else {
-        panic!("không phải danh sách bộ câu");
-    };
-    assert!(sets.is_empty());
-}
-
-#[test]
 fn content_reads_with_app_code_ten_passages_ninety_questions() {
     let dir = tempfile::tempdir().unwrap();
     let service = Service::open(&dir.path().join("readclue.db"), Arc::new(NoEngines)).unwrap();
+    let review = std::fs::read_to_string(content_dir().join("ban-doc-giao-vien.md")).unwrap();
     done(
         &service,
         Command::EnterAdultArea {
@@ -119,21 +91,27 @@ fn content_reads_with_app_code_ten_passages_ninety_questions() {
         },
     );
 
+    let sets = sets();
+    assert_eq!(sets.len(), 10);
     let mut total = 0;
     let mut ids = BTreeSet::new();
-    for (n, (path, mut json)) in drafts().into_iter().enumerate() {
-        // Chỉ trong thư mục tạm: hai giá trị giả để qua được trình đọc của app.
-        json["provenance"]["human_review"] = "all_approved".into();
-        json["provenance"]["reviewed_on"] = "2000-01-01".into();
-        let copy = dir.path().join(format!("{n}.readclue"));
-        std::fs::write(&copy, serde_json::to_vec(&json).unwrap()).unwrap();
+    for (path, json) in sets {
+        assert_eq!(path.extension().unwrap(), "readclue", "{path:?}");
+        let provenance = &json["provenance"];
+        assert_eq!(provenance["ai_generated"], true, "{path:?}");
+        assert_eq!(provenance["human_review"], "all_approved", "{path:?}");
+        assert_eq!(provenance["reviewed_on"], "2026-12-29", "{path:?}");
+        for question in json["questions"].as_array().unwrap() {
+            let stem = question["stem"].as_str().unwrap();
+            assert!(review.contains(stem), "bản đọc thiếu câu: {stem}");
+        }
 
         let text = json["document"]["text"].as_str().unwrap();
         let words = text.split_whitespace().count();
         assert!((150..=1500).contains(&words), "{path:?}: {words} từ");
 
         // Trình đọc chạy bộ lọc rc-core và so từng trích dẫn với bài.
-        let body = run(&service, Command::ImportSet { path: copy });
+        let body = run(&service, Command::ImportSet { path: path.clone() });
         let EventBody::Done(Reply::SetSummary(summary)) = body else {
             panic!("{path:?}: app không nhập được: {body:?}");
         };

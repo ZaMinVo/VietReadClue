@@ -1,11 +1,12 @@
 # Bài có sẵn: bản đọc cho giáo viên
 
-**Bản nháp do AI soạn. Chưa giáo viên nào duyệt. Không đưa cho học sinh.**
+**Bài do AI soạn. ZaMinVo xác nhận duyệt 10 bài, 90 câu ngày 29/12/2026. Đây không phải xác nhận của giáo viên.**
+Dữ kiện ở bài 1, 4, 5, 6 chưa được đối chiếu nguồn độc lập.
 
-Với mỗi câu, đánh dấu một ô và ghi nhận xét. Đáp án đề xuất có dấu ✔. Lớp ghi ở mỗi bài là gợi ý của bot.
+Với mỗi câu, đánh dấu một ô và ghi nhận xét. Đáp án có dấu ✔. Lớp ghi ở mỗi bài là gợi ý của bot.
 
 ## Bài 1. Hạt đậu bên cửa sổ (gợi ý lớp 6)
-Tệp: `drafts/01-hat-dau-ben-cua-so.draft.json`
+Tệp: `sets/01-hat-dau-ben-cua-so.readclue`
 
 Chủ nhật, An xin mẹ một nắm đậu xanh để làm thử nghiệm cho riêng mình. Em lót bông ướt vào hai chiếc cốc giống nhau, mỗi cốc thả năm hạt. Cốc thứ nhất em đặt trên bậu cửa sổ. Cốc thứ hai em cất vào tủ bát, đóng kín cánh cửa.
 
@@ -153,7 +154,7 @@ Giáo viên: ☐ Đạt  ☐ Sửa  ☐ Bỏ
 Nhận xét: ____________________
 
 ## Bài 2. Chiếc ô của bà bán xôi (gợi ý lớp 6)
-Tệp: `drafts/02-chiec-o-cua-ba-xoi.draft.json`
+Tệp: `sets/02-chiec-o-cua-ba-xoi.readclue`
 
 Đầu ngõ nhà Vy có bà Sáu bán xôi. Bà ngồi sau cái thúng tre, trên đầu là chiếc ô đỏ đã bạc màu, một nan gãy được buộc lại bằng dây chun. Sáng nào Vy cũng mua gói xôi ba nghìn rồi chạy vội đến trường, chẳng mấy khi nhìn bà lâu.
 
@@ -299,7 +300,7 @@ Giáo viên: ☐ Đạt  ☐ Sửa  ☐ Bỏ
 Nhận xét: ____________________
 
 ## Bài 3. Thư viện trên chiếc xe đạp (gợi ý lớp 6)
-Tệp: `drafts/03-thu-vien-tren-xe-dap.draft.json`
+Tệp: `sets/03-thu-vien-tren-xe-dap.readclue`
 
 Xóm Bãi nằm bên kia con mương lớn, cách trường học của xã khá xa. Thư viện trường chỉ mở trong giờ học, nên mấy tháng hè, trẻ con trong xóm chẳng có gì để đọc. Chị Hạnh, sinh viên mới về nghỉ hè, nhận ra điều đó khi thấy em trai đọc đi đọc lại tờ hướng dẫn dùng nồi cơm điện.
 
@@ -447,7 +448,7 @@ Giáo viên: ☐ Đạt  ☐ Sửa  ☐ Bỏ
 Nhận xét: ____________________
 
 ## Bài 4. Con đường của đàn kiến (gợi ý lớp 7)
-Tệp: `drafts/04-con-duong-cua-dan-kien.draft.json`
+Tệp: `sets/04-con-duong-cua-dan-kien.readclue`
 
 Trên nền bếp nhà Khoa có một hàng kiến nâu. Chúng đi từ khe cửa sổ đến chỗ hạt đường rơi dưới chân bàn, con đi con về nối nhau không dứt. Khoa thắc mắc: kiến bé thế, sao cả đàn lại không lạc?
 
@@ -595,7 +596,7 @@ Giáo viên: ☐ Đạt  ☐ Sửa  ☐ Bỏ
 Nhận xét: ____________________
 
 ## Bài 5. Con diều không chịu bay (gợi ý lớp 7)
-Tệp: `drafts/05-con-dieu-khong-chiu-bay.draft.json`
+Tệp: `sets/05-con-dieu-khong-chiu-bay.readclue`
 
 Cả tuần Tí cặm cụi làm diều. Em vót hai thanh tre, buộc thành hình chữ thập, dán giấy báo lên thật phẳng. Con diều to gần bằng nửa người em. Tí tin rằng nó sẽ bay cao nhất cánh đồng.
 
@@ -743,7 +744,7 @@ Giáo viên: ☐ Đạt  ☐ Sửa  ☐ Bỏ
 Nhận xét: ____________________
 
 ## Bài 6. Nước ở đâu ra ngoài thành cốc? (gợi ý lớp 7)
-Tệp: `drafts/06-nuoc-ben-ngoai-coc.draft.json`
+Tệp: `sets/06-nuoc-ben-ngoai-coc.readclue`
 
 Trưa hè, Mai pha cho mình một cốc nước đá rồi đặt lên bàn. Lát sau quay lại, em thấy thành ngoài của cốc phủ đầy những giọt li ti, dưới đáy còn đọng một vòng nước. Mai quả quyết: cốc bị rò.
 
@@ -891,7 +892,7 @@ Giáo viên: ☐ Đạt  ☐ Sửa  ☐ Bỏ
 Nhận xét: ____________________
 
 ## Bài 7. Ngọn đèn ở bến đò (gợi ý lớp 8)
-Tệp: `drafts/07-ngon-den-ben-do.draft.json`
+Tệp: `sets/07-ngon-den-ben-do.readclue`
 
 Bến Cây Gạo không còn chở khách đã ba năm, từ ngày cây cầu mới bắc qua sông. Vậy mà tối nào ông Lữ cũng chống gậy xuống bến, châm cây đèn bão và treo lên cọc tre. Người trong làng gọi đó là cái tật của ông lái đò mất việc.
 
@@ -1039,7 +1040,7 @@ Giáo viên: ☐ Đạt  ☐ Sửa  ☐ Bỏ
 Nhận xét: ____________________
 
 ## Bài 8. Tin nhắn “mai được nghỉ” (gợi ý lớp 8)
-Tệp: `drafts/08-tin-nhan-nghi-hoc.draft.json`
+Tệp: `sets/08-tin-nhan-nghi-hoc.readclue`
 
 Chín giờ tối, nhóm lớp 8B bỗng nổ thông báo. Một bạn chuyển tiếp ảnh chụp màn hình: “Do bão, toàn bộ học sinh nghỉ học ngày mai.” Phía dưới ảnh có chữ ký thầy hiệu trưởng. Chỉ trong năm phút, gần ba mươi bạn thả tim, vài bạn đã hẹn nhau sáng mai đá bóng.
 
@@ -1189,7 +1190,7 @@ Giáo viên: ☐ Đạt  ☐ Sửa  ☐ Bỏ
 Nhận xét: ____________________
 
 ## Bài 9. Khu vườn trên sân thượng (gợi ý lớp 9)
-Tệp: `drafts/09-vuon-tren-san-thuong.draft.json`
+Tệp: `sets/09-vuon-tren-san-thuong.readclue`
 
 Khu tập thể số 4 có một sân thượng bỏ trống, chỉ để phơi chăn. Khi tổ dân phố đồng ý cho làm vườn chung, ai cũng hào hứng, cho đến buổi họp chia chỗ.
 
@@ -1337,7 +1338,7 @@ Giáo viên: ☐ Đạt  ☐ Sửa  ☐ Bỏ
 Nhận xét: ____________________
 
 ## Bài 10. Chiếc đồng hồ chạy nhanh mười phút (gợi ý lớp 9)
-Tệp: `drafts/10-dong-ho-chay-nhanh.draft.json`
+Tệp: `sets/10-dong-ho-chay-nhanh.readclue`
 
 Trong phòng khách nhà Phong, chiếc đồng hồ quả lắc luôn chạy nhanh mười phút. Đó là chủ ý của mẹ. Mẹ bảo vặn như thế thì cả nhà sẽ không bao giờ muộn.
 

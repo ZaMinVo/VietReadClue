@@ -11,7 +11,9 @@
   "provenance": {
     "ai_generated": true,
     "engine": "claude_code",
-    "model": "claude-sonnet-5-6"
+    "model": "claude-sonnet-5-6",
+    "human_review": "all_approved",
+    "reviewed_on": "2026-12-29"
   },
   "questions": [
     {
