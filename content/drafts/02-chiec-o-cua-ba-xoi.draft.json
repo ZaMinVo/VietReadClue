@@ -1,0 +1,335 @@
+{
+  "format": "readclue-set",
+  "version": 1,
+  "set_id": "f5ff0ceb-edee-5511-8caf-39441c3f0d40",
+  "title": "Chiếc ô của bà bán xôi",
+  "document": {
+    "title": "Chiếc ô của bà bán xôi",
+    "text": "Đầu ngõ nhà Vy có bà Sáu bán xôi. Bà ngồi sau cái thúng tre, trên đầu là chiếc ô đỏ đã bạc màu, một nan gãy được buộc lại bằng dây chun. Sáng nào Vy cũng mua gói xôi ba nghìn rồi chạy vội đến trường, chẳng mấy khi nhìn bà lâu.\nMột chiều tháng sáu, trời đổ mưa bất ngờ. Vy đứng nép dưới mái hiên tiệm sửa xe, ôm chặt chiếc cặp có cuốn truyện mượn của thư viện. Bà Sáu đang thu hàng. Thấy Vy, bà chìa chiếc ô đỏ ra: “Cầm lấy mà về, sách ướt là hỏng đấy.” Vy hỏi bà che bằng gì. Bà cười, chỉ tấm ni lông trùm thúng rồi bảo nhà bà gần.\nTối đó, mẹ đi làm về kể rằng gặp bà Sáu đội mưa đi bộ ở tận cầu Đá. Vy sững người. Cầu Đá cách ngõ gần ba cây số. Em nhìn chiếc ô đang dựng ở góc nhà, nước đã khô, chỉ còn mấy vệt mờ trên lớp vải cũ.\nSáng hôm sau, Vy dậy sớm hơn mọi ngày. Em mang trả ô, kèm một đoạn dây kẽm nhỏ xin của bố để buộc lại cái nan gãy cho chắc. Bà Sáu vừa đơm xôi vừa ho khẽ. Vy không nói lời nào về chuyện cầu Đá. Em chỉ đứng cầm ô che cho bà đến khi bà xếp xong thúng, rồi mới đi học.",
+    "sha256": "271dfd4f3a7d1d754860fdb03304b495faea658b03865590a42364e29c75cdbc"
+  },
+  "provenance": {
+    "ai_generated": true,
+    "engine": "claude_code",
+    "model": "claude-sonnet-5-6"
+  },
+  "questions": [
+    {
+      "id": "f6260932-7260-5e58-bd17-60729eeb5e9e",
+      "stem": "Chiếc ô của bà Sáu có màu gì?",
+      "options": [
+        {
+          "id": "74258cd9-b959-5cbf-a25c-b4c36328a054",
+          "text": "Xanh"
+        },
+        {
+          "id": "bf042d36-8b66-5a91-b546-cdb28352597b",
+          "text": "Đen"
+        },
+        {
+          "id": "b465ee18-9ddc-5233-ab7a-ce78372e6028",
+          "text": "Đỏ"
+        },
+        {
+          "id": "c7524eee-2aa8-5ced-823e-1f82761c17df",
+          "text": "Vàng"
+        }
+      ],
+      "correct": "b465ee18-9ddc-5233-ab7a-ce78372e6028",
+      "explanation": "Bài tả chiếc ô đỏ đã bạc màu.",
+      "evidence": [
+        {
+          "start": 93,
+          "end": 125,
+          "quote": "chiếc ô đỏ đã bạc màu"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "6b5659ee-33cc-562f-aecc-df511dacf425",
+      "stem": "Khi trời mưa, Vy đứng trú ở đâu?",
+      "options": [
+        {
+          "id": "bcd48781-90da-5b5b-a22d-23db71568e01",
+          "text": "Trong thư viện của trường"
+        },
+        {
+          "id": "a7986a95-7bf4-5a3f-84c9-29924c0555f1",
+          "text": "Dưới mái hiên tiệm sửa xe"
+        },
+        {
+          "id": "13b50ae4-37af-5ecc-919c-4542ce8a9bb7",
+          "text": "Dưới gốc cây đầu ngõ"
+        },
+        {
+          "id": "757d4dc5-a421-5377-8b42-b08515606950",
+          "text": "Trên cầu Đá"
+        }
+      ],
+      "correct": "a7986a95-7bf4-5a3f-84c9-29924c0555f1",
+      "explanation": "Đoạn hai nói Vy nép dưới mái hiên tiệm sửa xe.",
+      "evidence": [
+        {
+          "start": 366,
+          "end": 405,
+          "quote": "nép dưới mái hiên tiệm sửa xe"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "cf3db506-7dd1-5899-810b-dd5b3343fceb",
+      "stem": "Ai cho Vy biết bà Sáu phải đi bộ dưới mưa?",
+      "options": [
+        {
+          "id": "6130cc46-ccb8-5d81-936b-64e257d29c51",
+          "text": "Mẹ của Vy"
+        },
+        {
+          "id": "537d7bba-4c5c-5e71-8d2e-ef04869bbbe8",
+          "text": "Bố của Vy"
+        },
+        {
+          "id": "cbf5c82e-8526-5140-b624-310fee5dd4cb",
+          "text": "Người thợ sửa xe"
+        },
+        {
+          "id": "0b876dc7-af48-5813-aa0c-2171fafe26d5",
+          "text": "Chính bà Sáu"
+        }
+      ],
+      "correct": "6130cc46-ccb8-5d81-936b-64e257d29c51",
+      "explanation": "Mẹ đi làm về kể lại.",
+      "evidence": [
+        {
+          "start": 723,
+          "end": 768,
+          "quote": "mẹ đi làm về kể rằng gặp bà Sáu"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "0d2a7824-f9ae-5c9a-89d1-e7f6a5908050",
+      "stem": "Vì sao bà Sáu nói nhà mình gần?",
+      "options": [
+        {
+          "id": "630c871f-d170-565b-b951-8b4b6828b047",
+          "text": "Vì bà vừa chuyển nhà đến đầu ngõ"
+        },
+        {
+          "id": "14cbd4d9-bfed-5c18-9edb-6e5e8eeeb521",
+          "text": "Vì bà không nhớ đường về nhà"
+        },
+        {
+          "id": "c33002cb-a01c-563e-b38c-9a455153052e",
+          "text": "Để Vy đến nhà bà chơi"
+        },
+        {
+          "id": "a0d6cc48-966a-57b1-a5b4-a3d71f092254",
+          "text": "Để Vy yên tâm cầm ô về"
+        }
+      ],
+      "correct": "a0d6cc48-966a-57b1-a5b4-a3d71f092254",
+      "explanation": "Sự thật bà phải đi xa; bà nói vậy để Vy không ngại nhận ô.",
+      "evidence": [
+        {
+          "start": 683,
+          "end": 709,
+          "quote": "rồi bảo nhà bà gần"
+        },
+        {
+          "start": 832,
+          "end": 872,
+          "quote": "Cầu Đá cách ngõ gần ba cây số"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "254f1a6e-dc7b-5f52-a09a-86fae0229db9",
+      "stem": "“Sững người” trong bài nghĩa là gì?",
+      "options": [
+        {
+          "id": "74976bb3-9273-5425-a4c2-5847cb1edafd",
+          "text": "Đứng thẳng cho đỡ mỏi"
+        },
+        {
+          "id": "4f118421-7cbc-5bed-a5f4-e92af9da6713",
+          "text": "Run lên vì lạnh"
+        },
+        {
+          "id": "4dc16835-39ba-5528-956e-d95c86358708",
+          "text": "Lặng đi vì bất ngờ"
+        },
+        {
+          "id": "63c66ea0-1ea2-5f45-8aec-579ce420eecb",
+          "text": "Vui mừng nhảy lên"
+        }
+      ],
+      "correct": "4dc16835-39ba-5528-956e-d95c86358708",
+      "explanation": "Vy vừa biết bà đã nói khác sự thật để giúp mình nên lặng đi.",
+      "evidence": [
+        {
+          "start": 812,
+          "end": 830,
+          "quote": "Vy sững người"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "vocabulary"
+    },
+    {
+      "id": "8563f092-51e4-5a34-9bb6-bc7ce5e6ae58",
+      "stem": "Câu chuyện chủ yếu nói về điều gì?",
+      "options": [
+        {
+          "id": "b5bc06b5-fcc9-550b-a2ee-967e903afd8a",
+          "text": "Cách giữ sách không bị ướt khi mưa"
+        },
+        {
+          "id": "b7189f1d-9813-5367-bf37-a17c1cabf1d6",
+          "text": "Lòng tốt lặng lẽ và cách đáp lại bằng việc làm"
+        },
+        {
+          "id": "eda637ed-c52f-5dd4-8117-35c7d27b589e",
+          "text": "Nỗi vất vả của những người làm nghề sửa xe ở đầu ngõ"
+        },
+        {
+          "id": "7ee05235-7fd9-552b-a7bd-4d40e279fbe7",
+          "text": "Thói quen dậy muộn của học sinh"
+        }
+      ],
+      "correct": "b7189f1d-9813-5367-bf37-a17c1cabf1d6",
+      "explanation": "Bà Sáu nhường ô, Vy đáp lại bằng việc sửa nan và che cho bà.",
+      "evidence": [
+        {
+          "start": 516,
+          "end": 545,
+          "quote": "bà chìa chiếc ô đỏ ra"
+        },
+        {
+          "start": 1249,
+          "end": 1286,
+          "quote": "Em chỉ đứng cầm ô che cho bà"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "main_idea"
+    },
+    {
+      "id": "016c499d-2d0e-5f52-bcaa-500c2e087d4c",
+      "stem": "Theo cách Vy đã làm, nếu biết người bạn ngồi cạnh nhịn đói để nhường bánh cho mình, việc nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "52a447a9-f90c-5c37-91ee-101ae571a26d",
+          "text": "Hôm sau mang phần ăn đến chia cùng bạn mà không làm bạn ngại"
+        },
+        {
+          "id": "4c0915e4-852c-5579-9de8-395f0847bd89",
+          "text": "Kể ngay trước cả lớp để mọi người cùng biết bạn đã nói dối mình"
+        },
+        {
+          "id": "25d0c97e-48fb-5b96-92a8-2f01f6a4fc13",
+          "text": "Trách bạn rồi từ chối nhận bánh lần sau"
+        },
+        {
+          "id": "f431fdc7-a349-56b3-9af3-249b7aa1632a",
+          "text": "Coi như không biết và không làm gì"
+        }
+      ],
+      "correct": "52a447a9-f90c-5c37-91ee-101ae571a26d",
+      "explanation": "Vy không vạch ra chuyện bà giấu, chỉ đáp lại bằng hành động.",
+      "evidence": [
+        {
+          "start": 1197,
+          "end": 1247,
+          "quote": "Vy không nói lời nào về chuyện cầu Đá"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "ddf6f9f9-a9c4-56a5-9704-b683c01d7188",
+      "stem": "Chi tiết nào cho thấy rõ nhất Vy đã bắt đầu để ý đến bà hơn trước?",
+      "options": [
+        {
+          "id": "534eca9d-9652-5254-b2d8-8848e5d81c3b",
+          "text": "Em vẫn mua gói xôi ba nghìn"
+        },
+        {
+          "id": "a3d435c7-4411-5ff6-8cd1-4f49e098b6f5",
+          "text": "Em ôm chặt chiếc cặp có cuốn truyện khi trời đổ mưa"
+        },
+        {
+          "id": "3a7122ab-607b-5d3d-8445-d874e1d98c9e",
+          "text": "Em mượn truyện ở thư viện"
+        },
+        {
+          "id": "9a2e41fe-0623-5bfc-b17e-27723220a7a9",
+          "text": "Em chuẩn bị dây kẽm để sửa chỗ hỏng trên ô"
+        }
+      ],
+      "correct": "9a2e41fe-0623-5bfc-b17e-27723220a7a9",
+      "explanation": "Trước đây Vy ít nhìn bà; giờ em nhớ cả cái nan gãy.",
+      "evidence": [
+        {
+          "start": 263,
+          "end": 295,
+          "quote": "chẳng mấy khi nhìn bà lâu"
+        },
+        {
+          "start": 1064,
+          "end": 1109,
+          "quote": "một đoạn dây kẽm nhỏ xin của bố"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "407e92b6-22e2-5d32-bcb8-f298bfe5aa42",
+      "stem": "Nếu đặt thêm một nhan đề cho truyện, nhan đề nào hợp nhất?",
+      "options": [
+        {
+          "id": "2cf932be-7acf-539b-93ec-dcbaab6e530b",
+          "text": "Cơn mưa làm hỏng sách"
+        },
+        {
+          "id": "510b84e4-c7bf-5bb0-acb3-5988797d1619",
+          "text": "Gói xôi ba nghìn đồng"
+        },
+        {
+          "id": "eb70e190-d987-5eab-a49a-ddc80e7bf1da",
+          "text": "Che cho nhau"
+        },
+        {
+          "id": "4f60966b-c9b5-5644-9855-66c9b8c46fa1",
+          "text": "Đường ra cầu Đá"
+        }
+      ],
+      "correct": "eb70e190-d987-5eab-a49a-ddc80e7bf1da",
+      "explanation": "Cả hai lần chiếc ô đều được dùng để che cho người kia.",
+      "evidence": [
+        {
+          "start": 550,
+          "end": 570,
+          "quote": "Cầm lấy mà về"
+        },
+        {
+          "start": 1249,
+          "end": 1286,
+          "quote": "Em chỉ đứng cầm ô che cho bà"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    }
+  ]
+}

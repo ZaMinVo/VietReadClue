@@ -1,0 +1,320 @@
+{
+  "format": "readclue-set",
+  "version": 1,
+  "set_id": "37286169-9bda-53ca-a974-51497c2fd44f",
+  "title": "Thư viện trên chiếc xe đạp",
+  "document": {
+    "title": "Thư viện trên chiếc xe đạp",
+    "text": "Xóm Bãi nằm bên kia con mương lớn, cách trường học của xã khá xa. Thư viện trường chỉ mở trong giờ học, nên mấy tháng hè, trẻ con trong xóm chẳng có gì để đọc. Chị Hạnh, sinh viên mới về nghỉ hè, nhận ra điều đó khi thấy em trai đọc đi đọc lại tờ hướng dẫn dùng nồi cơm điện.\nChị đóng một thùng gỗ, buộc lên sau chiếc xe đạp cũ của bố. Trong thùng ban đầu chỉ có hai mươi ba cuốn, phần lớn là sách của chị hồi nhỏ. Chiều thứ tư và chiều thứ bảy, chị đạp xe đến gốc đa đầu xóm, trải chiếu, bày sách ra.\nTuần đầu chỉ có bốn đứa trẻ. Chị không bắt đứa nào đăng ký hay đóng tiền. Ai mượn thì tự ghi tên mình và tên sách vào cuốn vở bìa xanh. Đứa chưa biết viết thì vẽ một con vật mà nó chọn làm dấu riêng.\nĐến giữa tháng bảy, chiếu không còn đủ chỗ. Một bác thợ mộc cho thêm chiếc ghế dài. Cô bán tạp hóa gửi sang mấy cuốn lịch cũ để bọc bìa. Có hai cuốn sách không quay về, chị Hạnh chỉ ghi một dấu hỏi nhỏ bên cạnh rồi vẫn cho mượn tiếp.\nCuối hè, chị phải lên thành phố. Ai cũng tưởng gốc đa sẽ lại vắng. Nhưng chiều thứ tư tuần sau, Thảo, cô bé mười hai tuổi mượn sách nhiều nhất, đã dắt xe đến, trên yên sau là chiếc thùng gỗ.",
+    "sha256": "2c0503499f872f48194d7e1cde012af7413ee9accc692ff2821614d84ec1370e"
+  },
+  "provenance": {
+    "ai_generated": true,
+    "engine": "claude_code",
+    "model": "claude-sonnet-5-6"
+  },
+  "questions": [
+    {
+      "id": "01360f0a-abc3-5b1c-a4f4-14c86771e532",
+      "stem": "Chị Hạnh chở sách bằng phương tiện gì?",
+      "options": [
+        {
+          "id": "7bb35e86-5d56-5218-adbd-be141b6ca298",
+          "text": "Chiếc xe máy của mẹ"
+        },
+        {
+          "id": "e6a82a03-56cd-5c6e-8191-618c7866049c",
+          "text": "Chiếc thuyền qua mương"
+        },
+        {
+          "id": "620dc543-a2e1-5f73-a4de-f89aab5b35a7",
+          "text": "Chiếc xe đẩy của cô tạp hóa"
+        },
+        {
+          "id": "95ab68f2-ec71-5157-87fe-d196071b8683",
+          "text": "Chiếc xe đạp cũ của bố"
+        }
+      ],
+      "correct": "95ab68f2-ec71-5157-87fe-d196071b8683",
+      "explanation": "Thùng gỗ được buộc sau chiếc xe đạp cũ.",
+      "evidence": [
+        {
+          "start": 403,
+          "end": 451,
+          "quote": "buộc lên sau chiếc xe đạp cũ của bố"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "a022a984-075f-5ec1-992c-d47a8692f94a",
+      "stem": "Lúc đầu trong thùng có bao nhiêu cuốn sách?",
+      "options": [
+        {
+          "id": "f618197b-bb8d-5674-b3aa-26d13333f5cf",
+          "text": "Mười hai"
+        },
+        {
+          "id": "76a3724e-2c3c-5232-8c8d-0182d4aab80e",
+          "text": "Bốn mươi"
+        },
+        {
+          "id": "2a019578-778a-55c4-974d-a809d16a5ca7",
+          "text": "Hai mươi ba"
+        },
+        {
+          "id": "4f9b4823-c532-53b2-a3af-a950b6554cf6",
+          "text": "Một trăm"
+        }
+      ],
+      "correct": "2a019578-778a-55c4-974d-a809d16a5ca7",
+      "explanation": "Đoạn hai nêu con số ban đầu.",
+      "evidence": [
+        {
+          "start": 477,
+          "end": 507,
+          "quote": "chỉ có hai mươi ba cuốn"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "c3a71ca1-e3d8-5140-9fb6-4a0f69af0582",
+      "stem": "Những đứa trẻ chưa biết viết đánh dấu bằng cách nào khi mượn?",
+      "options": [
+        {
+          "id": "8a68fee1-b048-52dd-b57c-6bdb1490d077",
+          "text": "Nhờ chị Hạnh ký thay"
+        },
+        {
+          "id": "f8b8075d-1f0e-50c1-b1fd-0fe4cfd3608e",
+          "text": "Vẽ một con vật tự chọn"
+        },
+        {
+          "id": "4f49be80-3695-5f5c-bdc3-33deec62c60f",
+          "text": "Điểm chỉ bằng ngón tay"
+        },
+        {
+          "id": "b44ceb46-761a-502d-b668-b27cecd750a5",
+          "text": "Dán một mẩu lịch cũ"
+        }
+      ],
+      "correct": "f8b8075d-1f0e-50c1-b1fd-0fe4cfd3608e",
+      "explanation": "Các em vẽ con vật làm dấu riêng.",
+      "evidence": [
+        {
+          "start": 893,
+          "end": 946,
+          "quote": "vẽ một con vật mà nó chọn làm dấu riêng"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "841651dd-5333-509a-bcc5-8f48bd01df0e",
+      "stem": "Chi tiết em trai đọc tờ hướng dẫn dùng nồi cơm điện cho thấy điều gì?",
+      "options": [
+        {
+          "id": "a64e7792-7ba9-50c7-9535-99034fc5145b",
+          "text": "Em thèm đọc nhưng không có sách"
+        },
+        {
+          "id": "d8e346c5-cb8a-510b-8534-a970709b08a9",
+          "text": "Em muốn học cách nấu cơm để đỡ đần chị"
+        },
+        {
+          "id": "998b9d56-71ab-5dc4-b63f-ae72d217ffb3",
+          "text": "Nồi cơm điện trong nhà bị hỏng"
+        },
+        {
+          "id": "9528bf94-e6f0-53be-9268-6dc0d25bcc09",
+          "text": "Em không thích đọc truyện"
+        }
+      ],
+      "correct": "a64e7792-7ba9-50c7-9535-99034fc5145b",
+      "explanation": "Đọc đi đọc lại một tờ hướng dẫn là vì không còn gì khác để đọc.",
+      "evidence": [
+        {
+          "start": 160,
+          "end": 209,
+          "quote": "trẻ con trong xóm chẳng có gì để đọc"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "e7db6918-742c-5f4d-8f70-22b22b463d95",
+      "stem": "Vì sao chị Hạnh vẫn cho mượn dù có sách bị mất?",
+      "options": [
+        {
+          "id": "9c6b43c8-d595-5ebc-871d-964a96f313d2",
+          "text": "Chị không hề biết sách đã mất"
+        },
+        {
+          "id": "6c755483-3f31-5394-a4fc-523ce714d282",
+          "text": "Người mượn đã trả tiền đền"
+        },
+        {
+          "id": "a16b498b-18d1-53ed-b49d-73c62133899d",
+          "text": "Bác thợ mộc đã mua ngay những cuốn sách mới khác để bù vào thùng"
+        },
+        {
+          "id": "91952b9b-8a02-5cd1-af2d-3dc435a6bb22",
+          "text": "Chị coi việc trẻ được đọc quan trọng hơn vài cuốn thất lạc"
+        }
+      ],
+      "correct": "91952b9b-8a02-5cd1-af2d-3dc435a6bb22",
+      "explanation": "Chị chỉ ghi dấu hỏi nhỏ rồi tiếp tục, không phạt ai.",
+      "evidence": [
+        {
+          "start": 1187,
+          "end": 1263,
+          "quote": "chỉ ghi một dấu hỏi nhỏ bên cạnh rồi vẫn cho mượn tiếp"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "a1246ff0-14a2-5f50-b2d8-9c574d04e6bb",
+      "stem": "Ý nào tóm tắt đúng bài đọc?",
+      "options": [
+        {
+          "id": "37f3662b-509f-57e9-86bd-22a4a5eedf29",
+          "text": "Trường học trong xã quyết định mở cửa suốt mùa hè"
+        },
+        {
+          "id": "70083b93-3078-5eb1-814e-7e760c64d26e",
+          "text": "Một cô bé bán sách dạo để kiếm tiền đóng học"
+        },
+        {
+          "id": "7baabe3e-76bf-5298-b120-b94331cf5d99",
+          "text": "Một thư viện nhỏ do một người khởi đầu đã được cả xóm góp sức và có người nối tiếp"
+        },
+        {
+          "id": "5b9859d8-4ce8-5a9c-a3ee-a10279cb0161",
+          "text": "Chị Hạnh quyết định bỏ hẳn việc học đại học trên thành phố để ở lại xóm Bãi trông nom thùng sách"
+        }
+      ],
+      "correct": "7baabe3e-76bf-5298-b120-b94331cf5d99",
+      "explanation": "Bài đi từ lúc bắt đầu, được giúp đỡ, đến lúc Thảo tiếp nối.",
+      "evidence": [
+        {
+          "start": 1009,
+          "end": 1060,
+          "quote": "Một bác thợ mộc cho thêm chiếc ghế dài"
+        },
+        {
+          "start": 1458,
+          "end": 1518,
+          "quote": "đã dắt xe đến, trên yên sau là chiếc thùng gỗ"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "main_idea"
+    },
+    {
+      "id": "295bc653-73d3-5446-9fd5-dc8831ddf51b",
+      "stem": "Một lớp muốn lập góc trao đổi truyện theo tinh thần của chị Hạnh. Cách nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "cd76ac08-1170-5e87-811f-c17b6e307c41",
+          "text": "Chỉ bạn điểm cao mới được mượn"
+        },
+        {
+          "id": "8ba41138-abac-574d-9e0e-36597691e8fb",
+          "text": "Ai cũng được mượn, tự ghi vào sổ chung"
+        },
+        {
+          "id": "f488c6d9-7c1d-51c8-a746-81961654159a",
+          "text": "Mỗi lần mượn phải nộp trước một khoản tiền nhỏ"
+        },
+        {
+          "id": "1a5a0eb2-9ed7-5bd3-9efb-b78487637fc9",
+          "text": "Làm mất một cuốn thì cấm mượn mãi"
+        }
+      ],
+      "correct": "8ba41138-abac-574d-9e0e-36597691e8fb",
+      "explanation": "Chị không đòi đăng ký hay tiền, người mượn tự ghi.",
+      "evidence": [
+        {
+          "start": 727,
+          "end": 780,
+          "quote": "không bắt đứa nào đăng ký hay đóng tiền"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "56e00e18-97c3-5bbd-82e7-9ead14b066cd",
+      "stem": "Cuối truyện, hành động của Thảo gợi ra điều gì sắp tới?",
+      "options": [
+        {
+          "id": "5c0b2cc8-370b-57a3-91a8-645be7698815",
+          "text": "Buổi mượn sách ở gốc đa sẽ tiếp tục"
+        },
+        {
+          "id": "941e80a5-9663-500b-9cdf-37e230eea912",
+          "text": "Thảo sẽ mang sách trả hết cho chị Hạnh"
+        },
+        {
+          "id": "57080c30-4e20-593e-97ad-d3f65db93e4b",
+          "text": "Thảo sẽ lên thành phố cùng chị"
+        },
+        {
+          "id": "c86fa0b7-571e-5ea9-88f6-c104a46f92c1",
+          "text": "Chiếc thùng gỗ sẽ được đem bán"
+        }
+      ],
+      "correct": "5c0b2cc8-370b-57a3-91a8-645be7698815",
+      "explanation": "Thảo đến đúng chiều thứ tư với thùng sách, như chị vẫn làm.",
+      "evidence": [
+        {
+          "start": 1363,
+          "end": 1391,
+          "quote": "chiều thứ tư tuần sau"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "203d8ee4-4880-59c1-9bca-23f4e384a259",
+      "stem": "“Thất lạc” là cách nói hợp với trường hợp nào trong đời sống?",
+      "options": [
+        {
+          "id": "a4cd43e0-e395-58c9-905c-3970283e3632",
+          "text": "Quả bóng bị xì hơi nằm xẹp ngay giữa sân nhà"
+        },
+        {
+          "id": "0c121c25-46ef-5159-830a-cc7b4d04a0f3",
+          "text": "Chiếc bút đã hết mực"
+        },
+        {
+          "id": "c0478260-7cbd-595a-9677-8a20030903cc",
+          "text": "Cái áo bị chật sau một năm"
+        },
+        {
+          "id": "c26b7c50-0d4c-5ea6-9258-95401568fa0a",
+          "text": "Bưu phẩm gửi đi mà không biết đang ở đâu"
+        }
+      ],
+      "correct": "c26b7c50-0d4c-5ea6-9258-95401568fa0a",
+      "explanation": "Sách không quay về là sách thất lạc: không còn biết nó ở đâu.",
+      "evidence": [
+        {
+          "start": 1135,
+          "end": 1172,
+          "quote": "Có hai cuốn sách không quay về"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "vocabulary"
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "format": "readclue-set",
+  "version": 1,
+  "set_id": "b0d51ca9-26ab-5d49-9928-25cd7fe9fb7b",
+  "title": "Nước ở đâu ra ngoài thành cốc?",
+  "document": {
+    "title": "Nước ở đâu ra ngoài thành cốc?",
+    "text": "Trưa hè, Mai pha cho mình một cốc nước đá rồi đặt lên bàn. Lát sau quay lại, em thấy thành ngoài của cốc phủ đầy những giọt li ti, dưới đáy còn đọng một vòng nước. Mai quả quyết: cốc bị rò.\nEm trai của Mai không tin, đòi kiểm tra. Hai chị em pha nước đá với mấy giọt xi rô dâu cho có màu đỏ. Nếu nước thấm qua thành cốc, những giọt bên ngoài cũng phải đỏ. Nhưng khi quệt khăn giấy trắng lên, khăn chỉ ướt, không hề có màu.\nMai tra sách khoa học của mình. Không khí quanh ta luôn chứa hơi nước, là nước ở thể khí mà mắt không nhìn thấy. Khi gặp một bề mặt đủ lạnh, lớp không khí sát đó lạnh đi, không giữ được nhiều hơi nước như trước. Phần thừa chuyển thành giọt lỏng bám lên bề mặt. Hiện tượng ấy gọi là ngưng tụ.\nĐể chắc hơn, Mai rót vào cốc thứ hai nước ở nhiệt độ trong phòng và đặt cạnh cốc nước đá. Mười phút sau, cốc nước đá ướt đẫm, còn cốc kia vẫn khô ráo.\nChiều hôm ấy, mẹ than rằng cái gương trong nhà tắm lại mờ sau khi bố tắm nước nóng. Em trai Mai nhanh miệng bảo gương bị rò. Cả nhà cười. Mai thì kéo em vào, chỉ cho em xem: lần này hơi nước nhiều lên từ vòi sen, còn tấm gương là thứ mát hơn trong phòng.",
+    "sha256": "3d7da84f8c8c28fbfbe06ed4920f40f0bd2f4f9ae9a4beb863dfa2a60d71c6b7"
+  },
+  "provenance": {
+    "ai_generated": true,
+    "engine": "claude_code",
+    "model": "claude-sonnet-5-6"
+  },
+  "questions": [
+    {
+      "id": "36c372b1-5490-5b63-8e9f-0f80589434ae",
+      "stem": "Lúc đầu Mai cho rằng những giọt nước từ đâu ra?",
+      "options": [
+        {
+          "id": "6d6920d8-a549-5262-a834-3698bbbb2bcd",
+          "text": "Em trai vẩy lên"
+        },
+        {
+          "id": "3c6e2fc1-e5a5-5b27-918f-e4a16279ab2d",
+          "text": "Trần nhà dột"
+        },
+        {
+          "id": "7bc14eb8-efe4-56ef-ad6a-9737d2d63794",
+          "text": "Cốc bị rò"
+        },
+        {
+          "id": "7da7deda-9c1c-5d3a-b3be-0f3e86f008a4",
+          "text": "Đá tràn khỏi miệng cốc"
+        }
+      ],
+      "correct": "7bc14eb8-efe4-56ef-ad6a-9737d2d63794",
+      "explanation": "Mai quả quyết là cốc bị rò.",
+      "evidence": [
+        {
+          "start": 218,
+          "end": 251,
+          "quote": "Mai quả quyết: cốc bị rò"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "27eb116f-aef6-5268-aa80-0fea02e2046d",
+      "stem": "Hai chị em làm cho nước có màu đỏ bằng gì?",
+      "options": [
+        {
+          "id": "373899db-5e3e-5ecd-b595-6c6df07d5822",
+          "text": "Mực viết"
+        },
+        {
+          "id": "8d11e605-3b76-55ab-bd94-55a221dede6e",
+          "text": "Xi rô dâu"
+        },
+        {
+          "id": "b3a09142-453f-5d49-b3e8-37be63399044",
+          "text": "Nước củ dền"
+        },
+        {
+          "id": "8bcb7b7b-a5a5-54b3-b652-1b95d5725911",
+          "text": "Phẩm nhuộm vải"
+        }
+      ],
+      "correct": "8d11e605-3b76-55ab-bd94-55a221dede6e",
+      "explanation": "Họ pha mấy giọt xi rô dâu.",
+      "evidence": [
+        {
+          "start": 337,
+          "end": 361,
+          "quote": "mấy giọt xi rô dâu"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "d4893577-02e1-584e-9ecb-d4464cc1bcc7",
+      "stem": "Hiện tượng hơi nước chuyển thành giọt lỏng được gọi là gì?",
+      "options": [
+        {
+          "id": "a3255b00-a89c-5781-8200-6f08caa5c9d7",
+          "text": "Ngưng tụ"
+        },
+        {
+          "id": "fd73d231-bd10-5bea-969b-8d332e0cd5a5",
+          "text": "Bay hơi"
+        },
+        {
+          "id": "1cc4e150-5d3a-5c16-8105-e3961cb03c57",
+          "text": "Đông đặc"
+        },
+        {
+          "id": "dcd806a1-e701-52e7-9677-4bb1217b2fbf",
+          "text": "Nóng chảy"
+        }
+      ],
+      "correct": "a3255b00-a89c-5781-8200-6f08caa5c9d7",
+      "explanation": "Đoạn ba nêu tên hiện tượng.",
+      "evidence": [
+        {
+          "start": 904,
+          "end": 946,
+          "quote": "Hiện tượng ấy gọi là ngưng tụ"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "0c2a5f44-e0bb-5d9b-a533-4f0dd45fbe35",
+      "stem": "Khăn giấy không dính màu đỏ chứng tỏ điều gì?",
+      "options": [
+        {
+          "id": "98df859e-c2ea-53a1-93a1-07f3cf65b650",
+          "text": "Xi rô đã bay hơi hết"
+        },
+        {
+          "id": "a226dabf-efeb-5831-a4c9-1b71f6c9d467",
+          "text": "Khăn giấy không thấm được nước"
+        },
+        {
+          "id": "05c17bf7-9419-5b1d-a460-10c08f98e072",
+          "text": "Cốc bị rò ở đáy"
+        },
+        {
+          "id": "eda155d1-c224-5bb6-b234-d7c4457a8389",
+          "text": "Nước bên ngoài không đi từ trong cốc ra"
+        }
+      ],
+      "correct": "eda155d1-c224-5bb6-b234-d7c4457a8389",
+      "explanation": "Nếu thấm qua thành cốc thì giọt ngoài phải có màu.",
+      "evidence": [
+        {
+          "start": 421,
+          "end": 466,
+          "quote": "những giọt bên ngoài cũng phải đỏ"
+        },
+        {
+          "start": 513,
+          "end": 553,
+          "quote": "khăn chỉ ướt, không hề có màu"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "e1a9714e-7b42-5786-a3d5-675330cea646",
+      "stem": "Vì sao Mai cần thêm cốc thứ hai không có đá?",
+      "options": [
+        {
+          "id": "82f9a8d6-eb06-53fb-bbb5-9c1b3490ea3e",
+          "text": "Để dành nước uống sau"
+        },
+        {
+          "id": "3850b5ee-b459-5a1a-81b6-614ddd62d41d",
+          "text": "Để cốc nước đá lâu tan hơn"
+        },
+        {
+          "id": "38d96adf-4de0-5b2f-8250-1cfa72a21440",
+          "text": "So sánh xem độ lạnh có phải điều làm xuất hiện giọt nước"
+        },
+        {
+          "id": "191ffb99-6c82-5304-ae60-dd9132c47175",
+          "text": "Để thử xem trong hai chiếc cốc thì chiếc nào bền và khó rò hơn"
+        }
+      ],
+      "correct": "38d96adf-4de0-5b2f-8250-1cfa72a21440",
+      "explanation": "Hai cốc khác nhau ở độ lạnh, chỉ cốc lạnh bị ướt.",
+      "evidence": [
+        {
+          "start": 1093,
+          "end": 1157,
+          "quote": "cốc nước đá ướt đẫm, còn cốc kia vẫn khô ráo"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "a91cbadd-c74c-5a34-89b7-5321cc5998f8",
+      "stem": "Bài đọc chủ yếu kể về điều gì?",
+      "options": [
+        {
+          "id": "1214c106-b148-5000-9d8f-ef25c2eb8ddc",
+          "text": "Cách pha nước giải khát ngày hè"
+        },
+        {
+          "id": "40a77a11-fa9d-5cbf-854a-570a1a5d2b60",
+          "text": "Hai chị em kiểm tra phỏng đoán và tìm ra lời giải thích đúng"
+        },
+        {
+          "id": "d1fae2c5-4efb-5fca-884a-62bc378547c5",
+          "text": "Những lý do khiến mọi gia đình nên mua loại cốc thủy tinh thật dày"
+        },
+        {
+          "id": "50da376c-5820-5153-a71a-c63f00823a6a",
+          "text": "Cuộc cãi nhau không có hồi kết giữa hai chị em"
+        }
+      ],
+      "correct": "40a77a11-fa9d-5cbf-854a-570a1a5d2b60",
+      "explanation": "Bài đi từ phỏng đoán, thử, tra sách đến áp dụng.",
+      "evidence": [
+        {
+          "start": 253,
+          "end": 299,
+          "quote": "Em trai của Mai không tin, đòi kiểm tra"
+        },
+        {
+          "start": 555,
+          "end": 591,
+          "quote": "Mai tra sách khoa học của mình"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "main_idea"
+    },
+    {
+      "id": "18358873-b619-5498-82c7-6cd7fb54784c",
+      "stem": "Sáng sớm, lon sữa vừa lấy từ tủ lạnh ra bị “đổ mồ hôi”. Giải thích nào đúng?",
+      "options": [
+        {
+          "id": "31e3a844-cffb-54dc-9ee9-6e4cd4659bc5",
+          "text": "Hơi nước trong không khí gặp vỏ lon lạnh và đọng lại"
+        },
+        {
+          "id": "6ba56202-7db3-54fb-87b0-f7488ad8404c",
+          "text": "Sữa thấm qua vỏ kim loại"
+        },
+        {
+          "id": "03ef9b2d-f286-536a-860b-35b0aa935cf7",
+          "text": "Vỏ lon tự sinh ra nước"
+        },
+        {
+          "id": "7b7f60ca-84db-5929-8156-83822785fb24",
+          "text": "Tủ lạnh đã âm thầm bơm nước vào trong lon qua các khe hở"
+        }
+      ],
+      "correct": "31e3a844-cffb-54dc-9ee9-6e4cd4659bc5",
+      "explanation": "Cũng là ngưng tụ trên bề mặt lạnh.",
+      "evidence": [
+        {
+          "start": 699,
+          "end": 738,
+          "quote": "Khi gặp một bề mặt đủ lạnh"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "3df0a8b0-86b8-585c-bbd3-3b7d5598caa4",
+      "stem": "Người đeo kính bước từ phòng máy lạnh ra chỗ nóng ẩm thì tròng kính mờ đi. Vì sao?",
+      "options": [
+        {
+          "id": "3c1f54bb-a3d6-53ec-9eac-b9c77eb7cff7",
+          "text": "Mồ hôi bắn thẳng lên tròng kính"
+        },
+        {
+          "id": "d2a2017f-1750-5322-afe1-1860ffe08fc6",
+          "text": "Kính bị nắng làm chảy ra"
+        },
+        {
+          "id": "abc9eeb2-c3cf-555c-8314-c9dbfb0538a4",
+          "text": "Máy lạnh làm xước mặt kính"
+        },
+        {
+          "id": "41c30036-488c-58d4-88a7-7703f3ae3998",
+          "text": "Kính còn lạnh nên hơi nước ngoài trời đọng lên"
+        }
+      ],
+      "correct": "41c30036-488c-58d4-88a7-7703f3ae3998",
+      "explanation": "Tròng kính là bề mặt mát hơn không khí ẩm xung quanh.",
+      "evidence": [
+        {
+          "start": 740,
+          "end": 778,
+          "quote": "lớp không khí sát đó lạnh đi"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "94e75d86-6097-5b92-82ee-7524f89a6b03",
+      "stem": "Muốn gương nhà tắm đỡ mờ, cách nào hợp với lời giải thích trong bài?",
+      "options": [
+        {
+          "id": "be48e07b-7d8f-5f09-9119-26c5a45e832b",
+          "text": "Xịt thêm nước lạnh khắp phòng"
+        },
+        {
+          "id": "73c4eb14-0e75-51b6-a28f-ee5f8c214de6",
+          "text": "Đóng thật kín mọi cánh cửa trong lúc tắm bằng nước nóng"
+        },
+        {
+          "id": "2ec9fab4-e3d3-55c5-8410-c0b3d4fd814d",
+          "text": "Mở quạt hút để hơi nước thoát bớt ra ngoài"
+        },
+        {
+          "id": "20a410a1-9f26-5850-86e0-c75ba32e7c37",
+          "text": "Dán giấy màu đỏ lên gương"
+        }
+      ],
+      "correct": "2ec9fab4-e3d3-55c5-8410-c0b3d4fd814d",
+      "explanation": "Bớt hơi nước trong phòng thì bớt đọng trên gương.",
+      "evidence": [
+        {
+          "start": 1391,
+          "end": 1430,
+          "quote": "hơi nước nhiều lên từ vòi sen"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    }
+  ]
+}

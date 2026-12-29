@@ -1,0 +1,320 @@
+{
+  "format": "readclue-set",
+  "version": 1,
+  "set_id": "a3b59fa9-6ae0-53d5-9c9a-12c6cafaf67e",
+  "title": "Con đường của đàn kiến",
+  "document": {
+    "title": "Con đường của đàn kiến",
+    "text": "Trên nền bếp nhà Khoa có một hàng kiến nâu. Chúng đi từ khe cửa sổ đến chỗ hạt đường rơi dưới chân bàn, con đi con về nối nhau không dứt. Khoa thắc mắc: kiến bé thế, sao cả đàn lại không lạc?\nÔng nội là giáo viên sinh học đã nghỉ hưu. Ông không trả lời ngay mà đưa cho Khoa một chiếc khăn ẩm, bảo em lau một đoạn ngắn ngang qua giữa đường kiến. Vừa lau xong, hàng kiến rối hẳn. Những con đến chỗ bị lau thì dừng lại, quay ngang quay ngửa, râu quệt liên tục xuống nền.\nÔng giải thích rằng nhiều loài kiến khi tìm được thức ăn sẽ để lại trên đường về một chất có mùi, gọi là pheromone. Con kiến khác ngửi thấy thì đi theo, rồi lại bôi thêm mùi của mình. Đường càng nhiều kiến đi thì mùi càng đậm, càng thu hút thêm kiến. Khi thức ăn hết, chúng thôi bôi, mùi bay đi dần và con đường tự biến mất.\nKhoảng mười phút sau, mấy con kiến bạo dạn đã dò được sang bên kia vệt khăn. Chẳng bao lâu, hàng kiến liền lại, chỉ hơi cong so với trước.\nTối đó, Khoa nhặt hết đường rơi, lau sạch chân bàn rồi mới lau lối đi của kiến. Sáng hôm sau, nền bếp không còn con nào. Em hiểu rằng đuổi từng con thì chẳng ích gì, khi thứ gọi chúng đến vẫn còn nằm đó.",
+    "sha256": "9ea4707d88265e09dcd3503f76334c77f7803d50090b2c73bd82765ab011c3a2"
+  },
+  "provenance": {
+    "ai_generated": true,
+    "engine": "claude_code",
+    "model": "claude-sonnet-5-6"
+  },
+  "questions": [
+    {
+      "id": "7fc370d0-b861-529f-905c-0532000e9ff5",
+      "stem": "Đàn kiến trong bài có màu gì?",
+      "options": [
+        {
+          "id": "37d71e5b-a211-5adc-9c49-cd56b1184bc8",
+          "text": "Nâu"
+        },
+        {
+          "id": "34a45f08-2fe0-53cf-b890-ded1b0c60176",
+          "text": "Đen"
+        },
+        {
+          "id": "65451260-86a0-5484-af7c-5b548c86e90a",
+          "text": "Đỏ"
+        },
+        {
+          "id": "bd81e015-6c2d-59a2-9645-ad8f4f6fe5e7",
+          "text": "Vàng"
+        }
+      ],
+      "correct": "37d71e5b-a211-5adc-9c49-cd56b1184bc8",
+      "explanation": "Câu đầu tả hàng kiến nâu.",
+      "evidence": [
+        {
+          "start": 32,
+          "end": 55,
+          "quote": "một hàng kiến nâu"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "6ac93d67-f346-57d6-a0c1-2413c4b6f565",
+      "stem": "Ông nội Khoa từng làm nghề gì?",
+      "options": [
+        {
+          "id": "f8e4f347-24d4-537b-9d45-1224aa35f6b2",
+          "text": "Bác sĩ thú y"
+        },
+        {
+          "id": "83be7294-3ac4-540a-aa14-8e7356a7d613",
+          "text": "Người nuôi ong"
+        },
+        {
+          "id": "33dfece6-1af4-53fb-97a1-18ab5a279d7e",
+          "text": "Thợ làm đường"
+        },
+        {
+          "id": "8224b0f7-2620-58af-b128-f3123c9a9b23",
+          "text": "Giáo viên sinh học"
+        }
+      ],
+      "correct": "8224b0f7-2620-58af-b128-f3123c9a9b23",
+      "explanation": "Ông là giáo viên sinh học đã nghỉ hưu.",
+      "evidence": [
+        {
+          "start": 271,
+          "end": 310,
+          "quote": "giáo viên sinh học đã nghỉ hưu"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "1f661f26-74cf-5cac-9243-e9986e40829d",
+      "stem": "Ông đưa cho Khoa vật gì để thử?",
+      "options": [
+        {
+          "id": "0c114e5a-3edb-557b-89da-0c7b2be1242e",
+          "text": "Một chiếc kính lúp"
+        },
+        {
+          "id": "b69eb3f3-c046-5a1a-8e14-83c555f878f4",
+          "text": "Một nhúm muối"
+        },
+        {
+          "id": "bc1afb0e-196c-56e1-aa56-f676f23feac8",
+          "text": "Một chiếc khăn ẩm"
+        },
+        {
+          "id": "edeca6e7-4bd9-59f4-ba43-a24416dfc26a",
+          "text": "Một cây chổi nhỏ"
+        }
+      ],
+      "correct": "bc1afb0e-196c-56e1-aa56-f676f23feac8",
+      "explanation": "Khoa dùng khăn ẩm lau ngang đường kiến.",
+      "evidence": [
+        {
+          "start": 345,
+          "end": 384,
+          "quote": "đưa cho Khoa một chiếc khăn ẩm"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "ac7274e6-4242-528a-acca-224dd85274c5",
+      "stem": "Vì sao hàng kiến rối lên sau khi bị lau?",
+      "options": [
+        {
+          "id": "2b007e76-50b4-5512-8f02-d3bd4d38a6a5",
+          "text": "Nền ướt làm kiến chết đuối"
+        },
+        {
+          "id": "0e0e075e-2f99-5424-afd2-a03ff64f70c9",
+          "text": "Dấu mùi dẫn đường ở đoạn đó đã bị xóa"
+        },
+        {
+          "id": "53f2b5f4-04f2-5e0d-9140-39282b93536e",
+          "text": "Kiến nhìn thấy Khoa nên sợ"
+        },
+        {
+          "id": "af751caa-d2a9-53b2-b64c-90b6f8ba0aae",
+          "text": "Hạt đường rơi dưới chân bàn đã bị ăn hết sạch"
+        }
+      ],
+      "correct": "0e0e075e-2f99-5424-afd2-a03ff64f70c9",
+      "explanation": "Kiến đi theo mùi; lau đi thì mất dấu.",
+      "evidence": [
+        {
+          "start": 727,
+          "end": 769,
+          "quote": "một chất có mùi, gọi là pheromone"
+        },
+        {
+          "start": 395,
+          "end": 453,
+          "quote": "lau một đoạn ngắn ngang qua giữa đường kiến"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "57aa1480-749b-5356-beb8-87314dbbafee",
+      "stem": "Vì sao con đường tự mất khi thức ăn đã hết?",
+      "options": [
+        {
+          "id": "91cb6a3d-acf3-563b-a29d-f0d32bf1e8ed",
+          "text": "Không còn kiến bôi thêm nên mùi nhạt dần"
+        },
+        {
+          "id": "55cc57cf-a5b7-558a-bcef-63df95584d4f",
+          "text": "Kiến chủ động lau sạch dấu cũ"
+        },
+        {
+          "id": "4952be47-eb8d-5333-85c4-bc98f37ba80b",
+          "text": "Gió đưa cả đàn đi nơi khác"
+        },
+        {
+          "id": "dfe3cc53-5658-50db-abde-da0037b1d048",
+          "text": "Mùi cũ tự đổi sang một loại khác khiến cả đàn sợ hãi"
+        }
+      ],
+      "correct": "91cb6a3d-acf3-563b-a29d-f0d32bf1e8ed",
+      "explanation": "Mùi chỉ được giữ đậm khi kiến còn bôi thêm.",
+      "evidence": [
+        {
+          "start": 968,
+          "end": 1005,
+          "quote": "chúng thôi bôi, mùi bay đi dần"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "4b419edc-de71-506f-9c6f-ba7935cdfbbb",
+      "stem": "Từ “bạo dạn” trong bài gần nghĩa với từ nào?",
+      "options": [
+        {
+          "id": "03c166ea-2d1e-5351-9097-42b64060138a",
+          "text": "Chậm chạp"
+        },
+        {
+          "id": "c9769709-28d6-5d45-aa97-e9d300e62702",
+          "text": "Hung dữ"
+        },
+        {
+          "id": "f6e9d2de-b701-5f15-b191-fc5838cb7984",
+          "text": "Cẩu thả"
+        },
+        {
+          "id": "8849ef07-f3b6-586a-bd94-713cd1409ef3",
+          "text": "Gan dạ"
+        }
+      ],
+      "correct": "8849ef07-f3b6-586a-bd94-713cd1409ef3",
+      "explanation": "Đó là những con dám dò qua chỗ mất dấu.",
+      "evidence": [
+        {
+          "start": 1071,
+          "end": 1131,
+          "quote": "mấy con kiến bạo dạn đã dò được sang bên kia"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "vocabulary"
+    },
+    {
+      "id": "50244b5b-aa51-59b1-bde1-bcfe6a5d5a8c",
+      "stem": "Bếp nhà Lan bị kiến bu vì một vệt đồ ngọt rỉ ra khỏi lọ. Theo bài, việc đầu tiên nên làm là gì?",
+      "options": [
+        {
+          "id": "90f2a8bb-fd63-50bd-96f6-ff1335b85efe",
+          "text": "Giết từng con nhìn thấy được"
+        },
+        {
+          "id": "8c6d9c54-1874-57b0-9528-6498fc0a7530",
+          "text": "Rắc thêm đường ở góc khác"
+        },
+        {
+          "id": "4c7d26eb-3118-56ee-9d6f-1f63b606e3bf",
+          "text": "Lau sạch mật dây và đậy kín hũ"
+        },
+        {
+          "id": "8549144c-852b-51ac-95d2-d62286adee96",
+          "text": "Chờ cho kiến tự chán mà đi"
+        }
+      ],
+      "correct": "4c7d26eb-3118-56ee-9d6f-1f63b606e3bf",
+      "explanation": "Phải bỏ thứ gọi kiến đến thì chúng mới thôi đến.",
+      "evidence": [
+        {
+          "start": 1446,
+          "end": 1493,
+          "quote": "thứ gọi chúng đến vẫn còn nằm đó"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "95c796bb-9b45-5a30-adbe-107b44046bcc",
+      "stem": "Có hai lối dẫn đến hai miếng bánh, một lối đông kiến và một lối thưa. Điều gì dễ xảy ra ở lối đông?",
+      "options": [
+        {
+          "id": "529a3655-305d-50f2-9750-11997f9d8b45",
+          "text": "Mùi loãng dần đi vì bị quá nhiều chân giẫm lên"
+        },
+        {
+          "id": "5c649c5e-71cf-5eec-a2f2-cf5ed9d2b4f5",
+          "text": "Mùi đậm thêm và kéo nhiều kiến tới hơn"
+        },
+        {
+          "id": "4267d190-e28b-5846-85d7-8cc4bdde6b78",
+          "text": "Kiến bỏ sang đường thưa hết"
+        },
+        {
+          "id": "cad1fd6e-11b9-56f4-8ee3-31dc7d1d50c8",
+          "text": "Đường biến mất ngay lập tức"
+        }
+      ],
+      "correct": "5c649c5e-71cf-5eec-a2f2-cf5ed9d2b4f5",
+      "explanation": "Càng nhiều kiến đi, mùi càng đậm, càng thu hút.",
+      "evidence": [
+        {
+          "start": 858,
+          "end": 915,
+          "quote": "Đường càng nhiều kiến đi thì mùi càng đậm"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "d35fbd92-a48c-526f-a633-23efe5fbe582",
+      "stem": "Bài học rút ra ở cuối bài có thể áp dụng cho việc nào tương tự?",
+      "options": [
+        {
+          "id": "23e4e3a0-ec76-571a-96d7-4e9fe3c21e53",
+          "text": "Muốn hết muỗi thì đổ các vũng nước đọng, không chỉ đập từng con"
+        },
+        {
+          "id": "bb0e3012-16a5-5047-abe8-c5965473e8f8",
+          "text": "Muốn nhà mát thì bật quạt mạnh hơn"
+        },
+        {
+          "id": "5c961061-42be-538e-a1bb-3530ce43494d",
+          "text": "Muốn chữ viết đẹp thì chỉ cần mua một cây bút thật đắt tiền, không cần luyện tập"
+        },
+        {
+          "id": "f787be74-340f-54a9-84e1-b444096ce953",
+          "text": "Muốn cây cao thì cắt bớt rễ"
+        }
+      ],
+      "correct": "23e4e3a0-ec76-571a-96d7-4e9fe3c21e53",
+      "explanation": "Giống bài: xử lý nguyên nhân thay vì từng biểu hiện.",
+      "evidence": [
+        {
+          "start": 1400,
+          "end": 1440,
+          "quote": "đuổi từng con thì chẳng ích gì"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "main_idea"
+    }
+  ]
+}

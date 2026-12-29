@@ -1,0 +1,325 @@
+{
+  "format": "readclue-set",
+  "version": 1,
+  "set_id": "a4ade3c3-9d25-522a-bbf5-706b0016e33a",
+  "title": "Hạt đậu bên cửa sổ",
+  "document": {
+    "title": "Hạt đậu bên cửa sổ",
+    "text": "Chủ nhật, An xin mẹ một nắm đậu xanh để làm thử nghiệm cho riêng mình. Em lót bông ướt vào hai chiếc cốc giống nhau, mỗi cốc thả năm hạt. Cốc thứ nhất em đặt trên bậu cửa sổ. Cốc thứ hai em cất vào tủ bát, đóng kín cánh cửa.\nSáng nào An cũng nhỏ cho mỗi cốc đúng ba thìa nước. Đến ngày thứ ba, hạt trong cả hai cốc đều nứt vỏ và nhú ra cái rễ trắng nhỏ xíu. An ghi vào sổ: chưa thấy gì khác nhau.\nSang ngày thứ sáu thì khác hẳn. Những cây trong tủ cao vượt lên, thân mảnh như sợi chỉ, lá vàng nhạt và cứ rũ xuống. Những cây bên cửa sổ thấp hơn, nhưng thân mập, lá xanh thẫm và hơi nghiêng về phía ngoài trời.\nAn reo lên rằng cây trong tủ thắng vì cao hơn. Bố không cãi, chỉ bảo em nhẹ tay dựng một cây trong tủ dậy. Vừa buông tay, cái cây đã đổ rạp. Bố giải thích rằng trong bóng tối, cây non dồn sức vươn thật dài để mong tìm thấy ánh sáng, nên thân yếu và lá không xanh được.\nTối hôm đó, An xóa chữ “thắng” trong sổ. Em viết thêm một câu hỏi mới: nếu đưa cốc trong tủ ra cửa sổ, lá có xanh lại không? Rồi em đặt cốc ấy cạnh cốc kia và đánh dấu ngày bằng bút đỏ.",
+    "sha256": "5f046e1beeff7b15c4ca021284f1c4fc38a2d0c5a5a393319d4df3f094eae090"
+  },
+  "provenance": {
+    "ai_generated": true,
+    "engine": "claude_code",
+    "model": "claude-sonnet-5-6"
+  },
+  "questions": [
+    {
+      "id": "ba0372e2-1565-5aa7-8ce8-130447de9e28",
+      "stem": "An dùng thứ gì để gieo đậu?",
+      "options": [
+        {
+          "id": "56df25e1-410c-5432-af4c-7839ac4c7990",
+          "text": "Đất vườn trong chậu"
+        },
+        {
+          "id": "b0c1938e-6f2b-5f76-948d-ee44d90fb252",
+          "text": "Bông ướt trong cốc"
+        },
+        {
+          "id": "4e622f7a-03c1-57da-88df-5eb7057ea858",
+          "text": "Cát ẩm trong khay"
+        },
+        {
+          "id": "a571bc1b-5586-5cf4-a800-9b5cb6d125f8",
+          "text": "Giấy báo trong hộp"
+        }
+      ],
+      "correct": "b0c1938e-6f2b-5f76-948d-ee44d90fb252",
+      "explanation": "Đoạn đầu nói An lót bông ướt vào hai chiếc cốc.",
+      "evidence": [
+        {
+          "start": 97,
+          "end": 137,
+          "quote": "lót bông ướt vào hai chiếc cốc"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "45245e81-f260-531a-a71e-bee20ddcce16",
+      "stem": "Mỗi buổi sáng, An tưới cho từng cốc bao nhiêu nước?",
+      "options": [
+        {
+          "id": "b1cf7481-bf08-5421-a69c-6d5efc5771f0",
+          "text": "Ba thìa"
+        },
+        {
+          "id": "def246da-5eca-54f4-8305-d6875d469343",
+          "text": "Một thìa"
+        },
+        {
+          "id": "a48c6da9-2894-5d73-9e4f-739842d693e2",
+          "text": "Năm thìa"
+        },
+        {
+          "id": "7a9dce77-6edd-5669-82b7-e39e9ba556e4",
+          "text": "Nửa cốc"
+        }
+      ],
+      "correct": "b1cf7481-bf08-5421-a69c-6d5efc5771f0",
+      "explanation": "Bài ghi rõ lượng nước hằng sáng của mỗi cốc.",
+      "evidence": [
+        {
+          "start": 343,
+          "end": 366,
+          "quote": "đúng ba thìa nước"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "84e22c04-4e45-5029-8600-694c884ce927",
+      "stem": "Vào ngày thứ sáu, lá của những cây đặt trong tủ có màu gì?",
+      "options": [
+        {
+          "id": "d32474c4-20c6-505a-a47c-cd50f9b22401",
+          "text": "Xanh thẫm"
+        },
+        {
+          "id": "f7eb3fb9-324d-5805-bd51-9c52ee8f03e7",
+          "text": "Trắng tinh"
+        },
+        {
+          "id": "911fcf9b-916a-5d70-bdca-4029e93071db",
+          "text": "Nâu sẫm"
+        },
+        {
+          "id": "a607781f-b408-5274-a084-eb4c8b5ce6f3",
+          "text": "Vàng nhạt"
+        }
+      ],
+      "correct": "a607781f-b408-5274-a084-eb4c8b5ce6f3",
+      "explanation": "Cây trong tủ có lá vàng nhạt và rũ xuống.",
+      "evidence": [
+        {
+          "start": 638,
+          "end": 675,
+          "quote": "lá vàng nhạt và cứ rũ xuống"
+        }
+      ],
+      "level": "nhan_biet",
+      "kind": "detail"
+    },
+    {
+      "id": "b94e8770-a4ee-5d71-8666-511f721311a0",
+      "stem": "Vì sao An cho hai cốc số hạt và lượng nước như nhau?",
+      "options": [
+        {
+          "id": "3b6ebdea-61c0-586b-b158-43a2e4cddeda",
+          "text": "Để hai cốc dùng hết số đậu mẹ cho"
+        },
+        {
+          "id": "f6319e5d-b742-513c-a02e-5b43232b8ffe",
+          "text": "Để mỗi sáng đỡ mất công đong nước riêng cho từng cốc một"
+        },
+        {
+          "id": "a935bfb9-9b52-52f7-a96e-68b2ebaf9dff",
+          "text": "Để chỗ đặt cốc là điều khác nhau chính giữa hai bên"
+        },
+        {
+          "id": "bacf3a58-6a9d-595e-92e8-9067d6ec72e5",
+          "text": "Để cây ở hai bên cao bằng nhau"
+        }
+      ],
+      "correct": "a935bfb9-9b52-52f7-a96e-68b2ebaf9dff",
+      "explanation": "Giữ hạt và nước giống nhau thì khác biệt về sau đến từ chỗ đặt cốc, tức là có hay không có ánh sáng.",
+      "evidence": [
+        {
+          "start": 120,
+          "end": 180,
+          "quote": "hai chiếc cốc giống nhau, mỗi cốc thả năm hạt"
+        },
+        {
+          "start": 331,
+          "end": 366,
+          "quote": "mỗi cốc đúng ba thìa nước"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "inference"
+    },
+    {
+      "id": "6aa68921-714a-5cd2-b4ba-d9ada6e708c4",
+      "stem": "Trong câu “Những cây trong tủ cao vượt lên”, từ “vượt” cho thấy điều gì?",
+      "options": [
+        {
+          "id": "f0f740e6-10f0-5447-8e67-a597c2baf3b1",
+          "text": "Cây khỏe và cứng cáp"
+        },
+        {
+          "id": "a4cfb3bc-b695-5471-b6bd-56ab794f97ae",
+          "text": "Cây dài ra nhanh, hơn hẳn mức thường"
+        },
+        {
+          "id": "7106f7b0-c28f-5d19-8f23-5cdc3820a4fb",
+          "text": "Cây bò ngang ra khỏi miệng cốc rồi chạm xuống mặt bàn"
+        },
+        {
+          "id": "643e9bd0-af31-5bd9-aee4-bc9e995d1aa3",
+          "text": "Cây ngừng lớn một thời gian"
+        }
+      ],
+      "correct": "a4cfb3bc-b695-5471-b6bd-56ab794f97ae",
+      "explanation": "Cây cao vượt nhưng thân mảnh, nên từ này chỉ việc dài ra nhanh chứ không phải khỏe.",
+      "evidence": [
+        {
+          "start": 589,
+          "end": 636,
+          "quote": "cao vượt lên, thân mảnh như sợi chỉ"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "vocabulary"
+    },
+    {
+      "id": "92e18213-9aab-54c8-a344-fcb25f71fd13",
+      "stem": "Ý chính của bài là gì?",
+      "options": [
+        {
+          "id": "b876f6a5-9520-5e27-aca7-2650067b44e3",
+          "text": "Ánh sáng ảnh hưởng đến cách cây non lớn lên, và cao chưa hẳn là khỏe"
+        },
+        {
+          "id": "a76ea163-1cbf-561a-b717-bc97bab87563",
+          "text": "Đậu xanh hoàn toàn không thể nứt vỏ, nảy mầm nếu thiếu ánh sáng mặt trời"
+        },
+        {
+          "id": "f1230ce5-72ab-5db3-9b79-51e94593ea83",
+          "text": "Trồng cây trong tủ giúp cây lớn tốt hơn"
+        },
+        {
+          "id": "56ad11a4-d7e8-5366-99a9-1d5928a35d10",
+          "text": "Bố là người làm thử nghiệm giỏi hơn An"
+        }
+      ],
+      "correct": "b876f6a5-9520-5e27-aca7-2650067b44e3",
+      "explanation": "Bài so sánh hai cốc và cho thấy cây cao trong tủ lại yếu.",
+      "evidence": [
+        {
+          "start": 935,
+          "end": 979,
+          "quote": "Vừa buông tay, cái cây đã đổ rạp"
+        },
+        {
+          "start": 1101,
+          "end": 1146,
+          "quote": "nên thân yếu và lá không xanh được"
+        }
+      ],
+      "level": "thong_hieu",
+      "kind": "main_idea"
+    },
+    {
+      "id": "96c9914b-cbdb-5884-a0bf-6861696968e1",
+      "stem": "Một bạn để quên chậu hành trong gầm giường một tuần. Theo bài, chậu hành rất có thể ra sao?",
+      "options": [
+        {
+          "id": "57bb76ae-e081-50ba-a86f-92f146dbbebc",
+          "text": "Lá ngắn, xanh đậm và cứng"
+        },
+        {
+          "id": "7bf8f805-d727-53e1-a379-367f52af4821",
+          "text": "Cây không thay đổi chút nào"
+        },
+        {
+          "id": "dc9c1142-34d0-5cc2-8e5d-02a4cd9e9af6",
+          "text": "Lá to hơn và xanh hơn trước"
+        },
+        {
+          "id": "c8213da3-d348-578b-a74b-c267caa5ed0d",
+          "text": "Lá dài, nhạt màu và yếu"
+        }
+      ],
+      "correct": "c8213da3-d348-578b-a74b-c267caa5ed0d",
+      "explanation": "Gầm giường thiếu sáng giống trong tủ, nên cây vươn dài, yếu và kém xanh.",
+      "evidence": [
+        {
+          "start": 1007,
+          "end": 1065,
+          "quote": "trong bóng tối, cây non dồn sức vươn thật dài"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "99d53f37-fe2f-5af1-8927-51ce35cb935d",
+      "stem": "Muốn trả lời câu hỏi mới trong sổ, An nên làm gì tiếp theo?",
+      "options": [
+        {
+          "id": "2ebe998a-d71f-5acf-83f7-03aa4c6b5ea5",
+          "text": "Gieo thêm một cốc nữa rồi cất vào tủ"
+        },
+        {
+          "id": "e4427133-26bb-5ea4-94b5-1b3ef0cc5b01",
+          "text": "Tưới gấp đôi nước cho cốc vừa lấy ra"
+        },
+        {
+          "id": "6fc802a1-9b64-5e6f-844d-b60ecc94e94d",
+          "text": "Để cốc từ tủ ra chỗ sáng, vẫn tưới như cũ và ghi lại màu lá mỗi ngày"
+        },
+        {
+          "id": "882e49e8-b918-5246-96f7-4d94d4369e48",
+          "text": "Ngắt hết lá vàng, cất cốc lại vào tủ thêm một tuần rồi mới đem ra xem"
+        }
+      ],
+      "correct": "6fc802a1-9b64-5e6f-844d-b60ecc94e94d",
+      "explanation": "Chỉ đổi ánh sáng và theo dõi lá thì mới biết lá có xanh lại không.",
+      "evidence": [
+        {
+          "start": 1245,
+          "end": 1315,
+          "quote": "nếu đưa cốc trong tủ ra cửa sổ, lá có xanh lại không?"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    },
+    {
+      "id": "85072890-1f49-50bc-9e52-37a131e4965d",
+      "stem": "Bạn Bình muốn thử xem nước có cần cho hạt nảy mầm không. Cách nào học theo An đúng nhất?",
+      "options": [
+        {
+          "id": "75f01a6f-366c-52f1-bfda-7737659ab7ce",
+          "text": "Một cốc ướt ở cửa sổ, một cốc khô trong tủ"
+        },
+        {
+          "id": "504e4530-8569-5b83-9f23-bb31571e6b9f",
+          "text": "Hai cốc cùng chỗ, cùng số hạt, một cốc bông ướt và một cốc bông khô"
+        },
+        {
+          "id": "d22dc3af-7347-55eb-92db-19eded1c1f20",
+          "text": "Một cốc nhiều hạt được tưới đẫm để ở cửa sổ, một cốc ít hạt không tưới để trong tủ"
+        },
+        {
+          "id": "868f231b-3d20-5fa2-86da-16c85bc632a0",
+          "text": "Chỉ làm một cốc khô rồi chờ xem"
+        }
+      ],
+      "correct": "504e4530-8569-5b83-9f23-bb31571e6b9f",
+      "explanation": "Muốn thử một điều thì chỉ để điều đó khác nhau giữa hai cốc.",
+      "evidence": [
+        {
+          "start": 120,
+          "end": 180,
+          "quote": "hai chiếc cốc giống nhau, mỗi cốc thả năm hạt"
+        }
+      ],
+      "level": "van_dung",
+      "kind": "inference"
+    }
+  ]
+}
