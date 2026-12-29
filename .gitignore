@@ -20,4 +20,4 @@ node_modules/
 # File skill do `openspec init` sinh
 .agents/skills/openspec*/
 .agents/skills/.openspec-target
-.claude/skills/openspec*/
+.claude/skills/openspec*
