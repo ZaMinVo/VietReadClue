@@ -458,7 +458,11 @@ impl Store {
         )
     }
 
-    pub fn delete_document(&mut self, id: DocumentId) -> Result<(), AppError> {
+    /// Xét nguồn của bài, không xét nhãn bộ: người lớn sửa câu thì nhãn đổi, nguồn thì không.
+    pub fn delete_document(&mut self, id: DocumentId, adult: bool) -> Result<(), AppError> {
+        if self.document(id)?.source == SourceKind::Bundled && !adult {
+            return Err(error(ErrorKind::AdultRequired));
+        }
         match self
             .0
             .execute("DELETE FROM document WHERE id = ?1", [id.0.to_string()])
@@ -695,7 +699,8 @@ impl Store {
 
     /// Cùng `set_id` cùng nội dung thì không tạo bản thứ hai; khác nội dung thì
     /// tạo bộ mới với ID suy ra từ nội dung, nên nhập lại vẫn chỉ có một.
-    pub fn import_set(&mut self, path: &Path) -> Result<SetSummary, AppError> {
+    /// Bộ đã có giữ nguyên trạng thái duyệt; bộ còn nháp chỉ người lớn được biết.
+    pub fn import_set(&mut self, path: &Path, adult: bool) -> Result<SetSummary, AppError> {
         let file = setfile::read(&read_file(path)?).map_err(error)?;
         // Chỉ nội dung học sinh thấy: bỏ tiêu đề file và nguồn gốc.
         let fingerprint = setfile::write(&SetFile {
@@ -713,8 +718,11 @@ impl Store {
         let mut set = file.set_id;
         while self.exists("question_set", set.0)? {
             if self.same_content(set, &file)? {
-                self.approve(set)?;
-                return self.summary(set);
+                let summary = self.summary(set)?;
+                if summary.origin == SetOrigin::AiDraft && !adult {
+                    return Err(error(ErrorKind::AdultRequired));
+                }
+                return Ok(summary);
             }
             set = SetId(derived_id(&[set.0.as_bytes(), &fingerprint]));
         }
@@ -783,24 +791,6 @@ impl Store {
         Ok(document.title == file.document_title
             && document.text == file.text
             && (matches(stored.iter().collect()) || matches(live.collect())))
-    }
-
-    /// File hợp lệ đã được người lớn duyệt đúng nội dung này.
-    fn approve(&mut self, set: SetId) -> Result<(), AppError> {
-        let tx = self.0.transaction().map_err(sql)?;
-        tx.execute(
-            "UPDATE question SET review = 'approved' WHERE set_id = ?1 AND review = 'pending'",
-            [set.0.to_string()],
-        )
-        .map_err(sql)?;
-        tx.execute(
-            "UPDATE question_set SET origin = 'adult_approved'
-             WHERE id = ?1 AND origin = 'ai_draft'
-               AND EXISTS(SELECT 1 FROM question WHERE set_id = ?1 AND review = 'approved')",
-            [set.0.to_string()],
-        )
-        .map_err(sql)?;
-        tx.commit().map_err(sql)
     }
 
     /// Mọi câu trả lời, đúng thứ tự trả lời.

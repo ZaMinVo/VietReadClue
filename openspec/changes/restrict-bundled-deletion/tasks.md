@@ -13,8 +13,8 @@ Chỉ bắt đầu sau khi ZaMin duyệt đặc tả. Test viết theo Scenario,
 
 ## 3. Lõi
 
-- [ ] 3.1 Hùng: chặn xóa bài kèm sẵn ngoài khu người lớn ở `rc-service` và `rc-fake`. Đạt: test xóa ở 2.1 và 2.2 xanh
-- [ ] 3.2 Hùng: bỏ tự duyệt trong `import_set`, trả `AdultRequired` theo design. Đạt: test nhập file ở 2.1 xanh, `reimport_*` cũ vẫn xanh
+- [x] 3.1 Hùng: chặn xóa bài kèm sẵn ngoài khu người lớn ở `rc-service` và `rc-fake`. Đạt: test xóa ở 2.1 và 2.2 xanh
+- [x] 3.2 Hùng: bỏ tự duyệt trong `import_set`, trả `AdultRequired` theo design. Đạt: test nhập file ở 2.1 xanh, `reimport_*` cũ vẫn xanh
 
 ## 4. Giao diện
 

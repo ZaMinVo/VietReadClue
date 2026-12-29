@@ -434,7 +434,9 @@ impl State {
             ),
             C::GetDocument { id } => Reply::Document(self.document(id)?.clone()),
             C::DeleteDocument { id } => {
-                self.document(id)?;
+                if self.document(id)?.source == SourceKind::Bundled && !self.adult {
+                    return Err(ErrorKind::AdultRequired);
+                }
                 self.documents.retain(|d| d.id != id);
                 self.sets.retain(|s| s.document != id);
                 let mut mistakes = std::mem::take(&mut self.mistakes);
@@ -541,9 +543,12 @@ impl State {
                 Reply::Exported { path, bytes: 2048 }
             }
             C::ImportSet { .. } => {
-                // Nhập lại không tạo bản thứ hai.
+                // Nhập lại không tạo bản thứ hai và không đổi trạng thái duyệt.
                 let title = data::IMPORTED_TITLE;
                 let id = match self.sets.iter().find(|s| s.title == title) {
+                    Some(set) if set.origin() == SetOrigin::AiDraft && !self.adult => {
+                        return Err(ErrorKind::AdultRequired);
+                    }
                     Some(set) => set.id,
                     None => {
                         let document =
