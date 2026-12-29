@@ -7,7 +7,7 @@ Chỉ bắt đầu sau khi ZaMin duyệt đặc tả. Test viết theo Scenario,
 
 ## 2. Mã
 
-- [ ] 2.1 Hùng: thêm luật dấu ngăn mới và bỏ qua ký tự ẩn. File: `crates/rc-ai/src/mask.rs`. Đạt: test nhóm 1 xanh, test cũ của `mask` không sửa mà vẫn xanh
+- [x] 2.1 Hùng: thêm luật dấu ngăn mới và bỏ qua ký tự ẩn. File: `crates/rc-ai/src/mask.rs`. Đạt: test nhóm 1 xanh, test cũ của `mask` không sửa mà vẫn xanh
 
 ## 3. Kiểm cuối
 
