@@ -1,0 +1,20 @@
+schema: spec-driven
+# Skill do `openspec init` sinh nằm trong repo (đã bỏ qua trong git), không ghi ra máy.
+skillsScope: project
+
+context: |
+  VietReadClue: app macOS luyện đọc hiểu cho học sinh lớp 6-9, Rust workspace (crates/rc-*), giao diện egui.
+  Sản phẩm xử lý bài làm của trẻ em; luật ở SECURITY.md.
+  Viết đặc tả bằng tiếng Việt, giữ nguyên từ khoá tiếng Anh của OpenSpec
+  (Requirement, Scenario, SHALL, MUST, GIVEN, WHEN, THEN).
+
+rules:
+  proposal:
+    - Ghi rõ phần không làm.
+    - Nêu tác động tới dữ liệu học sinh, chấm điểm, file .readclue và dữ liệu gửi ra ngoài, hoặc ghi "không".
+  specs:
+    - Mỗi Requirement mô tả một hành vi và có SHALL hoặc MUST.
+    - Mỗi Requirement có Scenario cho đường đúng, biên và lỗi.
+  tasks:
+    - Mỗi việc làm được trong tối đa một ngày.
+    - Test viết theo Scenario, do người kiểm thử viết; người viết mã không sửa test đó.
