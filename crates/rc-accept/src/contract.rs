@@ -52,6 +52,10 @@ const CHECKS: &[(&str, Check)] = &[
     ("documents_round_trip", documents_round_trip),
     ("failed_job_leaves_no_data", failed_job_leaves_no_data),
     ("adult_area_is_required", adult_area_is_required),
+    (
+        "bundled_document_is_deleted_by_adults_only",
+        bundled_deletion,
+    ),
     ("generate_needs_consent", generate_needs_consent),
     ("generate_ends_with_a_set", generate_ends_with_a_set),
     ("cancel_ends_job", cancel_ends_job),
@@ -352,6 +356,51 @@ fn adult_area_is_required(c: &mut Client) -> Outcome {
     c.done(Command::ListEngines)?;
     c.done(Command::LeaveAdultArea)?;
     c.failed(Command::ListEngines, ErrorKind::AdultRequired)
+}
+
+fn bundled_deletion(c: &mut Client) -> Outcome {
+    let before = (c.documents()?, c.sets()?);
+    let Some(id) = before
+        .0
+        .iter()
+        .find(|d| d.source == SourceKind::Bundled)
+        .map(|d| d.id)
+    else {
+        return Err("app mới mở không có bài kèm sẵn".into());
+    };
+    let delete = || Command::DeleteDocument { id };
+    let refused = EventBody::Failed(AppError {
+        kind: ErrorKind::AdultRequired,
+        retryable: false,
+    });
+
+    let got = c.run(delete())?;
+    require(
+        got == refused,
+        format!("học sinh xóa bài kèm sẵn: nhận {got:?}"),
+    )?;
+    c.enter_adult_area()?;
+    c.done(Command::LeaveAdultArea)?;
+    let got = c.run(delete())?;
+    require(
+        got == refused,
+        format!("vừa rời khu người lớn: nhận {got:?}"),
+    )?;
+    require(
+        (c.documents()?, c.sets()?) == before,
+        "bị từ chối nhưng dữ liệu vẫn đổi",
+    )?;
+
+    c.enter_adult_area()?;
+    c.done(delete())?;
+    require(
+        c.documents()?.iter().all(|d| d.id != id) && c.sets()?.iter().all(|s| s.document != id),
+        "người lớn đã xóa mà bài hoặc bộ câu hỏi vẫn còn",
+    )?;
+    // Bài không tồn tại là `NotFound` ở cả hai khu.
+    c.failed(delete(), ErrorKind::NotFound)?;
+    c.done(Command::LeaveAdultArea)?;
+    c.failed(delete(), ErrorKind::NotFound)
 }
 
 fn generate_needs_consent(c: &mut Client) -> Outcome {

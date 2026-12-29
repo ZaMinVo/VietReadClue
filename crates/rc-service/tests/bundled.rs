@@ -120,6 +120,7 @@ fn a_deleted_bundled_set_stays_deleted() {
     let (_dir, db) = dir();
     let app = shipped(&db);
     let gone = all_sets(&app).remove(0);
+    app.adult();
     app.done(Command::DeleteDocument { id: gone.document });
     drop(app);
 
@@ -133,8 +134,8 @@ fn a_deleted_bundled_set_stays_deleted() {
 fn a_set_already_imported_by_hand_is_left_as_it_is() {
     let (_dir, db) = dir();
     let app = shipped(&db);
-    delete_all_documents(&app);
     app.adult();
+    delete_all_documents(&app);
     let Reply::SetSummary(imported) = app.done(Command::ImportSet {
         path: files()[0].0.clone(),
     }) else {
@@ -155,8 +156,8 @@ fn a_set_already_imported_by_hand_is_left_as_it_is() {
 fn question_ids_taken_by_another_set_do_not_stop_the_app_from_opening() {
     let (dir, db) = dir();
     let app = shipped(&db);
-    delete_all_documents(&app);
     app.adult();
+    delete_all_documents(&app);
     let mut json = files()[0].1.clone();
     json["set_id"] = Value::from("00000000-0000-4000-8000-000000000001");
     let other = dir.path().join("khac.readclue");

@@ -6,10 +6,10 @@ Chỉ bắt đầu sau khi ZaMin duyệt đặc tả. Test viết theo Scenario,
 
 ## 2. Test
 
-- [ ] 2.1 Bảo: test lõi cho mọi Scenario về xóa và nhập file. File: `crates/rc-service/tests/`. Đạt: test của hành vi mới đỏ đúng lý do
-- [ ] 2.2 Bảo: thêm kiểm tra xóa bài kèm sẵn vào bộ test hợp đồng để `rc-fake` và lõi thật cùng theo. File: `crates/rc-accept/src/contract.rs`
-- [ ] 2.3 Bảo: cho `skip_bundled` và ba test cũ trong `crates/rc-service/tests/bundled.rs` vào khu người lớn trước khi xóa; giữ nguyên điều chúng kiểm
-- [ ] 2.4 Bảo: test giao diện cho các Scenario về nút xóa, bước xác nhận và thông báo nhập. File: `crates/rc-app/tests/`
+- [x] 2.1 Bảo: test lõi cho mọi Scenario về xóa và nhập file. File: `crates/rc-service/tests/`. Đạt: test của hành vi mới đỏ đúng lý do
+- [x] 2.2 Bảo: thêm kiểm tra xóa bài kèm sẵn vào bộ test hợp đồng để `rc-fake` và lõi thật cùng theo. File: `crates/rc-accept/src/contract.rs`
+- [x] 2.3 Bảo: cho `skip_bundled` và ba test cũ trong `crates/rc-service/tests/bundled.rs` vào khu người lớn trước khi xóa; giữ nguyên điều chúng kiểm
+- [x] 2.4 Bảo: test giao diện cho các Scenario về nút xóa, bước xác nhận và thông báo nhập. File: `crates/rc-app/tests/`
 
 ## 3. Lõi
 
