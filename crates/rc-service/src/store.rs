@@ -10,6 +10,7 @@ use rc_contract::*;
 use rc_core::setfile::{self, Provenance, SetFile, SetQuestion};
 use rc_core::text::nfc;
 use rc_core::{Attempt, filter, level, schedule, stats};
+use rc_import::{MAX_WORDS, MIN_WORDS};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use serde_json::json;
 use sha2::{Digest, Sha256};
@@ -17,8 +18,6 @@ use sha2::{Digest, Sha256};
 use crate::error;
 
 const SCHEMA_VERSION: i64 = 1;
-const MIN_WORDS: u32 = 150;
-const MAX_WORDS: u32 = 1500;
 
 const SCHEMA: &str = "
 BEGIN IMMEDIATE;

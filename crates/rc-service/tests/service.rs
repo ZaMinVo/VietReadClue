@@ -333,3 +333,29 @@ fn force_close_does_not_lose_an_answer() {
     let app = App::open(&db);
     assert_eq!(app.analytics().answered, 1);
 }
+
+#[cfg(target_os = "macos")]
+#[test]
+fn import_file_returns_a_draft_and_saves_nothing() {
+    let fixtures =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../rc-import/tests/fixtures");
+    let dir = tempfile::tempdir().unwrap();
+    let env = App::open(&dir.path().join("rc.db"));
+    let Reply::Draft(draft) = env.done(Command::ImportFile {
+        path: fixtures.join("chu.pdf"),
+    }) else {
+        panic!("chờ Draft");
+    };
+    assert_eq!(draft.source, SourceKind::Pdf);
+    assert!(draft.text.starts_with("Bà Tư"));
+    assert_eq!(
+        env.error(Command::ImportFile {
+            path: fixtures.join("khoa.pdf")
+        }),
+        ErrorKind::PdfLocked
+    );
+    assert!(matches!(
+        env.done(Command::ListDocuments),
+        Reply::Documents(list) if list.is_empty()
+    ));
+}

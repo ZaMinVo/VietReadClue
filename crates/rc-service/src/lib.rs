@@ -336,6 +336,14 @@ impl Worker {
                     Ok(Reply::Engines(status))
                 }),
             },
+            // Đọc file không đụng cơ sở dữ liệu và phải hủy được.
+            C::ImportFile { path } => self.side(job, move |_, _| {
+                match rc_import::import_file(&path, &|| cancel.is_cancelled()) {
+                    Ok(draft) => Ok(Reply::Draft(draft)),
+                    Err(rc_import::Failure::Cancelled) => Err(AiFailure::Cancelled),
+                    Err(rc_import::Failure::Rejected(kind)) => Err(error(kind).into()),
+                }
+            }),
             C::SignIn { engine } => self.side(job, move |engines, shared| {
                 engines.sign_in(engine, &cancel, &mut |prompt| {
                     shared.progress(job, Progress::WaitingForPerson(prompt));
@@ -483,16 +491,9 @@ impl Worker {
         let store = &mut self.store;
         Ok(match cmd {
             C::ImportText { title, text } => {
-                let text = rc_core::text::nfc(&text);
-                Reply::Draft(Draft {
-                    title,
-                    words: store::word_count(&text),
-                    text,
-                    source: SourceKind::Paste,
-                    warnings: Vec::new(),
-                })
+                Reply::Draft(rc_import::draft_from_text(title, &text, SourceKind::Paste))
             }
-            // Đọc PDF và ảnh thuộc task 3.5 (rc-import).
+            // `ImportFile` đã được `run` chuyển sang luồng riêng.
             C::ImportFile { .. } | C::DownloadModel { .. } | C::DeleteModel => {
                 return Err(error(ErrorKind::NotInThisBuild));
             }
