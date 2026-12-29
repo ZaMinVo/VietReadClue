@@ -11,8 +11,8 @@ use rc_contract::{
 use crate::strings::{level_label, report_reason_label, set_origin_label};
 use crate::theme::{
     ACCENT, ACCENT_SOFT, BG_CARD, BORDER_SUBTLE, ERR_BG, ERR_TEXT, EVIDENCE_BG, EVIDENCE_TEXT,
-    OK_BG, OK_TEXT, PASSAGE_FONT_SIZE, PASSAGE_LINE_HEIGHT, TEXT_MUTED, TEXT_PRIMARY, WARN_BG,
-    WARN_TEXT, bold_font,
+    EVIDENCE_UNDERLINE, OK_BG, OK_TEXT, PASSAGE_FONT_SIZE, PASSAGE_LINE_HEIGHT, TEXT_MUTED,
+    TEXT_PRIMARY, WARN_BG, WARN_TEXT, bold_font,
 };
 
 /// Một đoạn văn bản sau khi cắt theo các `Span` căn cứ.
@@ -395,9 +395,11 @@ impl PracticeState {
                 );
                 if show_evidence && !spans.is_empty() {
                     ui.label(
-                        RichText::new("Phần tô màu vàng là căn cứ cho câu hỏi hiện tại.")
-                            .small()
-                            .color(TEXT_MUTED),
+                        RichText::new(
+                            "Phần tô nền bạc hà và gạch chân chàm là căn cứ cho câu hỏi hiện tại.",
+                        )
+                        .small()
+                        .color(TEXT_MUTED),
                     );
                 }
                 ui.add_space(8.0);
@@ -416,6 +418,7 @@ impl PracticeState {
                     font_id: egui::FontId::proportional(PASSAGE_FONT_SIZE),
                     color: EVIDENCE_TEXT,
                     background: EVIDENCE_BG,
+                    underline: Stroke::new(2.0, EVIDENCE_UNDERLINE),
                     line_height: Some(PASSAGE_LINE_HEIGHT),
                     ..Default::default()
                 };
@@ -549,7 +552,7 @@ impl PracticeState {
                                     .color(TEXT_PRIMARY),
                             );
                             for quote in quotes {
-                                egui::Frame::NONE
+                                let resp = egui::Frame::NONE
                                     .fill(EVIDENCE_BG)
                                     .corner_radius(6)
                                     .inner_margin(egui::Margin::same(8))
@@ -557,6 +560,12 @@ impl PracticeState {
                                         ui.set_width(ui.available_width());
                                         ui.label(RichText::new(quote).color(EVIDENCE_TEXT));
                                     });
+                                let rect = resp.response.rect;
+                                ui.painter().hline(
+                                    rect.left() + 4.0..=rect.right() - 4.0,
+                                    rect.bottom() - 1.5,
+                                    Stroke::new(2.5, EVIDENCE_UNDERLINE),
+                                );
                             }
                         }
                     }

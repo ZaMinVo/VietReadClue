@@ -46,7 +46,7 @@ pub fn error_message(kind: &ErrorKind) -> ErrorText {
         ),
         E::PdfLocked => ErrorText::new(
             "Tệp PDF đang bị khóa bằng mật khẩu.",
-            "Mở khóa tệp PDF trước rồi nhập lại vào ReadClue.",
+            "Mở khóa tệp PDF trước rồi nhập lại vào VietReadClue.",
         ),
         E::NoTextFound => ErrorText::new(
             "Không tìm thấy chữ trong tệp vừa chọn.",
@@ -112,7 +112,7 @@ pub fn error_message(kind: &ErrorKind) -> ErrorText {
             "Thử lại yêu cầu. Nếu vẫn lặp lại, khởi động lại app.",
         ),
         E::NotInThisBuild => ErrorText::new(
-            "Tính năng này chưa có trong bản ReadClue hiện tại.",
+            "Tính năng này chưa có trong bản VietReadClue hiện tại.",
             "Dùng các bài kèm sẵn hoặc chọn công cụ khác đang sẵn sàng.",
         ),
         E::ModelMissing => ErrorText::new(
@@ -136,7 +136,7 @@ pub fn error_message(kind: &ErrorKind) -> ErrorText {
         ),
         E::SetVersionUnsupported { found } => ErrorText::new(
             format!("Phiên bản tệp bộ câu hỏi ({found}) chưa được hỗ trợ."),
-            "Cập nhật ReadClue lên bản mới hơn hoặc xin lại tệp đúng định dạng.",
+            "Cập nhật VietReadClue lên bản mới hơn hoặc xin lại tệp đúng định dạng.",
         ),
         E::SetInvalid => ErrorText::new(
             "Tệp bộ câu hỏi không hợp lệ hoặc bị thiếu dữ liệu.",

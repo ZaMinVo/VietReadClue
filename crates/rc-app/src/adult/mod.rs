@@ -368,7 +368,7 @@ impl AdultState {
                             ui.set_width(ui.available_width());
                             ui.label(
                                 RichText::new(format!(
-                                    "Đăng xuất {} sẽ đăng xuất tài khoản trên cả máy (không chỉ trong ReadClue). Bạn chắc chắn muốn tiếp tục?",
+                                    "Đăng xuất {} sẽ đăng xuất tài khoản trên cả máy (không chỉ trong VietReadClue). Bạn chắc chắn muốn tiếp tục?",
                                     engine_label(status.id)
                                 ))
                                 .color(WARN_TEXT),

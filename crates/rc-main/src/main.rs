@@ -13,8 +13,8 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
-            eprintln!("ReadClue: {message}");
-            let _ = rc_app::run_fatal_error("ReadClue không thể khởi động", message);
+            eprintln!("VietReadClue: {message}");
+            let _ = rc_app::run_fatal_error("VietReadClue không thể khởi động", message);
             ExitCode::FAILURE
         }
     }

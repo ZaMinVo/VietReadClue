@@ -14,8 +14,8 @@ use crate::practice::{PracticeAction, PracticeState};
 use crate::progress::{ProgressAction, ProgressState};
 use crate::strings::{error_message, progress_label};
 use crate::theme::{
-    ACCENT, BG_HEADER, BORDER_SUBTLE, ERR_BG, ERR_TEXT, TEXT_PRIMARY, WARN_BG, WARN_TEXT,
-    apply_theme, bold_font,
+    ACCENT, BG_HEADER, BORDER_SUBTLE, ERR_BG, ERR_TEXT, LOGO_ASPECT_RATIO, LOGO_HEIGHT_PX,
+    TEXT_PRIMARY, WARN_BG, WARN_TEXT, apply_theme, bold_font, load_logo_texture,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -72,6 +72,7 @@ pub struct ReadClueApp {
     in_flight: HashMap<JobId, JobKind>,
     active_progress: Option<(JobId, String)>,
     last_error: Option<AppError>,
+    logo_texture: Option<egui::TextureHandle>,
     initialized: bool,
     theme_applied: bool,
 }
@@ -88,6 +89,7 @@ impl ReadClueApp {
             in_flight: HashMap::new(),
             active_progress: None,
             last_error: None,
+            logo_texture: None,
             initialized: false,
             theme_applied: false,
         }
@@ -302,6 +304,7 @@ impl ReadClueApp {
     pub fn render_ui(&mut self, ui: &mut Ui) {
         if !self.theme_applied {
             apply_theme(ui.ctx());
+            self.logo_texture = load_logo_texture(ui.ctx());
             let ctx = ui.ctx().clone();
             self.backend.set_waker(Arc::new(move || {
                 ctx.request_repaint();
@@ -326,11 +329,19 @@ impl ReadClueApp {
             )
             .show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(
-                        RichText::new("ReadClue")
-                            .font(bold_font(20.0))
-                            .color(ACCENT),
-                    );
+                    if let Some(tex) = &self.logo_texture {
+                        let size = egui::vec2(LOGO_HEIGHT_PX * LOGO_ASPECT_RATIO, LOGO_HEIGHT_PX);
+                        ui.add(
+                            egui::Image::from_texture((tex.id(), size))
+                                .alt_text(crate::APP_DISPLAY_NAME),
+                        );
+                    } else {
+                        ui.label(
+                            RichText::new(crate::APP_DISPLAY_NAME)
+                                .font(bold_font(20.0))
+                                .color(ACCENT),
+                        );
+                    }
                     ui.separator();
                     ui.selectable_value(&mut self.active_tab, Tab::Practice, "Đọc & Làm bài");
                     ui.selectable_value(&mut self.active_tab, Tab::Review, "Ôn tập & Tiến độ");

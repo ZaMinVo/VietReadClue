@@ -1,4 +1,4 @@
-//! Giao diện egui của ReadClue. Chỉ phụ thuộc `rc-contract` (và `rc-fake` khi bật feature `fake`).
+//! Giao diện egui của VietReadClue. Chỉ phụ thuộc `rc-contract` (và `rc-fake` khi bật feature `fake`).
 
 pub mod adult;
 pub mod app;
@@ -13,6 +13,10 @@ use std::sync::Arc;
 
 use egui::{Color32, RichText, Stroke, Ui};
 use rc_contract::ReadClue;
+
+/// Tên hiển thị của ứng dụng (không ảnh hưởng đường dẫn dữ liệu hay Keychain).
+pub const APP_DISPLAY_NAME: &str = "VietReadClue";
+pub const FATAL_WINDOW_TITLE: &str = "VietReadClue — Lỗi khởi động";
 
 /// Chọn đường dẫn xuất mặc định tuyệt đối trong thư mục người dùng (`Downloads` → `Documents` → `HOME`).
 /// Nếu không xác định được `HOME` hợp lệ thì giữ nguyên tên tệp để không panic.
@@ -93,37 +97,45 @@ impl eframe::App for FatalErrorApp {
 pub fn run_fatal_error(title: impl Into<String>, detail: impl Into<String>) -> eframe::Result {
     let title = title.into();
     let detail = detail.into();
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_title(FATAL_WINDOW_TITLE)
+        .with_inner_size([560.0, 260.0])
+        .with_min_inner_size([400.0, 200.0]);
+    if let Ok(icon) = theme::load_app_icon() {
+        viewport = viewport.with_icon(Arc::new(icon));
+    }
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("ReadClue — Lỗi khởi động")
-            .with_inner_size([560.0, 260.0])
-            .with_min_inner_size([400.0, 200.0]),
+        viewport,
         ..Default::default()
     };
     eframe::run_native(
-        "ReadClue — Lỗi khởi động",
+        FATAL_WINDOW_TITLE,
         options,
         Box::new(move |_cc| Ok(Box::new(FatalErrorApp::new(title, detail)))),
     )
 }
 
-/// Mở ứng dụng ReadClue với cài đặt `ReadClue` được truyền vào.
+/// Mở ứng dụng VietReadClue với cài đặt `ReadClue` được truyền vào.
 pub fn run(backend: Arc<dyn ReadClue>) -> eframe::Result {
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_title(APP_DISPLAY_NAME)
+        .with_inner_size([1080.0, 740.0])
+        .with_min_inner_size([480.0, 560.0]);
+    if let Ok(icon) = theme::load_app_icon() {
+        viewport = viewport.with_icon(Arc::new(icon));
+    }
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("ReadClue")
-            .with_inner_size([1080.0, 740.0])
-            .with_min_inner_size([480.0, 560.0]),
+        viewport,
         ..Default::default()
     };
     eframe::run_native(
-        "ReadClue",
+        APP_DISPLAY_NAME,
         options,
         Box::new(move |_cc| Ok(Box::new(app::ReadClueApp::new(backend)))),
     )
 }
 
-/// Mở ứng dụng ReadClue chạy với dữ liệu giả `rc-fake`.
+/// Mở ứng dụng VietReadClue chạy với dữ liệu giả `rc-fake`.
 #[cfg(feature = "fake")]
 pub fn run_fake() -> eframe::Result {
     run(Arc::new(rc_fake::Fake::new()))
