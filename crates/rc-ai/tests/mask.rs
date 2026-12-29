@@ -185,6 +185,19 @@ fn money_measures_and_scores_are_kept() {
     ]);
 }
 
+/// Đuôi của số viết theo hàng nghìn không được ghép với số đứng sau thành số
+/// điện thoại: `050.000` rồi `2021` không phải `0500002021`.
+#[test]
+fn thousands_before_another_number_are_kept() {
+    kept(&[
+        "2020\t1.050.000\n2021\t1.080.000\n2022\t1.120.000",
+        "Dân số 1.050.000\n2026",
+        "Giá 1.035.000; 1945",
+        "12.090.000 | 2026",
+        "84.500.000\n120.000",
+    ]);
+}
+
 #[test]
 fn number_lists_are_kept() {
     kept(&[
