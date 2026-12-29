@@ -44,11 +44,12 @@ fn find_numbers(text: &str) -> Vec<(usize, usize)> {
     let formatted = formatted_numbers(text, &groups);
     let mut numbers = Vec::new();
     for first in 0..groups.len() {
-        let general = if formatted[first] {
-            None
-        } else {
-            longest_match(text, &groups, &formatted, first)
-        };
+        // Không số nào bắt đầu ở giữa hay ở đầu một số viết theo hàng nghìn.
+        // Đoạn bắt đầu trước đó vẫn được đi qua, như `0912 / 345.678`.
+        if formatted[first] {
+            continue;
+        }
+        let general = longest_match(text, &groups, &formatted, first);
         // `None` nhỏ hơn mọi `Some`, nên đây là đoạn dài hơn trong hai luật.
         if let Some(last) = general.max(separated_phone(text, &groups, first)) {
             numbers.push((groups[first].0, groups[last].1));
@@ -326,6 +327,17 @@ mod tests {
                 "0912 / 345 / 678\u{200b}2026",
                 "XXXX / XXX / XXX\u{200b}2026",
             ),
+        ] {
+            assert_eq!(mask_passage(text), (sent.to_owned(), 1));
+        }
+    }
+
+    #[test]
+    fn mask_hides_a_phone_whose_tail_looks_like_thousands() {
+        for (text, sent) in [
+            ("0912 / 345.678", "XXXX / XXX.XXX"),
+            ("0912, 345.678", "XXXX, XXX.XXX"),
+            ("0912\n345.678", "XXXX\nXXX.XXX"),
         ] {
             assert_eq!(mask_passage(text), (sent.to_owned(), 1));
         }
