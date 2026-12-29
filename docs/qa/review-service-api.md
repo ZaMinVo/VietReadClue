@@ -10,7 +10,9 @@
 - `cargo test -p rc-service -p rc-ai` tại `6ef80ce`: exit 0, 41 test đạt, 0 lỗi.
 - 7 test tái hiện tạm (phụ lục), chạy trên bản sao `git archive 6ef80ce`: exit 0. Test chỉ in hành vi thực tế, "đạt" không có nghĩa hành vi đúng.
 
-HEAD lúc ghi file là `99cfa57` (nối `rc-app` với lõi thật), và Lin đang sửa `rc-service/src/lib.rs`, `system.rs`, `rc-ai/src/cli/` chưa commit. `store.rs`, `api.rs`, `adult/mod.rs` không đổi so với `6ef80ce`; phần đổi ở `lib.rs` lúc xem chỉ là dòng export. Số dòng trong `lib.rs` và `system.rs` có thể đã lệch.
+HEAD lúc ghi file là `99cfa57` (nối `rc-app` với lõi thật), và Lin đang sửa `rc-service/src/lib.rs`, `system.rs`, `rc-ai/src/cli/` chưa commit. Lúc review lần đầu, `store.rs`, `api.rs`, `adult/mod.rs` không đổi so với `6ef80ce`; phần đổi ở `lib.rs` lúc xem chỉ là dòng export. Số dòng trong `lib.rs` và `system.rs` có thể đã lệch.
+
+Chạy lại trên `6e82d5a` cùng ngày: cả 7 test ở phụ lục A in cùng hành vi, phụ lục B vẫn 1 đạt 1 đỏ. Từ `6ef80ce` tới `6e82d5a`, `store.rs` chỉ đổi chỗ khai báo hằng số, nên số dòng phía dưới lùi 1.
 
 ## Lỗi
 
@@ -50,12 +52,15 @@ HEAD lúc ghi file là `99cfa57` (nối `rc-app` với lõi thật), và Lin đa
 - Mong đợi: phiên bản thông báo cũ thì trả `ConsentRequired`.
 - Thực tế: `Done`, 3 lần gọi. Sửa lỗi 2 mà không sửa lỗi này thì người đã đồng ý sẽ không được hỏi lại.
 
-### 6. TRUNG BÌNH: nhập lại file cũ đưa câu đã bỏ trở lại cho học sinh (đã chạy, R5)
+### 6. TRUNG BÌNH: nhập lại file cũ đưa câu đã bỏ trở lại cho học sinh (đã chạy, R5 và `reimport_old_file_after_reject`). Giao Lin
 
-- Vị trí: `store.rs:665-678`, `store.rs:709-724`.
-- Tái hiện: duyệt đủ 5 câu, xuất file; người lớn bỏ 1 câu; rời khu người lớn; nhập lại chính file đó.
-- Mong đợi (question-set-exchange, nhập lại cùng file): không có bản thứ hai, câu đã bỏ không quay lại.
-- Thực tế: có 2 bộ, 4/4 và 5/5, đều `AdultApproved`; bộ 5/5 chứa câu đã bỏ. Cần Ada chốt cách hiểu, vì design mục 5 ghi "khác nội dung thì tạo bộ mới".
+- Vị trí: `store.rs:665-678` (vòng tìm bộ trùng), `store.rs:709-724` (`same_content` loại câu `rejected` trước khi so).
+- Tái hiện: duyệt đủ 5 câu, xuất file; làm 1 câu; người lớn bỏ 1 câu; nhập lại chính file đó.
+- Mong đợi (spec "Nhập lại"; Ada chốt 29/12): không tạo bộ mới, câu đã bỏ vẫn bỏ, lịch sử giữ nguyên. Trạng thái duyệt không tính là khác nội dung.
+- Thực tế: có 2 bộ, đều `AdultApproved`; bộ mới 5/5 chứa câu đã bỏ. `same_content` so 4 câu còn lại với 5 câu trong file nên coi là khác.
+- Hướng sửa (Ada): coi là cùng bộ nếu file khớp **tất cả** câu đã lưu, **hoặc** khớp các câu chưa bị bỏ (file xuất lại sau khi bỏ câu). `approve()` giữ nguyên vì chỉ đổi câu `pending`.
+- Test: phụ lục B. `reimport_old_file_after_reject` đang **đỏ** (`left: 2, right: 1` số bộ). `reimport_file_exported_after_reject` đang **đạt** và phải giữ đạt sau khi sửa.
+- Chưa đổi: câu bị người lớn **sửa** rồi nhập lại file cũ là nội dung khác. Đã chạy (sửa phần giải thích, rời khu người lớn, nhập lại): học sinh thấy 1 bộ `AdultApproved` 5/5 là bản trước khi sửa. Bản đang sửa vẫn là nháp.
 
 ### 7. TRUNG BÌNH: mô hình dự phòng trả lời nhưng vẫn ghi `claude-opus-5-6` (đọc mã)
 
@@ -106,7 +111,7 @@ HEAD lúc ghi file là `99cfa57` (nối `rc-app` với lõi thật), và Lin đa
 - `api.rs:100`: `proxy(None)` bỏ qua proxy hệ thống; mạng trường bắt dùng proxy có thể không gọi được (đọc mã).
 - Chưa review `rc-ai/src/cli/`, `mask.rs` theo hướng tấn công, và phần `lib.rs`/`system.rs` Lin đang sửa.
 
-## Phụ lục: test tái hiện
+## Phụ lục A: test tái hiện
 
 Chép thành `crates/rc-service/tests/zz_review.rs` trên bản sao của `6ef80ce`, chạy
 `cargo test -p rc-service --test zz_review -- --nocapture --test-threads=1`.
@@ -240,5 +245,57 @@ fn during(label: &str, cmd: Command) {
     app.done(Command::LeaveAdultArea);
     app.done(Command::DeleteDocument { id: doc.id });
     println!("R7 after student DeleteDocument: sets={} answered={}", app.sets().len(), app.analytics().answered);
+}
+```
+
+## Phụ lục B: test cho lỗi 6
+
+Chép thành `crates/rc-service/tests/zz_reimport.rs` trên bản sao của `6ef80ce`, chạy
+`cargo test -p rc-service --test zz_reimport -- --test-threads=1`. Kết quả hiện tại: exit 101, 1 đạt, 1 đỏ.
+
+```rust
+mod support;
+use rc_contract::*;
+use support::*;
+
+/// Duyệt 5 câu, làm 1 câu, rồi trả về (app, dir, set, file cũ N câu, câu sẽ bỏ).
+fn prepared() -> (App, tempfile::TempDir, SetId, std::path::PathBuf, QuestionId) {
+    let dir = tempfile::tempdir().unwrap();
+    let app = App::open(&dir.path().join("a.db"));
+    let (_, set) = app.draft();
+    app.approve_all(set);
+    let old = dir.path().join("cu.readclue");
+    app.done(Command::ExportSet { id: set, path: old.clone() });
+    let s = app.practice(set);
+    app.answer(s.id, &s.questions[0], false);
+    let q = app.review_set(set).questions[4].id;
+    (app, dir, set, old, q)
+}
+
+fn check(app: &App, set: SetId, q: QuestionId) {
+    let sets = app.sets();
+    assert_eq!(sets.len(), 1, "không được tạo bộ mới");
+    assert_eq!(sets[0].id, set);
+    let item = app.review_set(set).questions.into_iter().find(|i| i.id == q).unwrap();
+    assert_eq!(item.status, ReviewStatus::Rejected, "câu đã bỏ vẫn bỏ");
+    assert_eq!(app.analytics().answered, 1, "lịch sử giữ nguyên");
+}
+
+#[test]
+fn reimport_old_file_after_reject() {
+    let (app, _dir, set, old, q) = prepared();
+    app.done(Command::ReviewQuestion { id: q, decision: Decision::Reject });
+    app.done(Command::ImportSet { path: old });
+    check(&app, set, q);
+}
+
+#[test]
+fn reimport_file_exported_after_reject() {
+    let (app, dir, set, _old, q) = prepared();
+    app.done(Command::ReviewQuestion { id: q, decision: Decision::Reject });
+    let new = dir.path().join("moi.readclue");
+    app.done(Command::ExportSet { id: set, path: new.clone() });
+    app.done(Command::ImportSet { path: new });
+    check(&app, set, q);
 }
 ```
