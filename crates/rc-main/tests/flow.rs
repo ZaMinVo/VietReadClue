@@ -44,6 +44,9 @@ fn wait_for(app: &mut App, label: &str) {
 
 fn click(app: &mut App, label: &str) {
     wait_for(app, label);
+    // 10 bài kèm sẵn đẩy nhiều nút xuống dưới mép màn hình: cuộn tới rồi mới bấm.
+    app.get_by_label_contains(label).scroll_to_me();
+    app.run_steps(30);
     app.get_by_label_contains(label).click();
     app.step();
 }
@@ -65,7 +68,7 @@ fn a_reviewed_set_can_be_imported_and_finished_on_the_real_core() {
     let set = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/vuon-rau.readclue");
 
     let mut app = open(&db);
-    wait_for(&mut app, "Chưa có bộ câu hỏi nào sẵn sàng.");
+    wait_for(&mut app, "Bắt đầu làm bài: Hạt đậu");
 
     app.state_mut().active_tab = Tab::Adult;
     click(&mut app, "Tôi xác nhận từ 18 tuổi");

@@ -15,7 +15,7 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
-use crate::error;
+use crate::{bundled, error};
 
 const SCHEMA_VERSION: i64 = 1;
 
@@ -70,6 +70,11 @@ CREATE TABLE consent(
 PRAGMA user_version = 1;
 COMMIT;
 ";
+
+/// Mã các bộ kèm sẵn đã từng đưa vào: bộ người dùng đã xóa không hồi lại.
+/// Chỉ thêm bảng, không tăng `user_version`, nên bản app cũ vẫn mở được.
+const BUNDLED_SEEN: &str =
+    "CREATE TABLE IF NOT EXISTS bundled_seen(set_id TEXT PRIMARY KEY) STRICT";
 
 /// Ngày theo giờ máy, lấy qua SQLite.
 pub(crate) fn local_today() -> Date {
@@ -319,6 +324,10 @@ fn derived_id(parts: &[&[u8]]) -> Uuid {
     uuid::Builder::from_random_bytes(bytes).into_uuid()
 }
 
+fn remapped(set: SetId, id: QuestionId) -> QuestionId {
+    QuestionId(derived_id(&[set.0.as_bytes(), id.0.as_bytes()]))
+}
+
 pub(crate) struct Store(Connection);
 
 impl Store {
@@ -342,7 +351,38 @@ impl Store {
         if version == 0 {
             db.execute_batch(SCHEMA).map_err(sql)?;
         }
-        Ok(Self(db))
+        let mut store = Self(db);
+        store.seed_bundled()?;
+        Ok(store)
+    }
+
+    /// Đưa mỗi bộ kèm sẵn vào đúng một lần, tất cả trong một giao dịch.
+    /// Bộ đã có cùng mã (người dùng tự nhập trước đó) được giữ nguyên.
+    fn seed_bundled(&mut self) -> Result<(), AppError> {
+        self.0.execute_batch(BUNDLED_SEEN).map_err(sql)?;
+        let files = bundled::SETS
+            .iter()
+            .map(|json| setfile::read(json.as_bytes()).map_err(error))
+            .collect::<Result<Vec<_>, _>>()?;
+        let tx = self.0.unchecked_transaction().map_err(sql)?;
+        for file in files {
+            let id = file.set_id.0.to_string();
+            let added = tx
+                .execute("INSERT OR IGNORE INTO bundled_seen VALUES (?1)", [&id])
+                .map_err(sql)?;
+            if added == 0 || self.exists("question_set", file.set_id.0)? {
+                continue;
+            }
+            self.insert_file(
+                &tx,
+                file.set_id,
+                &file,
+                SourceKind::Bundled,
+                SetOrigin::Bundled,
+                false,
+            )?;
+        }
+        tx.commit().map_err(sql)
     }
 
     fn list<T>(
@@ -588,7 +628,8 @@ impl Store {
             "UPDATE question_set SET origin = CASE
                WHEN NOT EXISTS(SELECT 1 FROM question WHERE set_id = ?1 AND review = 'pending')
                 AND EXISTS(SELECT 1 FROM question WHERE set_id = ?1 AND review = 'approved')
-               THEN 'adult_approved' ELSE 'ai_draft' END
+               THEN CASE origin WHEN 'bundled' THEN 'bundled' ELSE 'adult_approved' END
+               ELSE 'ai_draft' END
              WHERE id = ?1",
             [set.0.to_string()],
         )
@@ -668,58 +709,71 @@ impl Store {
         })
         .map_err(error)?;
 
-        let remap = |set: SetId, id: QuestionId| {
-            QuestionId(derived_id(&[set.0.as_bytes(), id.0.as_bytes()]))
-        };
         let mut set = file.set_id;
         while self.exists("question_set", set.0)? {
-            if self.same_content(set, &file, &remap)? {
+            if self.same_content(set, &file)? {
                 self.approve(set)?;
                 return self.summary(set);
             }
             set = SetId(derived_id(&[set.0.as_bytes(), &fingerprint]));
         }
-        let mut collides = set != file.set_id;
-        for q in &file.questions {
-            collides = collides || self.exists("question", q.id.0)?;
-        }
-
-        let engine = file
-            .provenance
-            .engine
-            .clone()
-            .or_else(|| file.provenance.ai_generated.then(|| "unknown".to_owned()));
-        let tx = self.0.transaction().map_err(sql)?;
-        let document = insert_document(&tx, &file.document_title, &file.text, SourceKind::SetFile)?;
-        insert_set(
+        let tx = self.0.unchecked_transaction().map_err(sql)?;
+        self.insert_file(
             &tx,
             set,
-            document,
+            &file,
+            SourceKind::SetFile,
             SetOrigin::AdultApproved,
-            engine.as_deref(),
-            file.provenance.model.as_deref(),
-            ReviewStatus::Approved,
-            file.questions.iter().map(|q| {
-                let id = if collides { remap(set, q.id) } else { q.id };
-                (id, &q.content)
-            }),
+            set != file.set_id,
         )?;
         tx.commit().map_err(sql)?;
         self.summary(set)
     }
 
-    fn same_content(
+    /// Ghi bài và câu của một file đã kiểm. Mã câu đã có nơi khác (hoặc `remap`)
+    /// thì đổi sang mã suy ra từ bộ.
+    fn insert_file(
         &self,
+        db: &Connection,
         set: SetId,
         file: &SetFile,
-        remap: &impl Fn(SetId, QuestionId) -> QuestionId,
-    ) -> Result<bool, AppError> {
+        source: SourceKind,
+        origin: SetOrigin,
+        remap: bool,
+    ) -> Result<(), AppError> {
+        let mut collides = remap;
+        for q in &file.questions {
+            collides = collides || self.exists("question", q.id.0)?;
+        }
+        let engine = file
+            .provenance
+            .engine
+            .clone()
+            .or_else(|| file.provenance.ai_generated.then(|| "unknown".to_owned()));
+        let document = insert_document(db, &file.document_title, &file.text, source)?;
+        insert_set(
+            db,
+            set,
+            document,
+            origin,
+            engine.as_deref(),
+            file.provenance.model.as_deref(),
+            ReviewStatus::Approved,
+            file.questions.iter().map(|q| {
+                let id = if collides { remapped(set, q.id) } else { q.id };
+                (id, &q.content)
+            }),
+        )
+    }
+
+    fn same_content(&self, set: SetId, file: &SetFile) -> Result<bool, AppError> {
         let document = self.document(self.summary(set)?.document)?;
         let stored = self.questions(set)?;
         let matches = |kept: Vec<&Question>| {
             kept.len() == file.questions.len()
                 && kept.iter().zip(&file.questions).all(|(old, new)| {
-                    (old.id == new.id || old.id == remap(set, new.id)) && old.content == new.content
+                    (old.id == new.id || old.id == remapped(set, new.id))
+                        && old.content == new.content
                 })
         };
         // File xuất trước khi bỏ câu khớp mọi câu đã lưu; file xuất sau đó chỉ

@@ -3,6 +3,7 @@
 //! `submit` chỉ xếp hàng. Một luồng giữ cơ sở dữ liệu và chạy lệnh theo thứ tự;
 //! việc chậm (engine, đăng nhập, kho khóa) chạy trên luồng riêng rồi báo về.
 
+mod bundled;
 mod store;
 mod system;
 

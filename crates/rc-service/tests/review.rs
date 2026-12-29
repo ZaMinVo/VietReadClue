@@ -115,6 +115,7 @@ fn run(service: &Service, cmd: Command) -> EventBody {
 
 /// Đang ở khu người lớn, đã đồng ý cho Claude Code, có một bài.
 fn setup(db: &Path, engines: Arc<Held>) -> (Service, DocumentId) {
+    support::skip_bundled(db);
     let service = Service::open(db, engines).unwrap();
     run(
         &service,

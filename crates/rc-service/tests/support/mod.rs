@@ -150,6 +150,17 @@ impl Clock {
     }
 }
 
+/// Xóa các bộ kèm sẵn như người dùng xóa (chúng không hồi lại), để test bắt
+/// đầu với thư viện trống.
+pub fn skip_bundled(db: &Path) {
+    let app = App::shipped(db, Clock::new());
+    for set in app.sets() {
+        if set.origin == SetOrigin::Bundled {
+            app.done(Command::DeleteDocument { id: set.document });
+        }
+    }
+}
+
 pub struct App {
     pub service: Service,
     pub engines: Arc<FakeEngines>,
@@ -162,6 +173,12 @@ impl App {
     }
 
     pub fn with_clock(db: &Path, clock: Arc<Clock>) -> Self {
+        skip_bundled(db);
+        Self::shipped(db, clock)
+    }
+
+    /// Mở đúng như người dùng mở: có bài kèm sẵn.
+    pub fn shipped(db: &Path, clock: Arc<Clock>) -> Self {
         let engines = Arc::new(FakeEngines::default());
         let today = clock.clone();
         let service = Service::open_with(db, engines.clone(), Arc::new(move || today.today()))
