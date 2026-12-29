@@ -107,6 +107,22 @@ impl Shared {
         lock(&self.state).pending.remove(&job).is_some()
     }
 
+    /// Việc đã xong hoặc đã nhận để ghi thì không làm gì.
+    fn cancel(&self, job: JobId) {
+        {
+            let mut state = lock(&self.state);
+            let Some(flag) = state.pending.remove(&job) else {
+                return;
+            };
+            flag.cancel();
+            if state.ai == Some(job) {
+                state.ai = None;
+            }
+            Self::push(&mut state, job, EventBody::Cancelled);
+        }
+        self.wake();
+    }
+
     fn finish(&self, job: JobId, body: EventBody) {
         {
             let mut state = lock(&self.state);
@@ -178,6 +194,7 @@ impl Service {
             today,
             store,
             adult: false,
+            generating: None,
         };
         let worker = thread::Builder::new()
             .name("rc-service".into())
@@ -227,18 +244,7 @@ impl ReadClue for Service {
     }
 
     fn cancel(&self, job: JobId) {
-        {
-            let mut state = lock(&self.shared.state);
-            let Some(flag) = state.pending.remove(&job) else {
-                return;
-            };
-            flag.cancel();
-            if state.ai == Some(job) {
-                state.ai = None;
-            }
-            Shared::push(&mut state, job, EventBody::Cancelled);
-        }
-        self.shared.wake();
+        self.shared.cancel(job);
     }
 
     fn drain_events(&self) -> Vec<Event> {
@@ -279,6 +285,8 @@ struct Worker {
     today: Today,
     store: Store,
     adult: bool,
+    /// Việc AI bắt đầu gần nhất; có thể đã xong.
+    generating: Option<(JobId, EngineId)>,
 }
 
 const ENGINE_IDS: [EngineId; 5] = [
@@ -350,14 +358,10 @@ impl Worker {
                 })?;
                 Ok(Reply::Unit)
             }),
-            C::SignOut { engine } => self.side(job, move |engines, _| {
-                engines.sign_out(engine)?;
-                Ok(Reply::Unit)
-            }),
-            C::SetApiKey { engine, key } => self.side(job, move |engines, _| {
-                engines.set_api_key(engine, key)?;
-                Ok(Reply::Unit)
-            }),
+            C::SignOut { engine } => self.commit(job, move |engines| engines.sign_out(engine)),
+            C::SetApiKey { engine, key } => {
+                self.commit(job, move |engines| engines.set_api_key(engine, key))
+            }
             command => {
                 if !self.shared.claim(job) {
                     return;
@@ -394,6 +398,34 @@ impl Worker {
         });
     }
 
+    /// Việc chậm làm thay đổi kho khóa hoặc đăng nhập: nhận việc trước khi làm,
+    /// nên đã hủy thì không làm, đã làm thì không hủy được nữa.
+    fn commit(
+        &mut self,
+        job: JobId,
+        work: impl FnOnce(&dyn Engines) -> Result<(), AppError> + Send + 'static,
+    ) {
+        let engines = self.engines.clone();
+        let shared = self.shared.clone();
+        self.spawn(job, move || {
+            if !shared.claim(job) {
+                return;
+            }
+            let result = catch_unwind(AssertUnwindSafe(|| work(&*engines)))
+                .unwrap_or_else(|_| Err(error(ErrorKind::EngineCrashed)));
+            shared.reply(job, result.map(|()| Reply::Unit));
+        });
+    }
+
+    /// Hủy việc AI đang chạy; `only` giới hạn theo engine.
+    fn stop_generation(&mut self, only: Option<EngineId>) {
+        if let Some((job, engine)) = self.generating
+            && only.is_none_or(|only| only == engine)
+        {
+            self.shared.cancel(job);
+        }
+    }
+
     fn spawn(&mut self, job: JobId, work: impl FnOnce() + Send + 'static) {
         match thread::Builder::new().name("rc-engine".into()).spawn(work) {
             Ok(handle) => {
@@ -421,6 +453,7 @@ impl Worker {
             Ok(prepared) => prepared,
             Err(error) => return self.shared.reply(job, Err(error)),
         };
+        self.generating = Some((job, id));
         let engines = self.engines.clone();
         let shared = self.shared.clone();
         let queue = self.queue.clone();
@@ -469,7 +502,7 @@ impl Worker {
             Ok(made) => match self.store.add_draft(
                 made.document,
                 made.engine,
-                made.model.as_deref(),
+                made.quiz.model.as_deref().or(made.model.as_deref()),
                 &made.quiz.questions,
             ) {
                 Ok(set) => EventBody::Done(Reply::Generated(Generated {
@@ -486,6 +519,12 @@ impl Worker {
     /// Lệnh chỉ đụng cơ sở dữ liệu và file người dùng chọn.
     fn apply(&mut self, cmd: Command) -> Result<Reply, AppError> {
         use Command as C;
+        // Rút quyền thì việc đang gửi bài đi phải dừng, kể cả khi ghi CSDL lỗi.
+        match &cmd {
+            C::LeaveAdultArea => self.stop_generation(None),
+            C::RevokeConsent { engine } => self.stop_generation(Some(*engine)),
+            _ => {}
+        }
         let today = (self.today)();
         let adult = self.adult;
         let store = &mut self.store;

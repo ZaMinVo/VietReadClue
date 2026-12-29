@@ -1,7 +1,7 @@
 //! Engine dùng khóa API của người lớn: `POST /v1/messages`, HTTP thuần.
 //! Khóa chỉ đi trong header `x-api-key`; lỗi trả về không mang chữ nào của máy chủ.
 
-use std::sync::{Arc, mpsc};
+use std::sync::{Arc, Mutex, PoisonError, mpsc};
 use std::thread;
 use std::time::Duration;
 
@@ -21,13 +21,21 @@ const MAX_KEY_BYTES: usize = 512;
 pub struct ApiEngine {
     secrets: Arc<dyn SecretStore>,
     base: String,
+    answered_by: Mutex<Option<String>>,
 }
+
+/// Câu trả lời và tên mô hình đã viết nó.
+type Answer = (String, Option<String>);
+
+/// Tên mô hình đi vào file `.readclue`, nên chỉ nhận chuỗi ngắn, in được.
+const MAX_MODEL_BYTES: usize = 100;
 
 impl ApiEngine {
     pub fn new(secrets: Arc<dyn SecretStore>) -> Self {
         Self {
             secrets,
             base: BASE_URL.into(),
+            answered_by: Mutex::default(),
         }
     }
 
@@ -37,6 +45,7 @@ impl ApiEngine {
         Self {
             secrets,
             base: base.into(),
+            answered_by: Mutex::default(),
         }
     }
 }
@@ -92,7 +101,7 @@ fn transport_error(error: ureq::Error) -> AiFailure {
     }
 }
 
-fn send(url: &str, key: HeaderValue, body: &Value, timeout: Duration) -> Result<String, AiFailure> {
+fn send(url: &str, key: HeaderValue, body: &Value, timeout: Duration) -> Result<Answer, AiFailure> {
     let agent = ureq::Agent::new_with_config(
         ureq::Agent::config_builder()
             .http_status_as_error(false)
@@ -134,7 +143,7 @@ fn send(url: &str, key: HeaderValue, body: &Value, timeout: Duration) -> Result<
 }
 
 /// Ghép các khối chữ; nếu máy chủ đổi mô hình giữa chừng thì chỉ lấy phần sau.
-fn answer(body: &str) -> Result<String, AiFailure> {
+fn answer(body: &str) -> Result<Answer, AiFailure> {
     let bad = || failure(ErrorKind::BadModelOutput, true);
     let message: Value = serde_json::from_str(body).map_err(|_| bad())?;
     match message["stop_reason"].as_str() {
@@ -153,10 +162,23 @@ fn answer(body: &str) -> Result<String, AiFailure> {
     if text.is_empty() {
         return Err(bad());
     }
-    Ok(text)
+    // `model` ở đầu phản hồi là mô hình đã trả lời, kể cả khi là mô hình dự phòng.
+    let model = message["model"]
+        .as_str()
+        .filter(|m| m.len() <= MAX_MODEL_BYTES && m.bytes().all(|b| b.is_ascii_graphic()))
+        .filter(|m| !m.is_empty())
+        .map(str::to_owned);
+    Ok((text, model))
 }
 
 impl Engine for ApiEngine {
+    fn answered_by(&self) -> Option<String> {
+        self.answered_by
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
     fn complete(&self, req: &AiRequest, cancel: &CancelFlag) -> Result<String, AiFailure> {
         let signed_out = || failure(ErrorKind::NotSignedIn, false);
         let secret = self.secrets.load()?.ok_or_else(signed_out)?;
@@ -199,7 +221,14 @@ impl Engine for ApiEngine {
                 return Err(AiFailure::Cancelled);
             }
             match result.recv_timeout(Duration::from_millis(25)) {
-                Ok(result) => return result,
+                Ok(result) => {
+                    let (text, model) = result?;
+                    *self
+                        .answered_by
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner) = model;
+                    return Ok(text);
+                }
                 Err(mpsc::RecvTimeoutError::Timeout) => {}
                 Err(mpsc::RecvTimeoutError::Disconnected) => {
                     return Err(failure(ErrorKind::EngineCrashed, true));
@@ -336,6 +365,23 @@ mod tests {
                   "s":{"type":"string"},
                   "a":{"type":"array","minItems":1,"items":{"type":"string"}}}})
         );
+    }
+
+    #[test]
+    fn api_reports_the_model_that_answered() {
+        let body = json!({
+            "stop_reason": "end_turn",
+            "model": "claude-opus-4-8",
+            "content": [
+                {"type": "fallback", "from": {"model": MODEL}, "to": {"model": "claude-opus-4-8"}},
+                {"type": "text", "text": "{}"}
+            ]
+        });
+        let (base, _sent) = server("200 OK", "", body.to_string());
+        let engine = engine(&base);
+        assert_eq!(engine.answered_by(), None);
+        assert_eq!(run(&engine).unwrap(), "{}");
+        assert_eq!(engine.answered_by().as_deref(), Some("claude-opus-4-8"));
     }
 
     #[test]

@@ -57,4 +57,10 @@ pub struct AiRequest {
 pub trait Engine: Send + Sync {
     /// Chạy trên luồng nền. Tôn trọng timeout và thoát trong hai giây khi hủy.
     fn complete(&self, req: &AiRequest, cancel: &CancelFlag) -> Result<String, AiFailure>;
+
+    /// Mô hình máy chủ báo đã viết câu trả lời thành công gần nhất; `None` nếu
+    /// engine không cho biết.
+    fn answered_by(&self) -> Option<String> {
+        None
+    }
 }

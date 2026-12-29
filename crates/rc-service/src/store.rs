@@ -335,7 +335,8 @@ impl Store {
             return Err(error(ErrorKind::Storage));
         }
         db.execute_batch(
-            "PRAGMA foreign_keys = ON; PRAGMA synchronous = FULL; PRAGMA fullfsync = ON;",
+            "PRAGMA foreign_keys = ON; PRAGMA synchronous = FULL; PRAGMA fullfsync = ON; \
+             PRAGMA secure_delete = ON;",
         )
         .map_err(sql)?;
         if version == 0 {
@@ -714,14 +715,19 @@ impl Store {
         remap: &impl Fn(SetId, QuestionId) -> QuestionId,
     ) -> Result<bool, AppError> {
         let document = self.document(self.summary(set)?.document)?;
-        let mut stored = self.questions(set)?;
-        stored.retain(|q| q.status != ReviewStatus::Rejected);
+        let stored = self.questions(set)?;
+        let matches = |kept: Vec<&Question>| {
+            kept.len() == file.questions.len()
+                && kept.iter().zip(&file.questions).all(|(old, new)| {
+                    (old.id == new.id || old.id == remap(set, new.id)) && old.content == new.content
+                })
+        };
+        // File xuất trước khi bỏ câu khớp mọi câu đã lưu; file xuất sau đó chỉ
+        // khớp các câu chưa bỏ.
+        let live = stored.iter().filter(|q| q.status != ReviewStatus::Rejected);
         Ok(document.title == file.document_title
             && document.text == file.text
-            && stored.len() == file.questions.len()
-            && stored.iter().zip(&file.questions).all(|(old, new)| {
-                (old.id == new.id || old.id == remap(set, new.id)) && old.content == new.content
-            }))
+            && (matches(stored.iter().collect()) || matches(live.collect())))
     }
 
     /// File hợp lệ đã được người lớn duyệt đúng nội dung này.
@@ -733,7 +739,9 @@ impl Store {
         )
         .map_err(sql)?;
         tx.execute(
-            "UPDATE question_set SET origin = 'adult_approved' WHERE id = ?1 AND origin = 'ai_draft'",
+            "UPDATE question_set SET origin = 'adult_approved'
+             WHERE id = ?1 AND origin = 'ai_draft'
+               AND EXISTS(SELECT 1 FROM question WHERE set_id = ?1 AND review = 'approved')",
             [set.0.to_string()],
         )
         .map_err(sql)?;
