@@ -1,0 +1,13 @@
+{
+  "name": "readclue-openspec",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "2.4.2"
+  },
+  "overrides": {
+    "tar": "8.1.9"
+  }
+}

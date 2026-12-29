@@ -2,3 +2,22 @@ target/
 .DS_Store
 .env
 *.log
+node_modules/
+
+# Secrets và dữ liệu cục bộ: không bao giờ commit
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.provisionprofile
+*.sqlite
+*.sqlite-*
+*.db
+.claude/settings.local.json
+
+# File skill do `openspec init` sinh
+.agents/skills/openspec*/
+.agents/skills/.openspec-target
+.claude/skills/openspec*
