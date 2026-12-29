@@ -20,6 +20,10 @@ rc-service = { path = "crates/rc-service" }
 rc-fake = { path = "crates/rc-fake" }
 rc-app = { path = "crates/rc-app" }
 secrecy = "0.10.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+unicode-normalization = "0.1.26"
 time = "0.3.55"
 uuid = "1.30.0"
 eframe = "0.38.1"
