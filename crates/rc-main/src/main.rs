@@ -24,7 +24,8 @@ fn run() -> Result<(), String> {
         .ok_or("không xác định được thư mục người dùng (HOME)")?;
     let dir = home.join("Library/Application Support/ReadClue");
     create_private_dir(&dir).map_err(|e| format!("không tạo được thư mục dữ liệu: {e}"))?;
-    let engines = SystemEngines::with_keychain(find_cli(&home, "claude"), find_cli(&home, "codex"));
+    // `None`: lõi tự tìm CLI ở các vị trí đã biết, không theo `PATH` (T8).
+    let engines = SystemEngines::with_keychain(None, None);
     let service = Service::open(&dir.join("readclue.db"), Arc::new(engines))
         .map_err(|e| format!("không mở được cơ sở dữ liệu: {:?}", e.kind))?;
     rc_app::run(Arc::new(service)).map_err(|e| format!("không mở được cửa sổ: {e}"))
