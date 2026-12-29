@@ -19,3 +19,6 @@ rc-ai = { path = "crates/rc-ai" }
 rc-service = { path = "crates/rc-service" }
 rc-fake = { path = "crates/rc-fake" }
 rc-app = { path = "crates/rc-app" }
+secrecy = "0.10.3"
+time = "0.3.55"
+uuid = "1.30.0"

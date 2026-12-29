@@ -54,7 +54,9 @@ Luật của sự kiện:
 1. Mỗi job có không hoặc nhiều `Progress`, rồi **đúng một** sự kiện kết thúc (`Done`, `Failed`, `Cancelled`). Sau đó im lặng.
 2. Sau `cancel`, job kết thúc trong 2 giây. Nếu kết quả đã ghi xong trước khi hủy tới thì trả `Done`.
 3. Job bị hủy hoặc lỗi không để lại dữ liệu dở dang.
-4. Mỗi lúc chỉ một job AI chạy; job AI thứ hai nhận `Failed(Busy)`. Việc khác không bị chặn.
+4. Mỗi lúc chỉ một job AI chạy; job AI thứ hai nhận `Failed(Busy)`. Việc khác không bị chặn. Job AI là `GenerateQuiz`.
+5. `seq` tăng dần chung cho mọi job trong một lần mở app.
+6. Waker được gọi sau khi sự kiện đã vào hàng, và được phép gọi lại `drain_events`.
 
 ```rust
 pub enum Command {
@@ -217,10 +219,12 @@ Một lượt tạo:
 
 Luật lặp từ: bỏ từ dừng, viết thường, NFC; loại khi phương án đúng có từ chung với câu hỏi mà cả ba phương án sai đều không có. Trùng ý trong MVP chỉ là so độ giống chữ, không hiểu nghĩa; ngưỡng chọn từ dữ liệu bước thử. Danh sách từ dừng và từ cấm là file dữ liệu do nhóm tự viết.
 
-Cách gọi CLI. Cờ đã thấy trong `--help` của Claude Code 2.1.358 và Codex 0.180.0; hiệu quả cách ly **chưa xác minh**, đo ở bước 1.2:
+Cách gọi CLI. Cờ dưới đây là bộ đã đo ở bước 1.2 trên Claude Code 2.1.358 và codex-cli 0.180.0 (`docs/spikes/harness.md`):
 
-- Claude: `claude -p --tools "" --strict-mcp-config --setting-sources "" --no-session-persistence --output-format json --json-schema <schema>`. Không dùng `--bare` vì chế độ này không đọc phiên đăng nhập thường.
-- Codex: `codex exec --sandbox read-only --ephemeral --ignore-user-config --ignore-rules --skip-git-repo-check --output-schema <file> --json -C <thư mục rỗng> -`.
+- Claude: `claude -p --tools "" --strict-mcp-config --setting-sources "" --no-session-persistence --disable-slash-commands --output-format stream-json --verbose --json-schema <schema> --system-prompt <chỉ dẫn>`. Không dùng `--bare` vì chế độ này không đọc phiên đăng nhập thường. Lúc đo có thêm `--model sonnet --effort low`.
+- Codex: `codex exec --sandbox read-only --ephemeral --ignore-user-config --ignore-rules --skip-git-repo-check --web-search disabled --no-subagents -c project_doc_max_bytes=0 --output-schema <file> --json -C <thư mục rỗng> --disable <mỗi tính năng dưới đây một lần> -`. Lúc đo có thêm `-m gpt-6.2-sol --effort low`.
+- Tính năng Codex phải tắt: `shell_tool unified_exec apps plugins remote_plugin browser_use browser_use_external browser_use_full_cdp_access browser_annotation_api computer_use in_app_browser image_generation multi_agent hooks goals view_image sleep_tool tool_suggest code_mode_host workspace_dependencies shell_snapshot skill_mcp_dependency_install daemon_auto_start`.
+- **Rủi ro còn lại (Codex):** mô hình vẫn được cấp công cụ `exec` và đã thử gọi khi bị ra lệnh thẳng. Lệnh chỉ bị từ chối vì `code_mode_host` đã tắt. Đây là hành vi của 0.180.0, không phải cam kết. **Mỗi khi Codex đổi phiên bản phải đo lại** (canary, ra lệnh thẳng, hủy); bản chưa đo thì không bật.
 - Văn bản đi qua stdin, không qua tham số. Môi trường con chỉ có các biến cần thiết. Chạy trong nhóm tiến trình riêng để hủy được cả tiến trình cháu.
 - Trạng thái: `claude auth status --json` (chỉ `loggedIn: false` mới là đã đăng xuất), `codex login status`. Quá 8 giây hoặc không đọc được thì `Unknown`, không đoán. Chỉ kiểm khi người dùng mở khu người lớn.
 
