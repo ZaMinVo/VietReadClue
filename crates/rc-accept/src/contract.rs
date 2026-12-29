@@ -273,7 +273,11 @@ fn require(ok: bool, message: impl Into<String>) -> Outcome {
 fn save(words: usize) -> Command {
     Command::SaveDocument {
         title: "Bài kiểm hợp đồng".into(),
-        text: vec!["chữ"; words].join(" "),
+        // Mỗi chữ chỉ xuất hiện một lần, để engine kịch bản trích được căn cứ.
+        text: (0..words)
+            .map(|i| format!("chữ{i}."))
+            .collect::<Vec<_>>()
+            .join(" "),
         source: SourceKind::Paste,
     }
 }
