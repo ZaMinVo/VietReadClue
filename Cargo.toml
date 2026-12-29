@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["spikes"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.dependencies]
+rc-contract = { path = "crates/rc-contract" }
+rc-core = { path = "crates/rc-core" }
+rc-import = { path = "crates/rc-import" }
+rc-ai = { path = "crates/rc-ai" }
+rc-service = { path = "crates/rc-service" }
+rc-fake = { path = "crates/rc-fake" }
+rc-app = { path = "crates/rc-app" }

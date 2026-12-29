@@ -1,0 +1,13 @@
+[package]
+name = "rc-accept"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dev-dependencies]
+rc-contract.workspace = true
+rc-fake.workspace = true
+rc-service.workspace = true
+
+[lints]
+workspace = true
