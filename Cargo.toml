@@ -22,3 +22,6 @@ rc-app = { path = "crates/rc-app" }
 secrecy = "0.10.3"
 time = "0.3.55"
 uuid = "1.30.0"
+eframe = "0.38.1"
+egui = "0.38.1"
+egui_kittest = "0.38.1"
