@@ -26,4 +26,4 @@
 
 ## Báo lỗ hổng
 
-Không mở issue hay PR công khai mô tả lỗ hổng. Báo riêng cho chủ repo (`@ZaMinVo`).
+Không mở issue hay PR công khai mô tả lỗ hổng. Báo riêng qua GitHub: tab **Security** > **Report a vulnerability** (https://github.com/ZaMinVo/VietReadClue/security/advisories/new).

@@ -43,7 +43,7 @@ Lệnh khác:
 
 ## Quy trình
 
-- Không push thẳng vào `main`: làm trên nhánh, mở PR. ZaMin duyệt merge.
+- Không push thẳng vào `main`: làm trên nhánh, mở PR. Huy tự review và merge khi CI xanh ở commit mới nhất, không xung đột, đã tự kiểm. Release và duyệt đặc tả trước khi viết mã vẫn do ZaMin.
 - `docs/plans/` và `docs/decisions/` nằm ở nhánh `docs/mvp-plan`, **không** đưa lên `main`.
 - Thêm thư viện ngoài danh sách đã duyệt (ADR-0008 và mục 6 kế hoạch MVP) phải hỏi trước.
 - GitHub Actions phải ghim theo commit SHA đầy đủ, quyền tối thiểu.
