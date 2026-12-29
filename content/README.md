@@ -14,7 +14,7 @@ chưa có giáo viên nào được ghi nhận là đã duyệt.**
 
 - Dữ kiện ở bài 1, 4, 5, 6 chưa được đối chiếu nguồn độc lập.
 - ADR-0006 yêu cầu giáo viên duyệt từng câu; việc đó chưa được ghi nhận.
-- Bài chưa được đóng vào app làm bài có sẵn.
+- Bài đã đóng vào app làm bài có sẵn, nhưng chưa được bấm thử trên app thật.
 
 Sửa bài đọc thì phải tính lại `sha256` và vị trí byte của căn cứ, và duyệt lại câu bị ảnh hưởng.
 
