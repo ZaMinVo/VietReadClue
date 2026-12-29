@@ -428,6 +428,7 @@ impl State {
                         title: d.title.clone(),
                         words: data::words(&d.text),
                         sets: self.sets.iter().filter(|s| s.document == d.id).count() as u32,
+                        source: d.source,
                     })
                     .collect(),
             ),

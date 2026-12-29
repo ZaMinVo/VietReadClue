@@ -2,7 +2,7 @@ Chỉ bắt đầu sau khi ZaMin duyệt đặc tả. Test viết theo Scenario,
 
 ## 1. Hợp đồng
 
-- [ ] 1.1 Hùng: thêm `source` vào `DocumentSummary`, điền ở `rc-service` và `rc-fake`; ghi điều kiện khu người lớn vào chú thích `DeleteDocument` và `ImportSet`. Kiểm: `cargo test --locked --workspace`. Đạt: hành vi chưa đổi, test cũ xanh
+- [x] 1.1 Hùng: thêm `source` vào `DocumentSummary`, điền ở `rc-service` và `rc-fake`; ghi điều kiện khu người lớn vào chú thích `DeleteDocument` và `ImportSet`. Kiểm: `cargo test --locked --workspace`. Đạt: hành vi chưa đổi, test cũ xanh
 
 ## 2. Test
 

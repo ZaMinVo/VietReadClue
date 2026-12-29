@@ -433,3 +433,22 @@ fn waker_may_drain_without_deadlock() {
         EventBody::Done(_)
     ));
 }
+
+#[test]
+fn document_list_reports_source() {
+    let fake = Fake::new();
+    run(
+        &fake,
+        Command::SaveDocument {
+            title: "t".into(),
+            text: "chữ ".repeat(150),
+            source: SourceKind::Paste,
+        },
+    )
+    .unwrap();
+    let Ok(Reply::Documents(listed)) = run(&fake, Command::ListDocuments) else {
+        panic!()
+    };
+    let sources: Vec<_> = listed.iter().map(|d| d.source).collect();
+    assert_eq!(sources, [SourceKind::Bundled, SourceKind::Paste]);
+}

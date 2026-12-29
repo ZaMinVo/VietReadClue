@@ -443,7 +443,7 @@ impl Store {
     pub fn documents(&self) -> Result<Vec<DocumentSummary>, AppError> {
         self.list(
             "SELECT id, title, body,
-                    (SELECT COUNT(*) FROM question_set s WHERE s.document_id = d.id)
+                    (SELECT COUNT(*) FROM question_set s WHERE s.document_id = d.id), source
              FROM document d ORDER BY d.rowid",
             [],
             |row| {
@@ -452,6 +452,7 @@ impl Store {
                     title: row.get(1).map_err(sql)?,
                     words: word_count(&row.get::<_, String>(2).map_err(sql)?),
                     sets: row.get(3).map_err(sql)?,
+                    source: source_from(&row.get::<_, String>(4).map_err(sql)?)?,
                 })
             },
         )
@@ -1075,5 +1076,31 @@ impl Store {
         )
         .map_err(sql)?;
         tx.commit().map_err(sql)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn document_list_reports_each_source() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut store = Store::open(&dir.path().join("t.sqlite")).unwrap();
+        let seeded = store.documents().unwrap();
+        assert!(!seeded.is_empty());
+        assert!(seeded.iter().all(|d| d.source == SourceKind::Bundled));
+
+        let text = "chữ ".repeat(MIN_WORDS as usize);
+        for source in [
+            SourceKind::Paste,
+            SourceKind::Pdf,
+            SourceKind::Image,
+            SourceKind::SetFile,
+        ] {
+            let id = store.save_document("t", &text, source).unwrap().id;
+            let listed = store.documents().unwrap();
+            assert_eq!(listed.iter().find(|d| d.id == id).unwrap().source, source);
+        }
     }
 }
