@@ -11,4 +11,4 @@ Chỉ bắt đầu sau khi ZaMin duyệt đặc tả. Test viết theo Scenario,
 
 ## 3. Kiểm cuối
 
-- [ ] 3.1 Bảo: kiểm chung, `openspec validate --all --strict`, chạy hàm che trên 10 bài trong `content/sets/` và xác nhận không che nhầm số nào
+- [x] 3.1 Bảo: kiểm chung, `openspec validate --all --strict`, chạy hàm che trên 10 bài trong `content/sets/` và xác nhận không che nhầm số nào
