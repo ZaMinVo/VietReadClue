@@ -303,7 +303,9 @@ mod tests {
     const KEY: EngineId = EngineId::ApiKeyAnthropic;
 
     fn with_key() -> SystemEngines {
-        let engines = SystemEngines::new(Arc::new(MemoryStore::default()), None, None);
+        let mut engines = SystemEngines::new(Arc::new(MemoryStore::default()), None, None);
+        // Các test này kiểm việc theo dõi khóa, không kiểm công tắc đóng gói.
+        engines.disabled.clear();
         engines.set_api_key(KEY, "sk-test".into()).unwrap();
         engines
     }

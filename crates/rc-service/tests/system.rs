@@ -13,6 +13,25 @@ fn api_key_engine_follows_the_stored_key() {
     let engines = SystemEngines::new(store.clone(), None, None);
     let cancel = CancelFlag::default();
     let id = EngineId::ApiKeyAnthropic;
+
+    // Bản đóng gói tắt khóa API: không nhận, không lưu, không chạy.
+    if cfg!(feature = "disable-api-key") {
+        assert_eq!(engines.state(id, &cancel), EngineState::NotInThisBuild);
+        let refused = engines.set_api_key(id, "sk-test".into()).unwrap_err();
+        assert_eq!(refused.kind, ErrorKind::NotInThisBuild);
+        assert!(store.load().unwrap().is_none());
+        assert_eq!(
+            engines.engine(id).err().map(|e| e.kind),
+            Some(ErrorKind::NotInThisBuild)
+        );
+        // Khóa còn lại từ bản trước vẫn xóa được.
+        store.save("sk-old".into()).unwrap();
+        assert_eq!(engines.state(id, &cancel), EngineState::NotInThisBuild);
+        engines.sign_out(id).unwrap();
+        assert!(store.load().unwrap().is_none());
+        return;
+    }
+
     assert_eq!(engines.state(id, &cancel), EngineState::SignedOut);
 
     let refused = engines.set_api_key(id, "  ".into()).unwrap_err();
