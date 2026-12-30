@@ -165,12 +165,21 @@ wait
     cancel.cancel();
     assert!(matches!(worker.join().unwrap(), Err(AiFailure::Cancelled)));
     assert!(started.elapsed() < Duration::from_secs(2));
-    let output = std::process::Command::new("/bin/ps")
-        .args(["-p", &pid, "-o", "stat="])
-        .output()
-        .unwrap();
-    let state = String::from_utf8(output.stdout).unwrap();
-    assert!(state.trim().is_empty() || state.trim().starts_with('Z'));
+    // `killpg` trả về trước khi cháu chết hẳn, và ta chỉ `wait` được con trực tiếp.
+    // Cho nhân hệ điều hành một khoảng ngắn để dọn; cháu còn sống sau đó là lỗi.
+    let gone_by = Instant::now() + Duration::from_secs(2);
+    loop {
+        let output = std::process::Command::new("/bin/ps")
+            .args(["-p", &pid, "-o", "stat="])
+            .output()
+            .unwrap();
+        let state = String::from_utf8(output.stdout).unwrap();
+        if state.trim().is_empty() || state.trim().starts_with('Z') {
+            break;
+        }
+        assert!(Instant::now() < gone_by, "cháu còn sống: {state}");
+        thread::sleep(Duration::from_millis(10));
+    }
 }
 
 #[test]

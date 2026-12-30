@@ -433,3 +433,69 @@ fn waker_may_drain_without_deadlock() {
         EventBody::Done(_)
     ));
 }
+
+#[test]
+fn document_list_reports_source() {
+    let fake = Fake::new();
+    run(
+        &fake,
+        Command::SaveDocument {
+            title: "t".into(),
+            text: "chữ ".repeat(150),
+            source: SourceKind::Paste,
+        },
+    )
+    .unwrap();
+    let Ok(Reply::Documents(listed)) = run(&fake, Command::ListDocuments) else {
+        panic!()
+    };
+    let sources: Vec<_> = listed.iter().map(|d| d.source).collect();
+    assert_eq!(sources, [SourceKind::Bundled, SourceKind::Paste]);
+}
+
+#[test]
+fn importing_a_waiting_set_needs_the_adult_area_and_never_approves_it() {
+    let fake = Fake::new();
+    let import = || {
+        run(
+            &fake,
+            Command::ImportSet {
+                path: "x.readclue".into(),
+            },
+        )
+    };
+    let Ok(Reply::SetSummary(first)) = import() else {
+        panic!()
+    };
+    assert_eq!(first.origin, SetOrigin::AdultApproved);
+    assert_eq!(import(), Ok(Reply::SetSummary(first.clone())));
+
+    adult_with_consent(&fake);
+    let review = || run(&fake, Command::GetSetForReview { id: first.id });
+    let Ok(Reply::SetForReview(before)) = review() else {
+        panic!()
+    };
+    let item = &before.questions[0];
+    run(
+        &fake,
+        Command::ReviewQuestion {
+            id: item.id,
+            decision: Decision::Edit(item.content.clone()),
+        },
+    )
+    .unwrap();
+    let waiting = review();
+
+    let Ok(Reply::SetSummary(summary)) = import() else {
+        panic!()
+    };
+    assert_eq!(
+        (summary.id, summary.origin, summary.approved),
+        (first.id, SetOrigin::AiDraft, 4)
+    );
+    run(&fake, Command::LeaveAdultArea).unwrap();
+    assert_eq!(import(), Err(ErrorKind::AdultRequired));
+
+    adult_with_consent(&fake);
+    assert_eq!(review(), waiting);
+}
