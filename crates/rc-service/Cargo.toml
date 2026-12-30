@@ -4,6 +4,12 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[features]
+# Công tắc lúc đóng gói (ADR-0003): engine bị tắt báo `NotInThisBuild`.
+disable-claude-code = []
+disable-codex = []
+disable-api-key = []
+
 [dependencies]
 rc-contract.workspace = true
 rc-core.workspace = true

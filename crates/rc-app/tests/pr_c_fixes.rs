@@ -84,6 +84,7 @@ impl ReadClue for LongDocBackend {
                         origin: SetOrigin::Bundled,
                         questions: 1,
                         approved: 1,
+                        ai_generated: true,
                     }])),
                 );
             }
@@ -117,6 +118,7 @@ impl ReadClue for LongDocBackend {
                             ],
                             level: Level::NhanBiet,
                             origin: SetOrigin::Bundled,
+                            ai_generated: true,
                         }],
                     })),
                 );

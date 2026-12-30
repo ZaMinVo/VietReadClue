@@ -11,7 +11,7 @@ use rc_fake::{Fake, Scenario, all_error_kinds};
 #[test]
 fn every_error_kind_has_vietnamese_message_and_next_step() {
     let kinds = all_error_kinds();
-    assert_eq!(kinds.len(), 31, "đủ 31 biến thể ErrorKind");
+    assert_eq!(kinds.len(), 32, "đủ 32 biến thể ErrorKind");
 
     for kind in &kinds {
         let msg = error_message(kind);

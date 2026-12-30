@@ -63,6 +63,7 @@ mod cli {
             r#"#!/bin/sh
 here="${0%/*}"
 case "$*" in
+  '--version') echo '2.1.358 (Claude Code)' ;;
   'auth status --json') if [ -f "$here/in" ]; then echo '{"loggedIn":true}'; else echo '{"loggedIn":false}'; exit 1; fi ;;
   'auth login') touch "$here/in" ;;
   'auth logout') rm -f "$here/in" ;;

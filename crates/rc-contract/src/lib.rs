@@ -9,6 +9,10 @@ pub use secrecy::SecretString;
 pub use time::Date;
 pub use uuid::Uuid;
 
+/// Claude Code cũ nhất được dùng: bản đã đo cờ cách ly. Đo trên bản cũ hơn
+/// rồi mới được hạ.
+pub const CLAUDE_MIN_VERSION: [u32; 3] = [2, 1, 358];
+
 pub const CONTRACT_VERSION: u32 = 1;
 
 /// Phiên bản thông báo đồng ý gửi bài. Tăng khi nội dung thông báo đổi về nghĩa;
@@ -296,6 +300,8 @@ pub struct SetSummary {
     pub origin: SetOrigin,
     pub questions: u32,
     pub approved: u32,
+    /// Câu do AI viết, kể cả khi người lớn đã duyệt hoặc là bài kèm sẵn.
+    pub ai_generated: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -361,6 +367,8 @@ pub struct QuestionView {
     pub options: Vec<OptionView>,
     pub level: Level,
     pub origin: SetOrigin,
+    /// Như `SetSummary::ai_generated`; lượt ôn trộn nhiều bộ nên ghi theo từng câu.
+    pub ai_generated: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -401,6 +409,15 @@ pub struct EngineStatus {
     pub id: EngineId,
     pub state: EngineState,
     pub consented: bool,
+    /// CLI tìm thấy trên máy; `None` với engine không dùng CLI, chưa cài hoặc bị tắt.
+    pub cli: Option<CliInfo>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CliInfo {
+    pub path: PathBuf,
+    /// Số phiên bản CLI tự báo; `None` nếu không đọc được.
+    pub version: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -410,7 +427,13 @@ pub enum EngineState {
     Ready,
     Unknown,
     NotInThisBuild,
-    ModelMissing { bytes: u64 },
+    ModelMissing {
+        bytes: u64,
+    },
+    /// CLI cũ hơn phiên bản tối thiểu; số đang cài nằm ở `CliInfo`.
+    CliTooOld,
+    /// CLI khác phiên bản đã đo cách ly (cũ hơn hoặc mới hơn) nên không được dùng.
+    CliUnmeasured,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -473,6 +496,7 @@ pub enum ErrorKind {
     NotSignedIn,
     CliMissing,
     CliTooOld { found: String },
+    CliUnmeasured { found: String },
     ConsentRequired,
     Offline,
     RateLimited { retry_after_s: Option<u32> },

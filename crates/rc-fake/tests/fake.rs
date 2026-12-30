@@ -319,7 +319,7 @@ fn saving_text_outside_length_limits_fails() {
 fn every_error_kind_can_be_produced() {
     let kinds = all_error_kinds();
     let distinct: HashSet<_> = kinds.iter().map(std::mem::discriminant).collect();
-    assert_eq!(distinct.len(), 31);
+    assert_eq!(distinct.len(), 32);
     let fake = Fake::new();
     for kind in kinds {
         fake.fail_next(kind.clone());
@@ -498,4 +498,34 @@ fn importing_a_waiting_set_needs_the_adult_area_and_never_approves_it() {
 
     adult_with_consent(&fake);
     assert_eq!(review(), waiting);
+}
+
+#[test]
+fn fake_marks_ai_sets_and_shows_cli_details() {
+    let fake = Fake::new();
+    let sets = |fake: &Fake| match run(fake, Command::ListSets) {
+        Ok(Reply::Sets(sets)) => sets,
+        other => panic!("{other:?}"),
+    };
+    assert!(sets(&fake).iter().all(|s| s.ai_generated));
+    let set = sets(&fake)[0].id;
+    let Ok(Reply::Session(session)) = run(&fake, Command::StartPractice { set }) else {
+        panic!()
+    };
+    assert!(session.questions.iter().all(|q| q.ai_generated));
+
+    run(
+        &fake,
+        Command::EnterAdultArea {
+            attested_18_plus: true,
+        },
+    )
+    .unwrap();
+    let Ok(Reply::Engines(engines)) = run(&fake, Command::ListEngines) else {
+        panic!()
+    };
+    for engine in engines {
+        let uses_cli = engine.id == EngineId::ClaudeCode || engine.id == EngineId::Codex;
+        assert_eq!(engine.cli.is_some(), uses_cli, "{:?}", engine.id);
+    }
 }

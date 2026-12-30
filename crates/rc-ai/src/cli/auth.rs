@@ -28,7 +28,7 @@ impl CliEngine {
         open: &dyn Fn(&Path) -> io::Result<()>,
         limit: Duration,
     ) -> Result<(), AiFailure> {
-        let state = self.status(cancel);
+        let (state, version) = self.inspect(cancel);
         if cancel.is_cancelled() {
             return Err(AiFailure::Cancelled);
         }
@@ -36,6 +36,14 @@ impl CliEngine {
             EngineState::Ready => return Ok(()),
             EngineState::NotInstalled => return Err(failure(ErrorKind::CliMissing, false)),
             EngineState::NotInThisBuild => return Err(failure(ErrorKind::NotInThisBuild, false)),
+            EngineState::CliTooOld => {
+                let found = version.unwrap_or_default();
+                return Err(failure(ErrorKind::CliTooOld { found }, false));
+            }
+            EngineState::CliUnmeasured => {
+                let found = version.unwrap_or_default();
+                return Err(failure(ErrorKind::CliUnmeasured { found }, false));
+            }
             _ => {}
         }
 

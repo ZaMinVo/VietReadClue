@@ -533,7 +533,8 @@ impl Store {
         self.list(
             "SELECT s.id, s.document_id, d.title, s.origin,
                     (SELECT COUNT(*) FROM question q WHERE q.set_id = s.id AND q.review <> 'rejected'),
-                    (SELECT COUNT(*) FROM question q WHERE q.set_id = s.id AND q.review = 'approved')
+                    (SELECT COUNT(*) FROM question q WHERE q.set_id = s.id AND q.review = 'approved'),
+                    s.engine IS NOT NULL
              FROM question_set s JOIN document d ON d.id = s.document_id
              WHERE ?1 IS NULL OR s.id = ?1 ORDER BY s.rowid",
             [only.map(|id| id.0.to_string())],
@@ -545,6 +546,7 @@ impl Store {
                     origin: origin_from(&row.get::<_, String>(3).map_err(sql)?)?,
                     questions: row.get(4).map_err(sql)?,
                     approved: row.get(5).map_err(sql)?,
+                    ai_generated: row.get(6).map_err(sql)?,
                 })
             },
         )
@@ -841,6 +843,7 @@ impl Store {
                 options: schedule::option_order(&found.content.options, answered),
                 level: found.content.level,
                 origin: summary.origin,
+                ai_generated: summary.ai_generated,
             });
         }
         let session = SessionId(Uuid::new_v4());

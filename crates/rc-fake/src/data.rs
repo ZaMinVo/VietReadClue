@@ -51,6 +51,19 @@ pub(crate) fn engines() -> Vec<(EngineId, EngineState)> {
     ]
 }
 
+/// CLI giả chỉ để giao diện có đường dẫn và phiên bản mà hiện.
+pub(crate) fn cli(id: EngineId, state: EngineState) -> Option<CliInfo> {
+    let (path, version) = match id {
+        EngineId::ClaudeCode => ("/usr/local/bin/claude", "2.1.358"),
+        EngineId::Codex => ("/usr/local/bin/codex", "0.180.0"),
+        _ => return None,
+    };
+    (state != EngineState::NotInstalled).then(|| CliInfo {
+        path: path.into(),
+        version: Some(version.into()),
+    })
+}
+
 pub(crate) fn provider(engine: EngineId) -> &'static str {
     match engine {
         EngineId::ClaudeCode | EngineId::ApiKeyAnthropic => "Anthropic",
@@ -196,6 +209,9 @@ pub fn all_error_kinds() -> Vec<ErrorKind> {
         E::CliMissing,
         E::CliTooOld {
             found: "0.1.0".into(),
+        },
+        E::CliUnmeasured {
+            found: "9.9.9".into(),
         },
         E::ConsentRequired,
         E::Offline,
