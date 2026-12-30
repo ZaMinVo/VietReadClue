@@ -10,8 +10,9 @@ use rc_contract::{
 };
 
 use crate::strings::{
-    consent_notice, drop_reason_label, engine_label, engine_provider_name, engine_state_label,
-    kind_label, level_label, review_status_label, set_origin_label,
+    AI_GENERATED_LABEL, CODEX_MEASURED_VERSION, cli_install_guide, consent_notice,
+    drop_reason_label, engine_label, engine_provider_name, engine_state_label, kind_label,
+    level_label, review_status_label, set_origin_label,
 };
 
 use crate::theme::{
@@ -38,6 +39,7 @@ pub struct AdultState {
     pub preview_for: Option<(DocumentId, EngineId)>,
     pub consent_checked: bool,
     pub confirm_sign_out: bool,
+    pub confirm_delete_api_key: bool,
     pub last_generated: Option<Generated>,
     pub sets: Vec<SetSummary>,
     pub review_set: Option<ReviewSet>,
@@ -65,6 +67,7 @@ impl Default for AdultState {
             preview_for: None,
             consent_checked: false,
             confirm_sign_out: false,
+            confirm_delete_api_key: false,
             last_generated: None,
             sets: Vec::new(),
             review_set: None,
@@ -91,6 +94,7 @@ impl AdultState {
         self.attested_18_plus = false;
         self.reset_consent_preview();
         self.confirm_sign_out = false;
+        self.confirm_delete_api_key = false;
         self.review_set = None;
         self.editing_item = None;
         self.api_key_input.clear();
@@ -316,6 +320,7 @@ impl AdultState {
             if self.selected_engine != prev_engine {
                 self.reset_consent_preview();
                 self.confirm_sign_out = false;
+                self.confirm_delete_api_key = false;
             }
             ui.add_space(6.0);
 
@@ -327,7 +332,50 @@ impl AdultState {
                     "Chưa đồng ý gửi bài"
                 };
                 ui.label(format!("Trạng thái: {state_text} · {consent_text}"));
+                if let Some(cli) = &status.cli {
+                    let ver = cli
+                        .version
+                        .as_deref()
+                        .unwrap_or("không đọc được phiên bản");
+                    ui.label(
+                        RichText::new(format!("Tệp CLI: {} ({ver})", cli.path.display()))
+                            .small()
+                            .color(TEXT_MUTED),
+                    );
+                }
+                if status.state == EngineState::NotInstalled
+                    && let Some(guide) = cli_install_guide(status.id)
+                {
+                    ui.add_space(4.0);
+                    ui.label(RichText::new(guide).color(WARN_TEXT));
+                } else if status.state == EngineState::CliTooOld
+                    && status.id == EngineId::ClaudeCode
+                {
+                    let [major, minor, patch] = rc_contract::CLAUDE_MIN_VERSION;
+                    ui.add_space(4.0);
+                    ui.label(
+                        RichText::new(format!(
+                            "Cần Claude Code bản {major}.{minor}.{patch} trở lên. Chạy `claude update` trong Terminal rồi bấm \"Làm mới\"."
+                        ))
+                        .color(WARN_TEXT),
+                    );
+                } else if status.state == EngineState::CliUnmeasured
+                    && status.id == EngineId::Codex
+                {
+                    ui.add_space(4.0);
+                    ui.label(
+                        RichText::new(format!(
+                            "Codex chỉ dùng đúng bản đã kiểm {CODEX_MEASURED_VERSION}."
+                        ))
+                        .color(WARN_TEXT),
+                    );
+                }
                 ui.add_space(6.0);
+
+                let can_cli_sign_out = matches!(
+                    status.state,
+                    EngineState::Ready | EngineState::CliTooOld | EngineState::CliUnmeasured
+                );
 
                 ui.horizontal_wrapped(|ui| match status.id {
                     EngineId::ApiKeyAnthropic => {
@@ -349,6 +397,9 @@ impl AdultState {
                                 key: SecretString::from(key),
                             });
                         }
+                        if !self.confirm_delete_api_key && ui.button("Xóa khóa").clicked() {
+                            self.confirm_delete_api_key = true;
+                        }
                     }
                     _ => {
                         if status.state == EngineState::SignedOut
@@ -356,14 +407,55 @@ impl AdultState {
                         {
                             *action = AdultAction::Send(Command::SignIn { engine: status.id });
                         }
-                        if status.state == EngineState::Ready && !self.confirm_sign_out && ui.button("Đăng xuất").clicked()
+                        if can_cli_sign_out
+                            && !self.confirm_sign_out
+                            && ui.button("Đăng xuất").clicked()
                         {
                             self.confirm_sign_out = true;
                         }
                     }
                 });
 
-                if self.confirm_sign_out && status.state == EngineState::Ready {
+                if status.id == EngineId::ApiKeyAnthropic && self.confirm_delete_api_key {
+                    ui.add_space(6.0);
+                    egui::Frame::NONE
+                        .fill(WARN_BG)
+                        .stroke(Stroke::new(1.0, WARN_TEXT))
+                        .corner_radius(6)
+                        .inner_margin(egui::Margin::same(10))
+                        .show(ui, |ui| {
+                            ui.set_width(ui.available_width());
+                            ui.label(
+                                RichText::new(
+                                    "Xóa khóa API Anthropic khỏi kho khóa trên máy? Bạn có thể nhập lại khóa khác bất cứ lúc nào.",
+                                )
+                                .color(WARN_TEXT),
+                            );
+                            ui.add_space(6.0);
+                            ui.horizontal_wrapped(|ui| {
+                                if ui
+                                    .add(
+                                        egui::Button::new(
+                                            RichText::new("Xác nhận xóa khóa")
+                                                .color(Color32::WHITE),
+                                        )
+                                        .fill(ERR_TEXT),
+                                    )
+                                    .clicked()
+                                {
+                                    self.confirm_delete_api_key = false;
+                                    *action = AdultAction::Send(Command::SignOut {
+                                        engine: status.id,
+                                    });
+                                }
+                                if ui.button("Hủy").clicked() {
+                                    self.confirm_delete_api_key = false;
+                                }
+                            });
+                        });
+                }
+
+                if self.confirm_sign_out && can_cli_sign_out {
                     ui.add_space(6.0);
                     egui::Frame::NONE
                         .fill(WARN_BG)
@@ -604,9 +696,15 @@ impl AdultState {
             for set in ordered {
                 ui.horizontal_wrapped(|ui| {
                     ui.label(RichText::new(&set.title).font(bold_font(14.5)));
+                    let ai_tag =
+                        if set.ai_generated && set.origin != rc_contract::SetOrigin::AiDraft {
+                            format!(" · {AI_GENERATED_LABEL}")
+                        } else {
+                            String::new()
+                        };
                     ui.label(
                         RichText::new(format!(
-                            "· {} · {}/{} đã duyệt",
+                            "· {}{ai_tag} · {}/{} đã duyệt",
                             set_origin_label(set.origin),
                             set.approved,
                             set.questions
@@ -627,8 +725,15 @@ impl AdultState {
                 ui.add_space(8.0);
                 ui.separator();
                 ui.add_space(6.0);
+                let ai_tag = if review_set.summary.ai_generated
+                    && review_set.summary.origin != rc_contract::SetOrigin::AiDraft
+                {
+                    format!(" ({AI_GENERATED_LABEL})")
+                } else {
+                    String::new()
+                };
                 ui.label(
-                    RichText::new(format!("Đang duyệt: {}", review_set.summary.title))
+                    RichText::new(format!("Đang duyệt: {}{ai_tag}", review_set.summary.title))
                         .font(bold_font(15.5)),
                 );
 

@@ -8,7 +8,7 @@ use rc_contract::{
     SetSummary, Span,
 };
 
-use crate::strings::{level_label, report_reason_label, set_origin_label};
+use crate::strings::{AI_GENERATED_LABEL, level_label, report_reason_label, set_origin_label};
 use crate::theme::{
     ACCENT, ACCENT_SOFT, BG_CARD, BORDER_SUBTLE, ERR_BG, ERR_TEXT, EVIDENCE_BG, EVIDENCE_TEXT,
     EVIDENCE_UNDERLINE, OK_BG, OK_TEXT, PASSAGE_FONT_SIZE, PASSAGE_LINE_HEIGHT, TEXT_MUTED,
@@ -268,7 +268,7 @@ impl PracticeState {
                                         .font(bold_font(17.0))
                                         .color(TEXT_PRIMARY),
                                 );
-                                origin_badge(ui, set.origin);
+                                origin_badge(ui, set.origin, set.ai_generated);
                             });
                             ui.add_space(4.0);
                             ui.label(
@@ -332,7 +332,7 @@ impl PracticeState {
                     .color(TEXT_PRIMARY),
             );
             badge(ui, level_label(question.level), ACCENT_SOFT, ACCENT);
-            origin_badge(ui, question.origin);
+            origin_badge(ui, question.origin, question.ai_generated);
         });
         ui.add_space(8.0);
 
@@ -764,11 +764,14 @@ fn badge(ui: &mut Ui, text: &str, bg: Color32, fg: Color32) {
         });
 }
 
-fn origin_badge(ui: &mut Ui, origin: SetOrigin) {
+fn origin_badge(ui: &mut Ui, origin: SetOrigin, ai_generated: bool) {
     let (bg, fg) = match origin {
         SetOrigin::Bundled => (ACCENT_SOFT, ACCENT),
         SetOrigin::AdultApproved => (OK_BG, OK_TEXT),
         SetOrigin::AiDraft => (WARN_BG, WARN_TEXT),
     };
     badge(ui, set_origin_label(origin), bg, fg);
+    if ai_generated && origin != SetOrigin::AiDraft {
+        badge(ui, AI_GENERATED_LABEL, WARN_BG, WARN_TEXT);
+    }
 }
