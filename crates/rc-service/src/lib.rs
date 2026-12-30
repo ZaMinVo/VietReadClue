@@ -545,7 +545,7 @@ impl Worker {
             C::ListDocuments => Reply::Documents(store.documents()?),
             C::GetDocument { id } => Reply::Document(store.document(id)?),
             C::DeleteDocument { id } => {
-                store.delete_document(id)?;
+                store.delete_document(id, adult)?;
                 Reply::Unit
             }
             C::EnterAdultArea { attested_18_plus } => {
@@ -595,7 +595,7 @@ impl Worker {
                 let bytes = store.export_set(id, &path, today)?;
                 Reply::Exported { path, bytes }
             }
-            C::ImportSet { path } => Reply::SetSummary(store.import_set(&path)?),
+            C::ImportSet { path } => Reply::SetSummary(store.import_set(&path, adult)?),
             C::StartPractice { set } => Reply::Session(store.start_practice(set)?),
             C::StartReview => Reply::Session(store.start_review(today)?),
             C::SubmitAnswer {

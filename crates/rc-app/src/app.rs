@@ -187,6 +187,9 @@ impl ReadClueApp {
             Some(JobKind::ImportText | JobKind::ImportFile | JobKind::SaveDocument) => {
                 self.import.on_failed_or_cancelled();
             }
+            Some(JobKind::DeleteDocument) => {
+                self.import.on_delete_failed();
+            }
             _ => {}
         }
     }
@@ -246,6 +249,7 @@ impl ReadClueApp {
             }
             (Some(JobKind::LeaveAdultArea), Reply::Unit) => {
                 self.adult.on_left();
+                self.import.confirm_delete = None;
                 self.send(Command::ListSets);
             }
             (Some(JobKind::ListEngines), Reply::Engines(engines)) => {
@@ -424,7 +428,7 @@ impl ReadClueApp {
                     }
                 }
                 Tab::Import => {
-                    if let ImportAction::Send(cmd) = self.import.show(ui) {
+                    if let ImportAction::Send(cmd) = self.import.show(ui, self.adult.in_area) {
                         self.send(cmd);
                     }
                 }

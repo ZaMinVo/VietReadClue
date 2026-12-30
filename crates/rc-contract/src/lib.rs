@@ -82,6 +82,8 @@ pub enum Command {
     GetDocument {
         id: DocumentId,
     }, // Document
+    /// Bài có `source = Bundled` chỉ xóa được trong khu người lớn; ở ngoài trả `AdultRequired`.
+    /// Bài nguồn khác xóa được ở cả hai khu.
     DeleteDocument {
         id: DocumentId,
     }, // Unit, xóa cả bộ câu hỏi và bài làm
@@ -130,6 +132,8 @@ pub enum Command {
         id: SetId,
         path: PathBuf,
     }, // Exported
+    /// Không đổi trạng thái duyệt của bộ đã có. File khớp một bộ còn là `AiDraft` thì ngoài
+    /// khu người lớn trả `AdultRequired`.
     ImportSet {
         path: PathBuf,
     }, // SetSummary
@@ -249,6 +253,7 @@ pub struct DocumentSummary {
     pub title: String,
     pub words: u32,
     pub sets: u32,
+    pub source: SourceKind,
 }
 
 /// Vị trí byte UTF-8 `[start, end)` trong `Document::text` (đã NFC), luôn ở ranh giới ký tự.

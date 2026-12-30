@@ -150,10 +150,11 @@ impl Clock {
     }
 }
 
-/// Xóa các bộ kèm sẵn như người dùng xóa (chúng không hồi lại), để test bắt
+/// Xóa các bộ kèm sẵn như người lớn xóa (chúng không hồi lại), để test bắt
 /// đầu với thư viện trống.
 pub fn skip_bundled(db: &Path) {
     let app = App::shipped(db, Clock::new());
+    app.adult();
     for set in app.sets() {
         if set.origin == SetOrigin::Bundled {
             app.done(Command::DeleteDocument { id: set.document });
