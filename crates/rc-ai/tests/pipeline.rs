@@ -222,6 +222,48 @@ fn pipeline_masks_phone_and_id_without_changing_utf8_offsets() {
     assert_eq!(masked.len(), original.len());
 }
 
+/// Scenario "Căn cứ đứng sau số bị che" của change `fix-phone-masking`.
+#[test]
+fn pipeline_masks_spaced_slashes_and_keeps_the_evidence_after_them() {
+    const PASSAGE: &str = "Gọi 0912 / 345 / 678 nhé. Bà Tư kể chuyện cũ ở quê nhà.";
+    const QUOTE: &str = "Bà Tư kể chuyện cũ ở quê nhà.";
+    let stems = [
+        "Ai kể chuyện?",
+        "Nhân vật được nhắc tới tên gì?",
+        "Người nói là ai?",
+        "Bài viết về người nào?",
+        "Chủ thể của hành động?",
+    ];
+    let engine = ScriptedEngine::new(vec![
+        json!({"questions": stems.map(|stem| question(stem, QUOTE))}),
+        full(&[0; 5], false),
+        evidence(&[0; 5]),
+    ]);
+    let result = generate(
+        &engine,
+        PASSAGE,
+        Level::NhanBiet,
+        &CancelFlag::default(),
+        ids(),
+        |_| {},
+    )
+    .unwrap();
+    assert_eq!(result.questions.len(), 5);
+    for question in &result.questions {
+        let span = question.evidence[0];
+        assert_eq!(&PASSAGE[span.start as usize..span.end as usize], QUOTE);
+    }
+    let calls = engine.calls.lock().unwrap();
+    assert!(
+        calls[0].1.contains("Gọi XXXX / XXX / XXX nhé."),
+        "số chưa che trong phần gửi: {}",
+        calls[0].1
+    );
+    for (_, data, _) in calls.iter() {
+        assert!(!data.contains("0912") && !data.contains("345") && !data.contains("678"));
+    }
+}
+
 #[test]
 fn pipeline_duplicate_solver_keys_cannot_pass_an_answer() {
     struct DuplicateKeys(Mutex<usize>);
