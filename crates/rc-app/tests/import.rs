@@ -1,14 +1,46 @@
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use rc_app::app::{ReadClueApp, Tab};
-use rc_contract::ErrorKind;
+use rc_contract::{Command, ErrorKind, Event, JobId, ReadClue};
 use rc_fake::{Fake, Scenario};
 
-fn open_import_tab(fake: Arc<Fake>) -> Harness<'static, ReadClueApp> {
-    let mut app = ReadClueApp::new(fake);
+/// Bọc `Fake` để ghi lại lệnh nhập tệp và những việc mà giao diện yêu cầu hủy.
+#[derive(Default)]
+struct CancelSpy {
+    fake: Fake,
+    import_job: Mutex<Option<JobId>>,
+    cancelled: Mutex<Vec<JobId>>,
+}
+
+impl ReadClue for CancelSpy {
+    fn submit(&self, cmd: Command) -> JobId {
+        let is_import = matches!(cmd, Command::ImportFile { .. });
+        let job = self.fake.submit(cmd);
+        if is_import {
+            *self.import_job.lock().unwrap() = Some(job);
+        }
+        job
+    }
+
+    fn cancel(&self, job: JobId) {
+        self.cancelled.lock().unwrap().push(job);
+        self.fake.cancel(job);
+    }
+
+    fn drain_events(&self) -> Vec<Event> {
+        self.fake.drain_events()
+    }
+
+    fn set_waker(&self, waker: Arc<dyn Fn() + Send + Sync>) {
+        self.fake.set_waker(waker);
+    }
+}
+
+fn open_import_tab(backend: Arc<dyn ReadClue>) -> Harness<'static, ReadClueApp> {
+    let mut app = ReadClueApp::new(backend);
     app.active_tab = Tab::Import;
     let mut harness = Harness::builder()
         .with_size(egui::vec2(1024.0, 1200.0))
@@ -94,27 +126,51 @@ fn import_shows_draft_warnings_and_saves_valid_document() {
 
 #[test]
 fn import_file_can_be_cancelled_and_keeps_draft() {
-    let fake = Arc::new(Fake::new());
-    let mut harness = open_import_tab(fake.clone());
+    let spy = Arc::new(CancelSpy::default());
+    let mut harness = open_import_tab(spy.clone());
 
     harness.state_mut().import.title = "Bản nháp cũ".to_owned();
     harness.state_mut().import.text = "Nội dung đang sửa dở cần giữ nguyên.".to_owned();
     harness.state_mut().import.file_path = "/tmp/sample.png".to_owned();
     harness.run();
 
-    fake.set_scenario(Scenario::Slow {
-        step: Duration::from_millis(300),
+    // Bước đủ dài để việc nhập không thể tự xong trong lúc test chạy. Khi việc còn
+    // chạy, luồng nền gọi vẽ lại vào thời điểm bất kỳ, nên dùng `run_steps` chứ không
+    // dùng `run` (chờ giao diện đứng yên trong số bước giới hạn).
+    spy.fake.set_scenario(Scenario::Slow {
+        step: Duration::from_secs(600),
     });
     harness.get_by_label("Nhập từ tệp").click();
-    harness.run();
+    harness.run_steps(4);
 
+    let import_job = spy
+        .import_job
+        .lock()
+        .unwrap()
+        .expect("phải gửi lệnh nhập tệp");
+    assert!(harness.state().import.busy, "đang nhập thì form phải bận");
     assert!(
         harness.query_by_label("Hủy").is_some(),
         "đang nhập tệp phải có nút Hủy"
     );
     harness.get_by_label("Hủy").click();
-    harness.run();
+    harness.run_steps(4);
 
+    assert_eq!(
+        *spy.cancelled.lock().unwrap(),
+        [import_job],
+        "bấm Hủy phải hủy đúng việc nhập tệp"
+    );
+    assert!(!harness.state().import.busy, "hủy xong form phải hết bận");
+    assert!(
+        harness.query_by_label("Hủy").is_none(),
+        "hủy xong không còn nút Hủy"
+    );
+    assert_eq!(
+        harness.state().import.notice,
+        None,
+        "không được nạp bản nháp mới"
+    );
     assert_eq!(harness.state().import.title, "Bản nháp cũ");
     assert_eq!(
         harness.state().import.text,
