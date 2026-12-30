@@ -62,6 +62,20 @@ enum JobKind {
     ImportSet,
 }
 
+struct InFlightJob {
+    kind: JobKind,
+    /// Không giữ lại `Command::SetApiKey` để tránh giữ khóa bí mật trong bộ nhớ để thử lại.
+    retry_cmd: Option<Command>,
+}
+
+fn clone_for_retry(cmd: &Command) -> Option<Command> {
+    if matches!(cmd, Command::SetApiKey { .. }) {
+        None
+    } else {
+        Some(cmd.clone())
+    }
+}
+
 pub struct ReadClueApp {
     backend: Arc<dyn ReadClue>,
     pub active_tab: Tab,
@@ -69,9 +83,10 @@ pub struct ReadClueApp {
     pub progress: ProgressState,
     pub import: ImportState,
     pub adult: AdultState,
-    in_flight: HashMap<JobId, JobKind>,
-    active_progress: Option<(JobId, String)>,
+    in_flight: HashMap<JobId, InFlightJob>,
+    active_jobs: Vec<(JobId, String)>,
     last_error: Option<AppError>,
+    last_failed_cmd: Option<Command>,
     logo_texture: Option<egui::TextureHandle>,
     initialized: bool,
     theme_applied: bool,
@@ -87,8 +102,9 @@ impl ReadClueApp {
             import: ImportState::default(),
             adult: AdultState::default(),
             in_flight: HashMap::new(),
-            active_progress: None,
+            active_jobs: Vec::new(),
             last_error: None,
+            last_failed_cmd: None,
             logo_texture: None,
             initialized: false,
             theme_applied: false,
@@ -140,10 +156,12 @@ impl ReadClueApp {
             Command::ImportSet { .. } => JobKind::ImportSet,
             _ => return,
         };
+        let retry_cmd = clone_for_retry(&cmd);
         let job = self.backend.submit(cmd);
-        self.in_flight.insert(job, kind);
-        self.active_progress = Some((job, "Đang xử lý…".to_owned()));
+        self.in_flight.insert(job, InFlightJob { kind, retry_cmd });
+        self.active_jobs.push((job, "Đang xử lý…".to_owned()));
         self.last_error = None;
+        self.last_failed_cmd = None;
     }
 
     fn poll_events(&mut self) {
@@ -151,29 +169,35 @@ impl ReadClueApp {
         for ev in events {
             match ev.body {
                 EventBody::Progress(p) => {
-                    self.active_progress = Some((ev.job, progress_label(&p)));
+                    let label = progress_label(&p);
+                    if let Some((_, existing)) =
+                        self.active_jobs.iter_mut().find(|(j, _)| *j == ev.job)
+                    {
+                        *existing = label;
+                    } else {
+                        self.active_jobs.push((ev.job, label));
+                    }
                 }
                 EventBody::Done(reply) => {
-                    let kind = self.in_flight.remove(&ev.job);
-                    if self.active_progress.as_ref().map(|(j, _)| *j) == Some(ev.job) {
-                        self.active_progress = None;
-                    }
-                    self.handle_reply(kind, reply);
+                    let info = self.in_flight.remove(&ev.job);
+                    self.active_jobs.retain(|(j, _)| *j != ev.job);
+                    self.handle_reply(info.map(|i| i.kind), reply);
                 }
                 EventBody::Failed(err) => {
-                    let kind = self.in_flight.remove(&ev.job);
-                    if self.active_progress.as_ref().map(|(j, _)| *j) == Some(ev.job) {
-                        self.active_progress = None;
-                    }
+                    let info = self.in_flight.remove(&ev.job);
+                    self.active_jobs.retain(|(j, _)| *j != ev.job);
+                    let (kind, retry_cmd) = match info {
+                        Some(i) => (Some(i.kind), i.retry_cmd),
+                        None => (None, None),
+                    };
                     self.handle_failed_or_cancelled(kind);
+                    self.last_failed_cmd = if err.retryable { retry_cmd } else { None };
                     self.last_error = Some(err);
                 }
                 EventBody::Cancelled => {
-                    let kind = self.in_flight.remove(&ev.job);
-                    if self.active_progress.as_ref().map(|(j, _)| *j) == Some(ev.job) {
-                        self.active_progress = None;
-                    }
-                    self.handle_failed_or_cancelled(kind);
+                    let info = self.in_flight.remove(&ev.job);
+                    self.active_jobs.retain(|(j, _)| *j != ev.job);
+                    self.handle_failed_or_cancelled(info.map(|i| i.kind));
                 }
             }
         }
@@ -295,6 +319,7 @@ impl ReadClueApp {
     fn ensure_tab_loaded(&mut self) {
         match self.active_tab {
             Tab::Review if !self.progress.loaded_once && !self.progress.loading => {
+                self.progress.loaded_once = true;
                 self.send(Command::GetAnalytics);
             }
             Tab::Import if !self.import.loaded_docs => {
@@ -359,8 +384,8 @@ impl ReadClueApp {
         }
 
         egui::CentralPanel::default().show(ui, |ui| {
-            // Dải tiến độ / đang tải
-            if let Some((job, label)) = self.active_progress.clone() {
+            // Dải tiến độ / đang tải (giữ nút Hủy riêng cho từng việc đang chạy)
+            for (job, label) in self.active_jobs.clone() {
                 egui::Frame::NONE
                     .fill(WARN_BG)
                     .corner_radius(6)
@@ -396,6 +421,7 @@ impl ReadClueApp {
                         ui.add_space(4.0);
                         ui.horizontal_wrapped(|ui| {
                             if err.retryable
+                                && self.last_failed_cmd.is_some()
                                 && ui
                                     .add(
                                         egui::Button::new(
@@ -404,12 +430,14 @@ impl ReadClueApp {
                                         .fill(ACCENT),
                                     )
                                     .clicked()
+                                && let Some(cmd) = self.last_failed_cmd.take()
                             {
                                 self.last_error = None;
-                                self.send(Command::ListSets);
+                                self.send(cmd);
                             }
                             if ui.button("Đóng").clicked() {
                                 self.last_error = None;
+                                self.last_failed_cmd = None;
                             }
                         });
                     });

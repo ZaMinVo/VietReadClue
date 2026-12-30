@@ -4,33 +4,77 @@
 /// Xét mọi đoạn bắt đầu từ từng nhóm chữ số, rồi che hợp của các đoạn khớp, nên
 /// một số đứng trước không làm sót đuôi số điện thoại đứng sau.
 pub fn mask_passage(text: &str) -> (String, u32) {
+    let mut numbers = find_numbers(text);
+    // Ký tự ẩn coi như không có. Vẫn giữ kết quả trên bài gốc, để chữ số đứng
+    // ngay sau ký tự ẩn không làm sót số đang được che.
+    if text.contains(is_hidden) {
+        let (visible, origin) = without_hidden(text);
+        numbers.extend(
+            find_numbers(&visible)
+                .into_iter()
+                .map(|(start, end)| (origin[start], origin[end - 1] + 1)),
+        );
+    }
+    numbers.sort_unstable();
+
     let mut masked = text.to_owned().into_bytes();
-    let groups = digit_groups(text.as_bytes());
-    let formatted = formatted_numbers(text, &groups);
     let mut count = 0u32;
-    // Nhóm đầu tiên chưa thuộc số nào đã che.
+    // Vị trí đầu tiên chưa thuộc số nào đã che.
     let mut covered = 0;
-    for first in 0..groups.len() {
-        if formatted[first] {
-            continue;
-        }
-        let Some(last) = longest_match(text, &groups, &formatted, first) else {
-            continue;
-        };
-        for byte in &mut masked[groups[first].0..groups[last].1] {
+    for (start, end) in numbers {
+        for byte in &mut masked[start..end] {
             if byte.is_ascii_digit() {
                 *byte = b'X';
             }
         }
-        if first >= covered {
+        if start >= covered {
             count = count.saturating_add(1);
         }
-        covered = covered.max(last + 1);
+        covered = covered.max(end);
     }
     (
         String::from_utf8(masked).expect("only ASCII digits were replaced"),
         count,
     )
+}
+
+/// Vị trí byte của mọi đoạn cần che; các đoạn có thể chồng nhau.
+fn find_numbers(text: &str) -> Vec<(usize, usize)> {
+    let groups = digit_groups(text.as_bytes());
+    let formatted = formatted_numbers(text, &groups);
+    let mut numbers = Vec::new();
+    for first in 0..groups.len() {
+        // Không số nào bắt đầu ở giữa hay ở đầu một số viết theo hàng nghìn.
+        // Đoạn bắt đầu trước đó vẫn được đi qua, như `0912 / 345.678`.
+        if formatted[first] {
+            continue;
+        }
+        let general = longest_match(text, &groups, &formatted, first);
+        // `None` nhỏ hơn mọi `Some`, nên đây là đoạn dài hơn trong hai luật.
+        if let Some(last) = general.max(separated_phone(text, &groups, first)) {
+            numbers.push((groups[first].0, groups[last].1));
+        }
+    }
+    numbers
+}
+
+/// Ký tự không hiện ra, hay lẫn trong chữ lấy từ PDF hoặc trang web.
+fn is_hidden(c: char) -> bool {
+    matches!(
+        c,
+        '\u{200b}'..='\u{200d}' | '\u{2060}' | '\u{feff}' | '\u{ad}'
+    )
+}
+
+/// Bài không có ký tự ẩn, kèm vị trí trong bài gốc của từng byte còn lại.
+fn without_hidden(text: &str) -> (String, Vec<usize>) {
+    let mut visible = String::with_capacity(text.len());
+    let mut origin = Vec::with_capacity(text.len());
+    for (at, c) in text.char_indices().filter(|&(_, c)| !is_hidden(c)) {
+        visible.push(c);
+        origin.extend(at..at + c.len_utf8());
+    }
+    (visible, origin)
 }
 
 /// Vị trí byte của từng dãy chữ số liền nhau.
@@ -87,17 +131,23 @@ fn formatted_numbers(text: &str, groups: &[(usize, usize)]) -> Vec<bool> {
     formatted
 }
 
+/// Khoảng trắng trong một dòng, kể cả loại không ngắt và các loại rộng hẹp.
+fn is_space(c: char) -> bool {
+    matches!(
+        c,
+        ' ' | '\t' | '\u{a0}' | '\u{2000}'..='\u{200a}' | '\u{202f}'
+    )
+}
+
 /// Hai nhóm chữ số có thể thuộc cùng một số.
 fn joins(text: &str, left: (usize, usize), right: (usize, usize)) -> bool {
     let gap = &text[left.1..right.0];
     let allowed = |c: char| {
-        matches!(
-            c,
-            ' ' | '\t' | '.' | '(' | ')' | '/' | ',' | '-'
-                // Khoảng trắng không ngắt, khoảng trắng hẹp, các loại gạch.
-                | '\u{a0}' | '\u{2007}' | '\u{2009}' | '\u{202f}'
-                | '\u{2010}'..='\u{2015}' | '\u{2212}'
-        )
+        is_space(c)
+            || matches!(
+                c,
+                '.' | '(' | ')' | '/' | ',' | '-' | '\u{2010}'..='\u{2015}' | '\u{2212}'
+            )
     };
     if gap.chars().count() > 4 || !gap.chars().all(allowed) {
         return false;
@@ -141,6 +191,63 @@ fn longest_match(
         }
     }
     best
+}
+
+/// Chỗ ngăn là một dấu hay dùng để liệt kê, hoặc một lần xuống dòng, với tối
+/// đa 2 khoảng trắng mỗi bên.
+fn is_list_separator(gap: &str) -> bool {
+    let mark = gap.trim_matches(is_space);
+    let before = gap.len() - gap.trim_start_matches(is_space).len();
+    let after = gap.trim_end_matches(is_space).len();
+    matches!(
+        mark,
+        "/" | "," | ";" | ":" | "|" | "\\" | "_" | "~" | "*" | "·" | "•" | "\n" | "\r\n"
+    ) && gap[..before].chars().count() <= 2
+        && gap[after..].chars().count() <= 2
+}
+
+/// Nhóm cuối của số điện thoại bắt đầu ở `first` và có ít nhất một dấu liệt kê.
+///
+/// Các dấu này cũng ngăn ngày, năm và danh sách, nên chỉ nhận khi hai nhóm bên
+/// dấu đủ dài và cả đoạn đúng dạng số điện thoại Việt Nam.
+fn separated_phone(text: &str, groups: &[(usize, usize)], first: usize) -> Option<usize> {
+    let group = |i: usize| &text[groups[i].0..groups[i].1];
+    let mut digits = group(first).to_owned();
+    let mut separated = false;
+    for i in first + 1..groups.len() {
+        if is_list_separator(&text[groups[i - 1].1..groups[i].0]) {
+            let country_code = i - 1 == first && group(first) == "84";
+            if (group(i - 1).len() < 3 && !country_code) || group(i).len() < 3 {
+                return None;
+            }
+            separated = true;
+        } else if !joins(text, groups[i - 1], groups[i]) {
+            return None;
+        }
+        digits.push_str(group(i));
+        if digits.len() > 12 {
+            return None;
+        }
+        if separated && is_vietnamese_phone(&digits) {
+            return Some(i);
+        }
+    }
+    None
+}
+
+/// Di động 10 chữ số hoặc cố định 11 chữ số, bắt đầu bằng `0` hoặc mã nước 84.
+fn is_vietnamese_phone(digits: &str) -> bool {
+    let Some(rest) = digits
+        .strip_prefix("84")
+        .or_else(|| digits.strip_prefix('0'))
+    else {
+        return false;
+    };
+    match rest.as_bytes()[..] {
+        [b'3' | b'5' | b'7' | b'8' | b'9', ..] => rest.len() == 9,
+        [b'2', ..] => rest.len() == 10,
+        _ => false,
+    }
 }
 
 #[cfg(test)]
@@ -208,6 +315,37 @@ mod tests {
             "Các năm 1945, 1954, 1975.",
             "Số pi là 3,14159265.",
         ] {
+            assert_eq!(mask_passage(text), (text.to_owned(), 0));
+        }
+    }
+
+    #[test]
+    fn mask_keeps_hiding_a_phone_when_digits_follow_a_hidden_character() {
+        for (text, sent) in [
+            ("0912345678\u{200b}2026", "XXXXXXXXXX\u{200b}2026"),
+            (
+                "0912 / 345 / 678\u{200b}2026",
+                "XXXX / XXX / XXX\u{200b}2026",
+            ),
+        ] {
+            assert_eq!(mask_passage(text), (sent.to_owned(), 1));
+        }
+    }
+
+    #[test]
+    fn mask_hides_a_phone_whose_tail_looks_like_thousands() {
+        for (text, sent) in [
+            ("0912 / 345.678", "XXXX / XXX.XXX"),
+            ("0912, 345.678", "XXXX, XXX.XXX"),
+            ("0912\n345.678", "XXXX\nXXX.XXX"),
+        ] {
+            assert_eq!(mask_passage(text), (sent.to_owned(), 1));
+        }
+    }
+
+    #[test]
+    fn mask_leaves_groups_too_far_apart() {
+        for text in ["0912   / 345 / 678", "0912 / / 345 / 678"] {
             assert_eq!(mask_passage(text), (text.to_owned(), 0));
         }
     }
