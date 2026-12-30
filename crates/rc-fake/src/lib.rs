@@ -217,6 +217,7 @@ impl Set {
             origin: self.origin(),
             questions: self.items.len() as u32 - self.count(ReviewStatus::Rejected),
             approved: self.count(ReviewStatus::Approved),
+            ai_generated: true,
         }
     }
 
@@ -228,6 +229,7 @@ impl Set {
             options: item.content.options.clone(),
             level: item.content.level,
             origin: self.origin(),
+            ai_generated: true,
         }
     }
 }
@@ -462,6 +464,7 @@ impl State {
                         id: *id,
                         state: *state,
                         consented: self.consented.contains(id),
+                        cli: data::cli(*id, *state),
                     })
                     .collect(),
             ),

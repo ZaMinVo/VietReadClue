@@ -101,10 +101,13 @@ printf "Logged in using ChatGPT\n"
     let failed = engine
         .complete(&request(), &CancelFlag::default())
         .unwrap_err();
-    assert!(matches!(failed, AiFailure::App(e) if e.kind == ErrorKind::NotInThisBuild));
+    let found = "0.180.1".to_owned();
+    assert!(
+        matches!(failed, AiFailure::App(e) if e.kind == ErrorKind::CliUnmeasured { found: found.clone() })
+    );
     assert_eq!(
-        engine.status(&CancelFlag::default()),
-        EngineState::NotInThisBuild
+        engine.inspect(&CancelFlag::default()),
+        (EngineState::CliUnmeasured, Some(found))
     );
     assert!(!dir.path().join("ran").exists());
 }
@@ -245,5 +248,58 @@ fn cli_codex_still_refuses_every_other_unexpected_item() {
             matches!(&failed, AiFailure::App(e) if e.kind == ErrorKind::Refused),
             "{item} -> {failed:?}"
         );
+    }
+}
+
+/// CLI Claude giả: báo `version`, đã đăng nhập, ghi lại nếu bị gọi để tạo câu.
+fn claude(version: &str) -> (TempDir, PathBuf) {
+    fixture(&format!(
+        r#"
+case "$*" in
+  '--version') echo '{version}' ;;
+  'auth status --json') echo '{{"loggedIn":true}}' ;;
+  *) touch "${{0%/*}}/ran"; exit 9 ;;
+esac"#
+    ))
+}
+
+#[test]
+fn cli_claude_reports_its_version() {
+    let (_dir, path) = claude("2.1.358 (Claude Code)");
+    assert_eq!(
+        CliEngine::new(CliKind::Claude, path).inspect(&CancelFlag::default()),
+        (EngineState::Ready, Some("2.1.358".to_owned()))
+    );
+}
+
+#[test]
+fn cli_claude_older_than_the_minimum_is_refused_without_generation() {
+    let (dir, path) = claude("2.0.9 (Claude Code)");
+    let engine = CliEngine::new(CliKind::Claude, path).with_min_version([2, 1, 0]);
+    assert_eq!(
+        engine.inspect(&CancelFlag::default()),
+        (EngineState::CliTooOld, Some("2.0.9".to_owned()))
+    );
+    let failed = engine
+        .complete(&request(), &CancelFlag::default())
+        .unwrap_err();
+    let kind = ErrorKind::CliTooOld {
+        found: "2.0.9".into(),
+    };
+    assert!(matches!(failed, AiFailure::App(e) if e.kind == kind));
+    assert!(!dir.path().join("ran").exists());
+}
+
+#[test]
+fn cli_claude_minimum_compares_numbers_and_never_guesses() {
+    for (version, expected) in [
+        ("2.1.0 (Claude Code)", EngineState::Ready),
+        ("2.10.0 (Claude Code)", EngineState::Ready),
+        ("10.0.0 (Claude Code)", EngineState::Ready),
+        ("bản lạ", EngineState::Unknown),
+    ] {
+        let (_dir, path) = claude(version);
+        let engine = CliEngine::new(CliKind::Claude, path).with_min_version([2, 1, 0]);
+        assert_eq!(engine.status(&CancelFlag::default()), expected, "{version}");
     }
 }

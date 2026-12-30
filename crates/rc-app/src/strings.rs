@@ -72,6 +72,10 @@ pub fn error_message(kind: &ErrorKind) -> ErrorText {
             format!("Phiên bản công cụ AI đang cài ({found}) quá cũ."),
             "Cập nhật công cụ lên bản mới hơn rồi mở lại khu người lớn để kiểm tra.",
         ),
+        E::CliUnmeasured { found } => ErrorText::new(
+            format!("Phiên bản công cụ AI đang cài ({found}) chưa được kiểm an toàn."),
+            "Cài đúng phiên bản app đã kiểm hoặc chọn cách kết nối khác trong khu người lớn.",
+        ),
         E::ConsentRequired => ErrorText::new(
             "Cần đồng ý điều khoản trước khi gửi bài cho AI.",
             "Xem trước nội dung sẽ gửi và xác nhận đồng ý trong khu người lớn.",
@@ -281,6 +285,8 @@ pub fn engine_state_label(state: EngineState) -> String {
         EngineState::SignedOut => "Chưa đăng nhập".to_owned(),
         EngineState::Ready => "Sẵn sàng".to_owned(),
         EngineState::Unknown => "Chưa rõ".to_owned(),
+        EngineState::CliTooOld => "Phiên bản quá cũ".to_owned(),
+        EngineState::CliUnmeasured => "Phiên bản chưa được kiểm".to_owned(),
         EngineState::NotInThisBuild => "Chưa có trong bản này".to_owned(),
         EngineState::ModelMissing { bytes } => {
             let gb = (bytes as f64) / (1024.0 * 1024.0 * 1024.0);

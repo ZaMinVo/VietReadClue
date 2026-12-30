@@ -194,7 +194,13 @@ fn auth_missing_or_unmeasured_cli_never_opens_a_terminal() {
             folder.path().join("absent"),
             ErrorKind::CliMissing,
         ),
-        (CliKind::Codex, old, ErrorKind::NotInThisBuild),
+        (
+            CliKind::Codex,
+            old,
+            ErrorKind::CliUnmeasured {
+                found: "0.1.0".into(),
+            },
+        ),
     ] {
         let result = CliEngine::new(kind, path).sign_in(
             &CancelFlag::default(),

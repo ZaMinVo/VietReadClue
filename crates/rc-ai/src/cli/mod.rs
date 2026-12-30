@@ -20,6 +20,8 @@ pub use self::find::{find, find_in};
 use self::process::{Output, run};
 
 const CODEX_VERSION: &str = "codex-cli 0.180.0";
+/// Spec và ADR chưa ghi số tối thiểu, nên chưa chặn bản Claude Code nào.
+const CLAUDE_MIN_VERSION: Option<[u32; 3]> = None;
 const CODEX_DISABLED: &[&str] = &[
     "shell_tool",
     "unified_exec",
@@ -55,56 +57,138 @@ pub enum CliKind {
 pub struct CliEngine {
     kind: CliKind,
     path: PathBuf,
+    /// Chỉ dùng cho Claude; Codex phải đúng bản đã đo.
+    min_version: Option<[u32; 3]>,
 }
 
 impl CliEngine {
     pub fn new(kind: CliKind, path: PathBuf) -> Self {
-        Self { kind, path }
+        Self {
+            kind,
+            path,
+            min_version: CLAUDE_MIN_VERSION,
+        }
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    pub fn with_min_version(mut self, min: [u32; 3]) -> Self {
+        self.min_version = Some(min);
+        self
     }
 
     /// Chỉ gọi khi mở khu người lớn. Không tự chạy đăng nhập.
     pub fn status(&self, cancel: &CancelFlag) -> EngineState {
+        self.inspect(cancel).0
+    }
+
+    /// Trạng thái kèm phiên bản CLI đọc được.
+    pub fn inspect(&self, cancel: &CancelFlag) -> (EngineState, Option<String>) {
         let end = deadline(Duration::from_secs(8));
-        let output = match self.kind {
-            CliKind::Claude => run(
-                &self.path,
-                &["auth", "status", "--json"],
-                "",
-                cancel,
-                end,
-                None,
-            ),
-            CliKind::Codex => self
-                .verify_codex(cancel, end)
-                .and_then(|()| run(&self.path, &["login", "status"], "", cancel, end, None)),
-        };
-        match output {
+        let version = run(&self.path, &["--version"], "", cancel, end, None);
+        let found = version.as_ref().ok().and_then(parse_version);
+        let output = version.and_then(|version| match self.kind {
+            CliKind::Claude => {
+                self.check_claude(&version)?;
+                run(
+                    &self.path,
+                    &["auth", "status", "--json"],
+                    "",
+                    cancel,
+                    end,
+                    None,
+                )
+            }
+            CliKind::Codex => {
+                check_codex(&version)?;
+                run(&self.path, &["login", "status"], "", cancel, end, None)
+            }
+        });
+        let state = match output {
             Ok(output) => match self.kind {
                 CliKind::Claude => claude_status(&output),
                 CliKind::Codex => codex_status(&output),
             },
-            Err(AiFailure::App(error)) if error.kind == ErrorKind::CliMissing => {
-                EngineState::NotInstalled
-            }
-            Err(AiFailure::App(error)) if error.kind == ErrorKind::NotInThisBuild => {
-                EngineState::NotInThisBuild
-            }
+            Err(AiFailure::App(error)) => match error.kind {
+                ErrorKind::CliMissing => EngineState::NotInstalled,
+                ErrorKind::CliTooOld { .. } => EngineState::CliTooOld,
+                // Claude chỉ rơi vào đây khi không đọc được số phiên bản.
+                ErrorKind::CliUnmeasured { .. } => match self.kind {
+                    CliKind::Claude => EngineState::Unknown,
+                    CliKind::Codex => EngineState::CliUnmeasured,
+                },
+                _ => EngineState::Unknown,
+            },
             Err(_) => EngineState::Unknown,
-        }
+        };
+        (state, found)
     }
 
-    fn verify_codex(&self, cancel: &CancelFlag, end: Instant) -> Result<(), AiFailure> {
-        let version = run(&self.path, &["--version"], "", cancel, end, None)?;
-        if !version.success || version.stdout.trim() != CODEX_VERSION {
-            return Err(failure(ErrorKind::NotInThisBuild, false));
+    fn check_claude(&self, version: &Output) -> Result<(), AiFailure> {
+        let Some(min) = self.min_version else {
+            return Ok(());
+        };
+        let found = parse_version(version);
+        match found.as_deref().and_then(numbers) {
+            Some(number) if number >= min => Ok(()),
+            Some(_) => Err(failure(
+                ErrorKind::CliTooOld {
+                    found: found.unwrap_or_default(),
+                },
+                false,
+            )),
+            None => Err(unmeasured(version)),
         }
-        Ok(())
     }
+}
+
+fn check_codex(version: &Output) -> Result<(), AiFailure> {
+    if !version.success || version.stdout.trim() != CODEX_VERSION {
+        return Err(unmeasured(version));
+    }
+    Ok(())
+}
+
+fn unmeasured(version: &Output) -> AiFailure {
+    let found = parse_version(version).unwrap_or_default();
+    failure(ErrorKind::CliUnmeasured { found }, false)
+}
+
+/// Chỉ nhận chuỗi ngắn giống số phiên bản, vì nó được hiện lên giao diện.
+fn parse_version(output: &Output) -> Option<String> {
+    if !output.success {
+        return None;
+    }
+    let text = output.stdout.trim();
+    let word = text
+        .strip_prefix("codex-cli ")
+        .unwrap_or(text)
+        .split_whitespace()
+        .next()?;
+    let plain = word.len() <= 32
+        && word.starts_with(|c: char| c.is_ascii_digit())
+        && word
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+'));
+    plain.then(|| word.to_owned())
+}
+
+/// Ba số đầu; phần đuôi như `-beta` hay `+build` không so.
+fn numbers(version: &str) -> Option<[u32; 3]> {
+    let mut parts = version.split(['-', '+']).next()?.split('.');
+    let mut next = || parts.next()?.parse().ok();
+    Some([next()?, next()?, next()?])
 }
 
 impl Engine for CliEngine {
     fn complete(&self, req: &AiRequest, cancel: &CancelFlag) -> Result<String, AiFailure> {
         let end = deadline(req.timeout);
+        if matches!(self.kind, CliKind::Claude) && self.min_version.is_some() {
+            let version = run(&self.path, &["--version"], "", cancel, end, None)?;
+            self.check_claude(&version)?;
+        }
         let result = match self.kind {
             CliKind::Claude => run(
                 &self.path,
@@ -135,7 +219,7 @@ impl Engine for CliEngine {
                 None,
             )?,
             CliKind::Codex => {
-                self.verify_codex(cancel, end)?;
+                check_codex(&run(&self.path, &["--version"], "", cancel, end, None)?)?;
                 let schema = NamedTempFile::new().map_err(|_| failure(ErrorKind::Storage, true))?;
                 std::fs::write(schema.path(), req.schema)
                     .map_err(|_| failure(ErrorKind::Storage, true))?;

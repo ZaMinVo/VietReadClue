@@ -26,6 +26,11 @@ pub use system::{SystemEngines, Terminal};
 pub trait Engines: Send + Sync {
     fn state(&self, id: EngineId, cancel: &CancelFlag) -> EngineState;
 
+    /// Trạng thái kèm CLI tìm thấy, nếu engine dùng CLI.
+    fn status(&self, id: EngineId, cancel: &CancelFlag) -> (EngineState, Option<CliInfo>) {
+        (self.state(id, cancel), None)
+    }
+
     fn sign_in(
         &self,
         id: EngineId,
@@ -336,10 +341,14 @@ impl Worker {
                 Ok(consented) => self.side(job, move |engines, _| {
                     let status = ENGINE_IDS
                         .iter()
-                        .map(|&id| EngineStatus {
-                            id,
-                            state: engines.state(id, &cancel),
-                            consented: consented.contains(&id),
+                        .map(|&id| {
+                            let (state, cli) = engines.status(id, &cancel);
+                            EngineStatus {
+                                id,
+                                state,
+                                consented: consented.contains(&id),
+                                cli,
+                            }
                         })
                         .collect();
                     Ok(Reply::Engines(status))
@@ -460,11 +469,19 @@ impl Worker {
         let queue = self.queue.clone();
         self.spawn(job, move || {
             let result = catch_unwind(AssertUnwindSafe(|| {
-                match engines.state(id, &cancel) {
+                let (state, cli) = engines.status(id, &cancel);
+                let found = || cli.and_then(|cli| cli.version).unwrap_or_default();
+                match state {
                     _ if cancel.is_cancelled() => return Err(AiFailure::Cancelled),
                     EngineState::Ready => {}
                     EngineState::NotInThisBuild => {
                         return Err(error(ErrorKind::NotInThisBuild).into());
+                    }
+                    EngineState::CliTooOld => {
+                        return Err(error(ErrorKind::CliTooOld { found: found() }).into());
+                    }
+                    EngineState::CliUnmeasured => {
+                        return Err(error(ErrorKind::CliUnmeasured { found: found() }).into());
                     }
                     _ => return Err(error(ErrorKind::NotSignedIn).into()),
                 }
