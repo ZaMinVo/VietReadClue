@@ -132,6 +132,8 @@ pub struct PracticeState {
     pub reported_questions: HashSet<QuestionId>,
     pub report_saved_for: Option<QuestionId>,
     pub last_level_after: Option<rc_contract::Level>,
+    pending_scroll_to_evidence: Option<QuestionId>,
+    pub last_passage_scroll_y: f32,
 }
 
 impl Default for PracticeState {
@@ -152,6 +154,8 @@ impl Default for PracticeState {
             reported_questions: HashSet::new(),
             report_saved_for: None,
             last_level_after: None,
+            pending_scroll_to_evidence: None,
+            last_passage_scroll_y: 0.0,
         }
     }
 }
@@ -171,6 +175,8 @@ impl PracticeState {
         self.report_saved_for = None;
         self.document = None;
         self.last_level_after = None;
+        self.pending_scroll_to_evidence = None;
+        self.last_passage_scroll_y = 0.0;
         let first_doc = session.questions.first().map(|q| q.document);
         self.session = Some(session);
         self.view = PracticeView::Session;
@@ -184,6 +190,7 @@ impl PracticeState {
     pub fn on_answer_received(&mut self, question_id: QuestionId, result: AnswerResult) {
         self.submitting_answer = false;
         self.last_level_after = Some(result.level_after);
+        self.pending_scroll_to_evidence = Some(question_id);
         // Giữ nguyên kết quả lần trả lời đầu tiên nếu người dùng bấm lại.
         self.first_answers.entry(question_id).or_insert(result);
     }
@@ -333,6 +340,7 @@ impl PracticeState {
             .as_ref()
             .map(|a| a.evidence.as_slice())
             .unwrap_or(&[]);
+        let should_scroll = self.pending_scroll_to_evidence == Some(question.id);
 
         let is_wide = ui.available_width() >= 780.0;
         if is_wide {
@@ -342,7 +350,14 @@ impl PracticeState {
                     egui::vec2(half, ui.available_height()),
                     egui::Layout::top_down(egui::Align::Min),
                     |ui| {
-                        self.show_passage_panel(ui, evidence_spans, answer.is_some());
+                        if self.show_passage_panel(
+                            ui,
+                            evidence_spans,
+                            answer.is_some(),
+                            should_scroll,
+                        ) {
+                            self.pending_scroll_to_evidence = None;
+                        }
                     },
                 );
                 ui.add_space(16.0);
@@ -362,7 +377,14 @@ impl PracticeState {
             ScrollArea::vertical()
                 .id_salt("practice_narrow_scroll")
                 .show(ui, |ui| {
-                    self.show_passage_panel(ui, evidence_spans, answer.is_some());
+                    let passage_resp = ui.scope(|ui| {
+                        self.show_passage_panel(ui, evidence_spans, answer.is_some(), should_scroll)
+                    });
+                    if passage_resp.inner {
+                        self.pending_scroll_to_evidence = None;
+                        // Cuộn cả vùng cuộn ngoài trên màn hẹp để học sinh thấy ngay khung bài đọc & căn cứ.
+                        ui.scroll_to_rect(passage_resp.response.rect, Some(egui::Align::TOP));
+                    }
                     ui.add_space(12.0);
                     if let Some(cmd) =
                         self.show_question_panel(ui, &session, idx, &question, answer.as_ref())
@@ -375,7 +397,14 @@ impl PracticeState {
         action
     }
 
-    fn show_passage_panel(&self, ui: &mut Ui, spans: &[Span], show_evidence: bool) {
+    fn show_passage_panel(
+        &mut self,
+        ui: &mut Ui,
+        spans: &[Span],
+        show_evidence: bool,
+        scroll_to_evidence: bool,
+    ) -> bool {
+        let mut did_scroll = false;
         egui::Frame::NONE
             .fill(BG_CARD)
             .stroke(Stroke::new(1.0, BORDER_SUBTLE))
@@ -423,7 +452,13 @@ impl PracticeState {
                     ..Default::default()
                 };
 
+                let mut first_highlight_char: Option<usize> = None;
+                let mut char_cursor = 0usize;
                 for seg in segments {
+                    if seg.highlighted && first_highlight_char.is_none() {
+                        first_highlight_char = Some(char_cursor);
+                    }
+                    char_cursor += seg.text.chars().count();
                     job.append(
                         seg.text,
                         0.0,
@@ -435,13 +470,24 @@ impl PracticeState {
                     );
                 }
 
-                ScrollArea::vertical()
+                let galley = ui.fonts_mut(|f| f.layout_job(job));
+                let highlight_local_rect = first_highlight_char
+                    .map(|idx| galley.pos_from_cursor(egui::text::CCursor::new(idx)));
+
+                let scroll_output = ScrollArea::vertical()
                     .id_salt("passage_body_scroll")
                     .max_height(460.0)
                     .show(ui, |ui| {
-                        ui.label(job);
+                        let resp = ui.label(galley);
+                        if scroll_to_evidence && let Some(local_rect) = highlight_local_rect {
+                            let target = local_rect.translate(resp.rect.min.to_vec2());
+                            ui.scroll_to_rect(target, Some(egui::Align::Center));
+                            did_scroll = true;
+                        }
                     });
+                self.last_passage_scroll_y = scroll_output.state.clamped_offset().y;
             });
+        did_scroll
     }
 
     fn show_question_panel(
@@ -590,6 +636,8 @@ impl PracticeState {
                                 self.selected_option = None;
                                 self.reporting = false;
                                 self.report_saved_for = None;
+                                self.pending_scroll_to_evidence = None;
+                                self.last_passage_scroll_y = 0.0;
                                 let next_doc = session.questions[self.current_index].document;
                                 if self.document.as_ref().map(|d| d.id) != Some(next_doc) {
                                     self.document = None;
