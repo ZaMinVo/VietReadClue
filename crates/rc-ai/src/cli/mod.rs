@@ -9,7 +9,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use rc_contract::{EngineState, ErrorKind};
+use rc_contract::{CLAUDE_MIN_VERSION, EngineState, ErrorKind};
 use serde::Deserialize;
 use serde_json::{Value, value::RawValue};
 use tempfile::NamedTempFile;
@@ -20,8 +20,6 @@ pub use self::find::{find, find_in};
 use self::process::{Output, run};
 
 const CODEX_VERSION: &str = "codex-cli 0.180.0";
-/// Spec và ADR chưa ghi số tối thiểu, nên chưa chặn bản Claude Code nào.
-const CLAUDE_MIN_VERSION: Option<[u32; 3]> = None;
 const CODEX_DISABLED: &[&str] = &[
     "shell_tool",
     "unified_exec",
@@ -58,7 +56,7 @@ pub struct CliEngine {
     kind: CliKind,
     path: PathBuf,
     /// Chỉ dùng cho Claude; Codex phải đúng bản đã đo.
-    min_version: Option<[u32; 3]>,
+    min_version: [u32; 3],
 }
 
 impl CliEngine {
@@ -75,7 +73,7 @@ impl CliEngine {
     }
 
     pub fn with_min_version(mut self, min: [u32; 3]) -> Self {
-        self.min_version = Some(min);
+        self.min_version = min;
         self
     }
 
@@ -114,11 +112,7 @@ impl CliEngine {
             Err(AiFailure::App(error)) => match error.kind {
                 ErrorKind::CliMissing => EngineState::NotInstalled,
                 ErrorKind::CliTooOld { .. } => EngineState::CliTooOld,
-                // Claude chỉ rơi vào đây khi không đọc được số phiên bản.
-                ErrorKind::CliUnmeasured { .. } => match self.kind {
-                    CliKind::Claude => EngineState::Unknown,
-                    CliKind::Codex => EngineState::CliUnmeasured,
-                },
+                ErrorKind::CliUnmeasured { .. } => EngineState::CliUnmeasured,
                 _ => EngineState::Unknown,
             },
             Err(_) => EngineState::Unknown,
@@ -127,12 +121,9 @@ impl CliEngine {
     }
 
     fn check_claude(&self, version: &Output) -> Result<(), AiFailure> {
-        let Some(min) = self.min_version else {
-            return Ok(());
-        };
         let found = parse_version(version);
         match found.as_deref().and_then(numbers) {
-            Some(number) if number >= min => Ok(()),
+            Some(number) if number >= self.min_version => Ok(()),
             Some(_) => Err(failure(
                 ErrorKind::CliTooOld {
                     found: found.unwrap_or_default(),
@@ -185,7 +176,7 @@ fn numbers(version: &str) -> Option<[u32; 3]> {
 impl Engine for CliEngine {
     fn complete(&self, req: &AiRequest, cancel: &CancelFlag) -> Result<String, AiFailure> {
         let end = deadline(req.timeout);
-        if matches!(self.kind, CliKind::Claude) && self.min_version.is_some() {
+        if matches!(self.kind, CliKind::Claude) {
             let version = run(&self.path, &["--version"], "", cancel, end, None)?;
             self.check_claude(&version)?;
         }

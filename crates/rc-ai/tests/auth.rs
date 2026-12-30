@@ -34,7 +34,7 @@ fn fake(folder: &Path) -> PathBuf {
         r#"
 here="${0%/*}"
 case "$*" in
-  '--version') echo 'codex-cli 0.180.0' ;;
+  '--version') cat "$here/version" 2>/dev/null || echo 'codex-cli 0.180.0' ;;
   'auth status --json') if [ -f "$here/in" ]; then echo '{"loggedIn":true}'; else echo '{"loggedIn":false}'; exit 1; fi ;;
   'login status') if [ -f "$here/in" ]; then echo 'Logged in using ChatGPT'; else echo 'Not logged in'; exit 1; fi ;;
   'auth login'|'login') echo "$*" > "$here/login-args"; touch "$here/in" ;;
@@ -42,6 +42,15 @@ case "$*" in
   *) exit 9 ;;
 esac"#,
     );
+    path
+}
+
+/// Như `fake`; CLI Claude giả còn phải báo bản đã đo.
+fn fake_for(kind: CliKind, folder: &Path) -> PathBuf {
+    let path = fake(folder);
+    if matches!(kind, CliKind::Claude) {
+        fs::write(path.with_file_name("version"), "2.1.358 (Claude Code)\n").unwrap();
+    }
     path
 }
 
@@ -88,7 +97,7 @@ fn auth_find_ignores_relative_home_and_folders() {
 fn auth_sign_in_runs_vendor_login_in_terminal_and_waits_for_status() {
     for (kind, args) in [(CliKind::Claude, "auth login"), (CliKind::Codex, "login")] {
         let folder = tempfile::tempdir().unwrap();
-        let cli = fake(folder.path());
+        let cli = fake_for(kind, folder.path());
         let mut prompts = Vec::new();
         let script = OnceCell::new();
         CliEngine::new(kind, cli.clone())
@@ -118,7 +127,7 @@ fn auth_sign_in_runs_vendor_login_in_terminal_and_waits_for_status() {
 #[test]
 fn auth_sign_in_when_already_ready_opens_nothing() {
     let folder = tempfile::tempdir().unwrap();
-    let cli = fake(folder.path());
+    let cli = fake_for(CliKind::Claude, folder.path());
     fs::write(cli.with_file_name("in"), "").unwrap();
     CliEngine::new(CliKind::Claude, cli)
         .sign_in(
@@ -133,7 +142,7 @@ fn auth_sign_in_when_already_ready_opens_nothing() {
 #[test]
 fn auth_sign_in_cancel_returns_within_two_seconds() {
     let folder = tempfile::tempdir().unwrap();
-    let engine = CliEngine::new(CliKind::Claude, fake(folder.path()));
+    let engine = CliEngine::new(CliKind::Claude, fake_for(CliKind::Claude, folder.path()));
     let cancel = CancelFlag::default();
     let other = cancel.clone();
     let mut started = None;
@@ -157,7 +166,7 @@ fn auth_sign_in_cancel_returns_within_two_seconds() {
 #[test]
 fn auth_sign_in_gives_up_after_the_time_limit() {
     let folder = tempfile::tempdir().unwrap();
-    let result = CliEngine::new(CliKind::Claude, fake(folder.path())).sign_in(
+    let result = CliEngine::new(CliKind::Claude, fake_for(CliKind::Claude, folder.path())).sign_in(
         &CancelFlag::default(),
         &mut |_| {},
         &|_: &Path| Ok(()),
@@ -170,7 +179,7 @@ fn auth_sign_in_gives_up_after_the_time_limit() {
 fn auth_sign_in_reports_a_terminal_that_will_not_open_and_leaves_no_script() {
     let folder = tempfile::tempdir().unwrap();
     let script = OnceCell::new();
-    let result = CliEngine::new(CliKind::Claude, fake(folder.path())).sign_in(
+    let result = CliEngine::new(CliKind::Claude, fake_for(CliKind::Claude, folder.path())).sign_in(
         &CancelFlag::default(),
         &mut |_| panic!("chưa mở được thì chưa chờ người"),
         &|file: &Path| {
@@ -216,7 +225,7 @@ fn auth_missing_or_unmeasured_cli_never_opens_a_terminal() {
 fn auth_sign_out_runs_vendor_logout() {
     for (kind, args) in [(CliKind::Claude, "auth logout"), (CliKind::Codex, "logout")] {
         let folder = tempfile::tempdir().unwrap();
-        let cli = fake(folder.path());
+        let cli = fake_for(kind, folder.path());
         fs::write(cli.with_file_name("in"), "").unwrap();
         CliEngine::new(kind, cli.clone()).sign_out().unwrap();
         assert!(!cli.with_file_name("in").exists());

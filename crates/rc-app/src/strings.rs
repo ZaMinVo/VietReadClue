@@ -1,8 +1,8 @@
 //! Câu chữ tiếng Việt và bảng đổi lỗi `ErrorKind` sang thông báo dễ hiểu.
 
 use rc_contract::{
-    DraftWarning, DropReason, EngineId, EngineState, ErrorKind, Kind, Level, Progress,
-    ReportReason, ReviewStatus, SetOrigin, SignInPrompt, Stage,
+    CLAUDE_MIN_VERSION, DraftWarning, DropReason, EngineId, EngineState, ErrorKind, Kind, Level,
+    Progress, ReportReason, ReviewStatus, SetOrigin, SignInPrompt, Stage,
 };
 
 /// Thông báo lỗi cho người dùng: tiêu đề ngắn và việc cần làm tiếp.
@@ -68,12 +68,21 @@ pub fn error_message(kind: &ErrorKind) -> ErrorText {
             "Chưa cài đặt công cụ AI trên máy này.",
             "Cài đặt công cụ tương ứng hoặc chọn cách kết nối khác trong khu người lớn.",
         ),
-        E::CliTooOld { found } => ErrorText::new(
-            format!("Phiên bản công cụ AI đang cài ({found}) quá cũ."),
-            "Cập nhật công cụ lên bản mới hơn rồi mở lại khu người lớn để kiểm tra.",
-        ),
+        E::CliTooOld { found } => {
+            let [major, minor, patch] = CLAUDE_MIN_VERSION;
+            ErrorText::new(
+                format!("Claude Code đang cài ({found}) quá cũ."),
+                format!(
+                    "Cần bản {major}.{minor}.{patch} trở lên. Chạy `claude update` trong Terminal rồi mở lại khu người lớn để kiểm tra."
+                ),
+            )
+        }
         E::CliUnmeasured { found } => ErrorText::new(
-            format!("Phiên bản công cụ AI đang cài ({found}) chưa được kiểm an toàn."),
+            if found.is_empty() {
+                "Không đọc được phiên bản công cụ AI đang cài nên chưa dùng được.".to_owned()
+            } else {
+                format!("Phiên bản công cụ AI đang cài ({found}) chưa được kiểm an toàn.")
+            },
             "Cài đúng phiên bản app đã kiểm hoặc chọn cách kết nối khác trong khu người lớn.",
         ),
         E::ConsentRequired => ErrorText::new(

@@ -9,6 +9,10 @@ pub use secrecy::SecretString;
 pub use time::Date;
 pub use uuid::Uuid;
 
+/// Claude Code cũ nhất được dùng: bản đã đo cờ cách ly. Đo trên bản cũ hơn
+/// rồi mới được hạ.
+pub const CLAUDE_MIN_VERSION: [u32; 3] = [2, 1, 358];
+
 pub const CONTRACT_VERSION: u32 = 1;
 
 /// Phiên bản thông báo đồng ý gửi bài. Tăng khi nội dung thông báo đổi về nghĩa;

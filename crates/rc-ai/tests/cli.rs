@@ -25,6 +25,12 @@ fn fixture(body: &str) -> (TempDir, PathBuf) {
     (folder, path)
 }
 
+/// Như `fixture`, thêm câu trả lời `--version` của bản Claude Code đã đo.
+fn claude_fixture(body: &str) -> (TempDir, PathBuf) {
+    let version = r#"if [ "${1:-}" = '--version' ]; then echo '2.1.358 (Claude Code)'; exit 0; fi"#;
+    fixture(&format!("{version}\n{body}"))
+}
+
 fn request() -> AiRequest {
     AiRequest {
         instructions: "Trusted directions.".into(),
@@ -36,7 +42,7 @@ fn request() -> AiRequest {
 
 #[test]
 fn cli_claude_matches_argv_and_parses_only_structured_result() {
-    let (_dir, path) = fixture(
+    let (_dir, path) = claude_fixture(
         r#"
 [ "$#" = 19 ]
 expected="$(printf '%s\n' '-p' '--tools' '' '--strict-mcp-config' '--setting-sources' '' '--no-session-persistence' '--disable-slash-commands' '--output-format' 'stream-json' '--verbose' '--json-schema' '{"type":"object","additionalProperties":false,"properties":{}}' '--model' 'sonnet' '--effort' 'low' '--system-prompt' 'Trusted directions.')"
@@ -114,7 +120,7 @@ printf "Logged in using ChatGPT\n"
 
 #[test]
 fn cli_failure_omits_stdout_and_stderr() {
-    let (_dir, path) = fixture("echo PRIVATE_STDOUT; echo PRIVATE_STDERR >&2; exit 3");
+    let (_dir, path) = claude_fixture("echo PRIVATE_STDOUT; echo PRIVATE_STDERR >&2; exit 3");
     let failed = CliEngine::new(CliKind::Claude, path)
         .complete(&request(), &CancelFlag::default())
         .unwrap_err();
@@ -132,7 +138,7 @@ fn cli_auth_claude_requires_explicit_false_for_signed_out() {
         (r#"echo '{"loggedIn":true}'"#, EngineState::Ready),
         (r#"echo '{}'"#, EngineState::Unknown),
     ] {
-        let (_dir, path) = fixture(body);
+        let (_dir, path) = claude_fixture(body);
         assert_eq!(
             CliEngine::new(CliKind::Claude, path).status(&CancelFlag::default()),
             expected
@@ -142,7 +148,7 @@ fn cli_auth_claude_requires_explicit_false_for_signed_out() {
 
 #[test]
 fn cli_cancel_kills_owned_group_even_when_child_ignores_term() {
-    let (dir, path) = fixture(
+    let (dir, path) = claude_fixture(
         r#"
 sh -c 'trap "" TERM; exec /bin/sleep 30' &
 echo "$!" > "${0%/*}/child"
@@ -187,7 +193,7 @@ wait
 
 #[test]
 fn cli_timeout_returns_without_waiting_for_fake_cli() {
-    let (_dir, path) = fixture("exec /bin/sleep 30");
+    let (_dir, path) = claude_fixture("exec /bin/sleep 30");
     let mut req = request();
     req.timeout = Duration::from_millis(100);
     let start = Instant::now();
@@ -200,7 +206,7 @@ fn cli_timeout_returns_without_waiting_for_fake_cli() {
 
 #[test]
 fn cli_claude_preserves_duplicate_json_keys_for_validation() {
-    let (_dir, path) = fixture(
+    let (_dir, path) = claude_fixture(
         r#"printf '%s\n' '{"type":"result","is_error":false,"structured_output":{"questions":[],"questions":[]}}'"#,
     );
     let reply = CliEngine::new(CliKind::Claude, path)
@@ -296,10 +302,46 @@ fn cli_claude_minimum_compares_numbers_and_never_guesses() {
         ("2.1.0 (Claude Code)", EngineState::Ready),
         ("2.10.0 (Claude Code)", EngineState::Ready),
         ("10.0.0 (Claude Code)", EngineState::Ready),
-        ("bản lạ", EngineState::Unknown),
+        ("bản lạ", EngineState::CliUnmeasured),
     ] {
         let (_dir, path) = claude(version);
         let engine = CliEngine::new(CliKind::Claude, path).with_min_version([2, 1, 0]);
         assert_eq!(engine.status(&CancelFlag::default()), expected, "{version}");
+    }
+}
+
+#[test]
+fn cli_claude_below_the_measured_version_is_refused_by_default() {
+    for (version, expected, refused) in [
+        (
+            "2.1.357 (Claude Code)",
+            EngineState::CliTooOld,
+            Some(ErrorKind::CliTooOld {
+                found: "2.1.357".into(),
+            }),
+        ),
+        ("2.1.358 (Claude Code)", EngineState::Ready, None),
+        (
+            "bản lạ",
+            EngineState::CliUnmeasured,
+            Some(ErrorKind::CliUnmeasured {
+                found: String::new(),
+            }),
+        ),
+    ] {
+        let (dir, path) = claude(version);
+        let engine = CliEngine::new(CliKind::Claude, path);
+        assert_eq!(engine.status(&CancelFlag::default()), expected, "{version}");
+        let failed = engine
+            .complete(&request(), &CancelFlag::default())
+            .unwrap_err();
+        match refused {
+            Some(kind) => {
+                assert!(matches!(failed, AiFailure::App(e) if e.kind == kind));
+                assert!(!dir.path().join("ran").exists(), "{version}");
+            }
+            // Đủ mới thì lệnh tạo câu được gọi (CLI giả thoát lỗi ở bước đó).
+            None => assert!(dir.path().join("ran").exists()),
+        }
     }
 }
