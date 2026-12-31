@@ -1,5 +1,6 @@
 //! Màn nhập văn bản (dán chữ, PDF/ảnh), sửa bản nháp và quản lý kho bài đọc (task 5.4).
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 use egui::{Color32, RichText, ScrollArea, Stroke, Ui};
@@ -29,6 +30,8 @@ pub struct ImportState {
     pub notice: Option<String>,
     pub documents: Vec<DocumentSummary>,
     pub confirm_delete: Option<DocumentId>,
+    pub pending_drop: Option<PathBuf>,
+    file_origin_text: Option<String>,
     pub loaded_docs: bool,
     pub busy: bool,
     pub checking_draft: bool,
@@ -46,6 +49,8 @@ impl Default for ImportState {
             notice: None,
             documents: Vec::new(),
             confirm_delete: None,
+            pending_drop: None,
+            file_origin_text: None,
             loaded_docs: false,
             busy: false,
             checking_draft: false,
@@ -54,16 +59,26 @@ impl Default for ImportState {
 }
 
 impl ImportState {
+    pub fn has_draft_content(&self) -> bool {
+        !self.title.trim().is_empty() || !self.text.trim().is_empty()
+    }
+
     pub fn on_draft_loaded(&mut self, draft: Draft) {
+        let same_file_origin = self.checking_draft
+            && matches!(self.source, SourceKind::Image | SourceKind::Pdf)
+            && self
+                .file_origin_text
+                .as_deref()
+                .is_some_and(|origin| keeps_file_origin(origin, &draft.text));
         let keep_ocr_warning =
-            self.checking_draft && self.warnings.contains(&DraftWarning::OcrNeedsCheck);
-        let keep_file_source =
-            self.checking_draft && matches!(self.source, SourceKind::Image | SourceKind::Pdf);
+            same_file_origin && self.warnings.contains(&DraftWarning::OcrNeedsCheck);
 
         self.title = draft.title;
         self.text = draft.text;
-        if !keep_file_source {
+        if !same_file_origin {
             self.source = draft.source;
+            self.file_origin_text = matches!(draft.source, SourceKind::Image | SourceKind::Pdf)
+                .then(|| self.text.clone());
         }
         self.warnings = draft.warnings;
         if keep_ocr_warning && !self.warnings.contains(&DraftWarning::OcrNeedsCheck) {
@@ -92,6 +107,8 @@ impl ImportState {
         self.text = doc.text;
         self.source = doc.source;
         self.warnings.clear();
+        self.file_origin_text =
+            matches!(doc.source, SourceKind::Image | SourceKind::Pdf).then(|| self.text.clone());
         self.notice = Some("Đã lưu bài đọc vào máy.".to_owned());
         self.busy = false;
     }
@@ -179,6 +196,52 @@ impl ImportState {
                             });
                         }
                     });
+                    if let Some(pending_path) = self.pending_drop.clone() {
+                        let file_name = pending_path
+                            .file_name()
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .unwrap_or_else(|| pending_path.display().to_string());
+                        ui.add_space(8.0);
+                        egui::Frame::NONE
+                            .fill(WARN_BG)
+                            .stroke(Stroke::new(1.0, WARN_TEXT))
+                            .corner_radius(6)
+                            .inner_margin(egui::Margin::same(10))
+                            .show(ui, |ui| {
+                                ui.set_width(ui.available_width());
+                                ui.label(
+                                    RichText::new(format!(
+                                        "Bản nháp đang soạn sẽ bị ghi đè bởi tệp «{file_name}». Bạn có muốn tiếp tục?"
+                                    ))
+                                    .color(WARN_TEXT),
+                                );
+                                ui.add_space(4.0);
+                                ui.horizontal_wrapped(|ui| {
+                                    if ui
+                                        .add_enabled(
+                                            !self.busy,
+                                            egui::Button::new(
+                                                RichText::new("Ghi đè bản nháp")
+                                                    .color(Color32::WHITE),
+                                            )
+                                            .fill(ERR_TEXT),
+                                        )
+                                        .clicked()
+                                    {
+                                        self.pending_drop = None;
+                                        self.file_path = pending_path.display().to_string();
+                                        self.notice = None;
+                                        self.busy = true;
+                                        action = ImportAction::Send(Command::ImportFile {
+                                            path: pending_path,
+                                        });
+                                    }
+                                    if ui.button("Hủy").clicked() {
+                                        self.pending_drop = None;
+                                    }
+                                });
+                            });
+                    }
                 });
 
                 ui.add_space(12.0);
@@ -256,6 +319,9 @@ impl ImportState {
                             .desired_rows(10)
                             .hint_text("Dán nội dung bài đọc tiếng Việt vào đây…"),
                     );
+                    if self.text.trim().is_empty() && !self.checking_draft {
+                        self.file_origin_text = None;
+                    }
                     ui.add_space(8.0);
 
                     ui.horizontal_wrapped(|ui| {
@@ -376,4 +442,46 @@ fn card_frame() -> egui::Frame {
         .stroke(Stroke::new(1.0, BORDER_SUBTLE))
         .corner_radius(8)
         .inner_margin(egui::Margin::same(14))
+}
+
+fn normalized_words(text: &str) -> Vec<String> {
+    text.split_whitespace()
+        .map(|w| {
+            w.trim_matches(|c: char| !c.is_alphanumeric())
+                .to_lowercase()
+        })
+        .filter(|w| !w.is_empty())
+        .collect()
+}
+
+/// Kiểm tra nội dung sau khi sửa còn là bản OCR từ tệp gốc (chỉ chỉnh lỗi chính tả)
+/// hay đã bị thay thế bằng một văn bản dán khác.
+fn keeps_file_origin(origin: &str, current: &str) -> bool {
+    let cur = normalized_words(current);
+    if cur.is_empty() {
+        return false;
+    }
+    let orig = normalized_words(origin);
+    if orig.is_empty() {
+        return false;
+    }
+    if orig == cur {
+        return true;
+    }
+    let mut counts: HashMap<&str, usize> = HashMap::new();
+    for w in &orig {
+        *counts.entry(w.as_str()).or_insert(0) += 1;
+    }
+    let mut matched = 0usize;
+    for w in &cur {
+        if let Some(c) = counts.get_mut(w.as_str())
+            && *c > 0
+        {
+            *c -= 1;
+            matched += 1;
+        }
+    }
+    // Giữ lại ít nhất 60% số từ của bản gốc để tránh trường hợp dán bài tiếng Việt khác
+    // có trùng vài từ nối thông dụng.
+    matched * 5 >= orig.len() * 3
 }

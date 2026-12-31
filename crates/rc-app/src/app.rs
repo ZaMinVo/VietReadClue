@@ -376,6 +376,8 @@ impl ReadClueApp {
             self.import.import_set_path = path.display().to_string();
             self.import.notice = None;
             self.send(Command::ImportSet { path });
+        } else if self.import.has_draft_content() {
+            self.import.pending_drop = Some(path);
         } else {
             self.import.file_path = path.display().to_string();
             self.import.notice = None;
