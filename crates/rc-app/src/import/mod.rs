@@ -1,5 +1,6 @@
 //! Màn nhập văn bản (dán chữ, PDF/ảnh), sửa bản nháp và quản lý kho bài đọc (task 5.4).
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 use egui::{Color32, RichText, ScrollArea, Stroke, Ui};
@@ -29,6 +30,8 @@ pub struct ImportState {
     pub notice: Option<String>,
     pub documents: Vec<DocumentSummary>,
     pub confirm_delete: Option<DocumentId>,
+    pub pending_drop: Option<PathBuf>,
+    file_origin_text: Option<String>,
     pub loaded_docs: bool,
     pub busy: bool,
     pub checking_draft: bool,
@@ -46,6 +49,8 @@ impl Default for ImportState {
             notice: None,
             documents: Vec::new(),
             confirm_delete: None,
+            pending_drop: None,
+            file_origin_text: None,
             loaded_docs: false,
             busy: false,
             checking_draft: false,
@@ -54,16 +59,37 @@ impl Default for ImportState {
 }
 
 impl ImportState {
+    pub fn has_draft_content(&self) -> bool {
+        !self.title.trim().is_empty() || !self.text.trim().is_empty()
+    }
+
+    fn keeps_current_file_origin(&self, candidate_text: &str) -> bool {
+        matches!(self.source, SourceKind::Image | SourceKind::Pdf)
+            && self
+                .file_origin_text
+                .as_deref()
+                .is_some_and(|origin| keeps_file_origin(origin, candidate_text))
+    }
+
+    pub fn effective_source(&self) -> SourceKind {
+        if self.keeps_current_file_origin(&self.text) {
+            self.source
+        } else {
+            SourceKind::Paste
+        }
+    }
+
     pub fn on_draft_loaded(&mut self, draft: Draft) {
+        let same_file_origin = self.checking_draft && self.keeps_current_file_origin(&draft.text);
         let keep_ocr_warning =
-            self.checking_draft && self.warnings.contains(&DraftWarning::OcrNeedsCheck);
-        let keep_file_source =
-            self.checking_draft && matches!(self.source, SourceKind::Image | SourceKind::Pdf);
+            same_file_origin && self.warnings.contains(&DraftWarning::OcrNeedsCheck);
 
         self.title = draft.title;
         self.text = draft.text;
-        if !keep_file_source {
+        if !same_file_origin {
             self.source = draft.source;
+            self.file_origin_text = matches!(draft.source, SourceKind::Image | SourceKind::Pdf)
+                .then(|| self.text.clone());
         }
         self.warnings = draft.warnings;
         if keep_ocr_warning && !self.warnings.contains(&DraftWarning::OcrNeedsCheck) {
@@ -92,6 +118,8 @@ impl ImportState {
         self.text = doc.text;
         self.source = doc.source;
         self.warnings.clear();
+        self.file_origin_text =
+            matches!(doc.source, SourceKind::Image | SourceKind::Pdf).then(|| self.text.clone());
         self.notice = Some("Đã lưu bài đọc vào máy.".to_owned());
         self.busy = false;
     }
@@ -172,13 +200,62 @@ impl ImportState {
                             .add_enabled(can_import_file, egui::Button::new("Nhập từ tệp"))
                             .clicked()
                         {
-                            self.busy = true;
-                            self.notice = None;
-                            action = ImportAction::Send(Command::ImportFile {
-                                path: PathBuf::from(self.file_path.trim()),
-                            });
+                            let path = PathBuf::from(self.file_path.trim());
+                            if self.has_draft_content() {
+                                self.pending_drop = Some(path);
+                            } else {
+                                self.busy = true;
+                                self.notice = None;
+                                action = ImportAction::Send(Command::ImportFile { path });
+                            }
                         }
                     });
+                    if let Some(pending_path) = self.pending_drop.clone() {
+                        let file_name = pending_path
+                            .file_name()
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .unwrap_or_else(|| pending_path.display().to_string());
+                        ui.add_space(8.0);
+                        egui::Frame::NONE
+                            .fill(WARN_BG)
+                            .stroke(Stroke::new(1.0, WARN_TEXT))
+                            .corner_radius(6)
+                            .inner_margin(egui::Margin::same(10))
+                            .show(ui, |ui| {
+                                ui.set_width(ui.available_width());
+                                ui.label(
+                                    RichText::new(format!(
+                                        "Bản nháp đang soạn sẽ bị ghi đè bởi tệp «{file_name}». Bạn có muốn tiếp tục?"
+                                    ))
+                                    .color(WARN_TEXT),
+                                );
+                                ui.add_space(4.0);
+                                ui.horizontal_wrapped(|ui| {
+                                    if ui
+                                        .add_enabled(
+                                            !self.busy,
+                                            egui::Button::new(
+                                                RichText::new("Ghi đè bản nháp")
+                                                    .color(Color32::WHITE),
+                                            )
+                                            .fill(ERR_TEXT),
+                                        )
+                                        .clicked()
+                                    {
+                                        self.pending_drop = None;
+                                        self.file_path = pending_path.display().to_string();
+                                        self.notice = None;
+                                        self.busy = true;
+                                        action = ImportAction::Send(Command::ImportFile {
+                                            path: pending_path,
+                                        });
+                                    }
+                                    if ui.button("Hủy").clicked() {
+                                        self.pending_drop = None;
+                                    }
+                                });
+                            });
+                    }
                 });
 
                 ui.add_space(12.0);
@@ -256,6 +333,9 @@ impl ImportState {
                             .desired_rows(10)
                             .hint_text("Dán nội dung bài đọc tiếng Việt vào đây…"),
                     );
+                    if self.text.trim().is_empty() && !self.checking_draft {
+                        self.file_origin_text = None;
+                    }
                     ui.add_space(8.0);
 
                     ui.horizontal_wrapped(|ui| {
@@ -284,12 +364,13 @@ impl ImportState {
                             )
                             .clicked()
                         {
+                            let source = self.effective_source();
                             self.busy = true;
                             self.notice = None;
                             action = ImportAction::Send(Command::SaveDocument {
                                 title: self.title.clone(),
                                 text: self.text.clone(),
-                                source: self.source,
+                                source,
                             });
                         }
                     });
@@ -376,4 +457,134 @@ fn card_frame() -> egui::Frame {
         .stroke(Stroke::new(1.0, BORDER_SUBTLE))
         .corner_radius(8)
         .inner_margin(egui::Margin::same(14))
+}
+
+fn strip_vietnamese_diacritics(ch: char) -> Option<char> {
+    match ch {
+        '\u{0300}'..='\u{036f}' => None,
+        'à' | 'á' | 'ả' | 'ã' | 'ạ' | 'ă' | 'ằ' | 'ắ' | 'ẳ' | 'ẵ' | 'ặ' | 'â' | 'ầ' | 'ấ' | 'ẩ'
+        | 'ẫ' | 'ậ' => Some('a'),
+        'đ' => Some('d'),
+        'è' | 'é' | 'ẻ' | 'ẽ' | 'ẹ' | 'ê' | 'ề' | 'ế' | 'ể' | 'ễ' | 'ệ' => {
+            Some('e')
+        }
+        'ì' | 'í' | 'ỉ' | 'ĩ' | 'ị' => Some('i'),
+        'ò' | 'ó' | 'ỏ' | 'õ' | 'ọ' | 'ô' | 'ồ' | 'ố' | 'ổ' | 'ỗ' | 'ộ' | 'ơ' | 'ờ' | 'ớ' | 'ở'
+        | 'ỡ' | 'ợ' => Some('o'),
+        'ù' | 'ú' | 'ủ' | 'ũ' | 'ụ' | 'ư' | 'ừ' | 'ứ' | 'ử' | 'ữ' | 'ự' => {
+            Some('u')
+        }
+        'ỳ' | 'ý' | 'ỷ' | 'ỹ' | 'ỵ' => Some('y'),
+        other => Some(other),
+    }
+}
+
+fn normalized_words(text: &str) -> Vec<String> {
+    text.split_whitespace()
+        .map(|w| {
+            w.trim_matches(|c: char| !c.is_alphanumeric())
+                .to_lowercase()
+                .chars()
+                .filter_map(strip_vietnamese_diacritics)
+                .collect::<String>()
+        })
+        .filter(|w| !w.is_empty())
+        .collect()
+}
+
+/// Kiểm tra nội dung sau khi sửa còn là bản OCR từ tệp gốc (sửa lỗi chính tả, sửa dấu
+/// hoặc cắt bớt đoạn thừa) hay đã bị thay thế bằng một văn bản dán khác.
+///
+/// So khớp theo từ đã bỏ dấu tiếng Việt và giữ thứ tự bằng LCS (dãy con chung dài nhất),
+/// đo theo tỉ lệ từ *hiện tại* khớp đúng thứ tự trong bản gốc (`LCS / cur.len() >= 0.5`).
+/// Như vậy:
+/// - sửa dấu toàn bài vẫn giữ nguồn tệp và lời nhắc OCR;
+/// - chỉ cắt bớt đoạn thừa vẫn giữ nguồn tệp và lời nhắc OCR;
+/// - dán bài khác (dù chung nhiều từ nối tiếng Việt) sẽ bị coi là chữ dán (`Paste`).
+fn keeps_file_origin(origin: &str, current: &str) -> bool {
+    let cur = normalized_words(current);
+    if cur.is_empty() {
+        return false;
+    }
+    let orig = normalized_words(origin);
+    if orig.is_empty() {
+        return false;
+    }
+    if orig == cur {
+        return true;
+    }
+    let cur_len = cur.len();
+    let threshold = cur_len.div_ceil(2);
+
+    // Ánh xạ từ sang mã số u32 để so sánh nhanh và chỉ giữ lại các từ có mặt ở cả hai phía
+    // (không làm thay đổi độ dài LCS, nhưng giảm mạnh kích thước bảng với bài dài ~1500 từ).
+    let mut dict: HashMap<&str, u32> = HashMap::with_capacity(orig.len());
+    let mut orig_ids: Vec<u32> = Vec::with_capacity(orig.len());
+    for w in &orig {
+        let next_id = dict.len() as u32;
+        let id = *dict.entry(w.as_str()).or_insert(next_id);
+        orig_ids.push(id);
+    }
+
+    let mut seen_in_cur = vec![false; dict.len()];
+    let mut cur_filtered: Vec<u32> = Vec::with_capacity(cur_len);
+    for w in &cur {
+        if let Some(&id) = dict.get(w.as_str()) {
+            seen_in_cur[id as usize] = true;
+            cur_filtered.push(id);
+        }
+    }
+    if cur_filtered.len() < threshold {
+        return false;
+    }
+
+    let orig_filtered: Vec<u32> = orig_ids
+        .into_iter()
+        .filter(|&id| seen_in_cur[id as usize])
+        .collect();
+    if orig_filtered.len() < threshold {
+        return false;
+    }
+    if orig_filtered == cur_filtered {
+        return true;
+    }
+
+    lcs_at_least(&orig_filtered, &cur_filtered, threshold)
+}
+
+/// Trả về `true` nếu độ dài LCS giữa `a` và `b` >= `threshold`.
+/// Dùng 2 hàng trượt (bộ nhớ `O(min(len_a, len_b))`) và dừng sớm khi đã đạt hoặc không thể đạt.
+fn lcs_at_least(a: &[u32], b: &[u32], threshold: usize) -> bool {
+    if threshold == 0 {
+        return true;
+    }
+    let (long, short) = if a.len() >= b.len() { (a, b) } else { (b, a) };
+    if short.len() < threshold {
+        return false;
+    }
+    let m = short.len();
+    let mut prev = vec![0usize; m + 1];
+    let mut curr = vec![0usize; m + 1];
+    let total = long.len();
+
+    for (i, &x) in long.iter().enumerate() {
+        curr[0] = 0;
+        for (j, &y) in short.iter().enumerate() {
+            curr[j + 1] = if x == y {
+                prev[j] + 1
+            } else {
+                prev[j + 1].max(curr[j])
+            };
+        }
+        let best = curr[m];
+        if best >= threshold {
+            return true;
+        }
+        let remaining = total - i - 1;
+        if best + remaining < threshold {
+            return false;
+        }
+        std::mem::swap(&mut prev, &mut curr);
+    }
+    prev[m] >= threshold
 }
