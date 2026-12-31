@@ -216,7 +216,8 @@ impl Engine for CliEngine {
                     .map_err(|_| failure(ErrorKind::Storage, true))?;
                 let work = tempfile::tempdir().map_err(|_| failure(ErrorKind::Storage, true))?;
                 let args = codex_args(work.path(), schema.path())?;
-                let stdin = format!("{}\n\n{}", req.instructions, req.passage);
+                let passage = without_mentions(&req.passage);
+                let stdin = format!("{}\n\n{passage}", req.instructions);
                 run(&self.path, &args, &stdin, cancel, end, Some(work.path()))?
             }
         };
@@ -235,11 +236,12 @@ fn deadline(timeout: Duration) -> Instant {
     now.checked_add(timeout).unwrap_or(now)
 }
 
-/// Claude Code nạp file vào lời nhắc khi thấy `@đường-dẫn`, kể cả khi mọi công cụ
-/// đã tắt. `passage` là JSON nên `@` chỉ nằm trong chuỗi, viết thành `\u0040` thì
-/// mô hình vẫn đọc ra cùng nội dung.
+/// Cả hai CLI tự nạp file khi thấy vài ký tự trong lời nhắc, kể cả khi mọi công cụ
+/// đã tắt: Claude Code với `@đường-dẫn`, Codex với `$tên-skill` (nạp `SKILL.md`).
+/// `passage` là JSON nên hai ký tự này chỉ nằm trong chuỗi; viết thành `\uXXXX`
+/// thì mô hình vẫn đọc ra cùng nội dung.
 fn without_mentions(passage: &str) -> String {
-    passage.replace('@', "\\u0040")
+    passage.replace('@', "\\u0040").replace('$', "\\u0024")
 }
 
 fn codex_args<'a>(work: &'a Path, schema: &'a Path) -> Result<Vec<&'a str>, AiFailure> {
