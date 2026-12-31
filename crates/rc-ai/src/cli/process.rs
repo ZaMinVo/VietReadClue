@@ -30,6 +30,7 @@ pub(super) fn run(
     cancel: &CancelFlag,
     deadline: Instant,
     work: Option<&Path>,
+    codex_home: Option<&Path>,
 ) -> Result<Output, AiFailure> {
     let check = || {
         if cancel.is_cancelled() {
@@ -72,6 +73,9 @@ pub(super) fn run(
         if let Some(value) = std::env::var_os(name) {
             command.env(name, value);
         }
+    }
+    if let Some(home) = codex_home {
+        command.env("CODEX_HOME", home);
     }
     command
         .current_dir(cwd)

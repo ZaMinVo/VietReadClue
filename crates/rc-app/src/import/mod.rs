@@ -4,7 +4,8 @@ use std::path::PathBuf;
 
 use egui::{Color32, RichText, ScrollArea, Stroke, Ui};
 use rc_contract::{
-    Command, Document, DocumentId, DocumentSummary, Draft, DraftWarning, SourceKind,
+    Command, Document, DocumentId, DocumentSummary, Draft, DraftWarning, SetOrigin, SetSummary,
+    SourceKind,
 };
 
 use crate::strings::draft_warning_label;
@@ -23,12 +24,14 @@ pub struct ImportState {
     pub text: String,
     pub source: SourceKind,
     pub file_path: String,
+    pub import_set_path: String,
     pub warnings: Vec<DraftWarning>,
     pub notice: Option<String>,
     pub documents: Vec<DocumentSummary>,
     pub confirm_delete: Option<DocumentId>,
     pub loaded_docs: bool,
     pub busy: bool,
+    pub checking_draft: bool,
 }
 
 impl Default for ImportState {
@@ -38,24 +41,50 @@ impl Default for ImportState {
             text: String::new(),
             source: SourceKind::Paste,
             file_path: String::new(),
+            import_set_path: String::new(),
             warnings: Vec::new(),
             notice: None,
             documents: Vec::new(),
             confirm_delete: None,
             loaded_docs: false,
             busy: false,
+            checking_draft: false,
         }
     }
 }
 
 impl ImportState {
     pub fn on_draft_loaded(&mut self, draft: Draft) {
+        let keep_ocr_warning =
+            self.checking_draft && self.warnings.contains(&DraftWarning::OcrNeedsCheck);
+        let keep_file_source =
+            self.checking_draft && matches!(self.source, SourceKind::Image | SourceKind::Pdf);
+
         self.title = draft.title;
         self.text = draft.text;
-        self.source = draft.source;
+        if !keep_file_source {
+            self.source = draft.source;
+        }
         self.warnings = draft.warnings;
+        if keep_ocr_warning && !self.warnings.contains(&DraftWarning::OcrNeedsCheck) {
+            self.warnings.push(DraftWarning::OcrNeedsCheck);
+        }
         self.notice = Some(format!("Đã nạp bản nháp ({} từ).", draft.words));
         self.busy = false;
+        self.checking_draft = false;
+    }
+
+    pub fn on_set_imported(&mut self, summary: SetSummary) {
+        self.busy = false;
+        self.checking_draft = false;
+        if summary.origin == SetOrigin::AiDraft {
+            self.notice = Some(
+                "Bộ này đang chờ người lớn duyệt. Nhập file không thay đổi trạng thái duyệt."
+                    .to_owned(),
+            );
+        } else {
+            self.notice = Some(format!("Đã nhập bộ câu hỏi: {}.", summary.title));
+        }
     }
 
     pub fn on_document_saved(&mut self, doc: Document) {
@@ -85,6 +114,7 @@ impl ImportState {
     /// Khi lỗi hoặc hủy: giữ nguyên bản nháp để người dùng sửa tiếp.
     pub fn on_failed_or_cancelled(&mut self) {
         self.busy = false;
+        self.checking_draft = false;
     }
 
     pub fn word_count(&self) -> usize {
@@ -124,6 +154,12 @@ impl ImportState {
                 card_frame().show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.label(RichText::new("Nhập từ tệp PDF hoặc ảnh").font(bold_font(16.0)));
+                    ui.label(
+                        RichText::new(
+                            "Kéo thả tệp PDF, ảnh hoặc .readclue vào cửa sổ này, hoặc nhập đường dẫn bên dưới.",
+                        )
+                        .color(TEXT_MUTED),
+                    );
                     ui.add_space(4.0);
                     ui.horizontal_wrapped(|ui| {
                         ui.add(
@@ -140,6 +176,41 @@ impl ImportState {
                             self.notice = None;
                             action = ImportAction::Send(Command::ImportFile {
                                 path: PathBuf::from(self.file_path.trim()),
+                            });
+                        }
+                    });
+                });
+
+                ui.add_space(12.0);
+
+                // Khung nhập bộ câu hỏi (.readclue) dành cho cả học sinh
+                card_frame().show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(RichText::new("Nhập bộ câu hỏi (.readclue)").font(bold_font(16.0)));
+                    ui.label(
+                        RichText::new(
+                            "Học sinh có thể tự nhập bộ câu hỏi đã được người lớn duyệt.",
+                        )
+                        .color(TEXT_MUTED),
+                    );
+                    ui.add_space(4.0);
+                    ui.horizontal_wrapped(|ui| {
+                        let lbl = ui.label("Đường dẫn tệp .readclue");
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.import_set_path)
+                                .desired_width(320.0)
+                                .hint_text("Đường dẫn tệp .readclue"),
+                        )
+                        .labelled_by(lbl.id);
+                        let can_import_set = !self.import_set_path.trim().is_empty() && !self.busy;
+                        if ui
+                            .add_enabled(can_import_set, egui::Button::new("Nhập bộ câu hỏi"))
+                            .clicked()
+                        {
+                            self.busy = true;
+                            self.notice = None;
+                            action = ImportAction::Send(Command::ImportSet {
+                                path: PathBuf::from(self.import_set_path.trim()),
                             });
                         }
                     });

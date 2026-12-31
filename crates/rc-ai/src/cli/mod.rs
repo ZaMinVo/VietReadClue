@@ -5,6 +5,7 @@ mod find;
 mod process;
 
 use std::{
+    os::unix::fs::symlink,
     path::{Path, PathBuf},
     time::{Duration, Instant},
 };
@@ -12,7 +13,7 @@ use std::{
 use rc_contract::{CLAUDE_MIN_VERSION, EngineState, ErrorKind};
 use serde::Deserialize;
 use serde_json::{Value, value::RawValue};
-use tempfile::NamedTempFile;
+use tempfile::{NamedTempFile, TempDir};
 
 use crate::{AiFailure, AiRequest, CancelFlag, Engine, failure};
 
@@ -85,7 +86,7 @@ impl CliEngine {
     /// Trạng thái kèm phiên bản CLI đọc được.
     pub fn inspect(&self, cancel: &CancelFlag) -> (EngineState, Option<String>) {
         let end = deadline(Duration::from_secs(8));
-        let version = run(&self.path, &["--version"], "", cancel, end, None);
+        let version = run(&self.path, &["--version"], "", cancel, end, None, None);
         let found = version.as_ref().ok().and_then(parse_version);
         let output = version.and_then(|version| match self.kind {
             CliKind::Claude => {
@@ -97,11 +98,20 @@ impl CliEngine {
                     cancel,
                     end,
                     None,
+                    None,
                 )
             }
             CliKind::Codex => {
                 check_codex(&version)?;
-                run(&self.path, &["login", "status"], "", cancel, end, None)
+                run(
+                    &self.path,
+                    &["login", "status"],
+                    "",
+                    cancel,
+                    end,
+                    None,
+                    None,
+                )
             }
         });
         let state = match output {
@@ -177,7 +187,7 @@ impl Engine for CliEngine {
     fn complete(&self, req: &AiRequest, cancel: &CancelFlag) -> Result<String, AiFailure> {
         let end = deadline(req.timeout);
         if matches!(self.kind, CliKind::Claude) {
-            let version = run(&self.path, &["--version"], "", cancel, end, None)?;
+            let version = run(&self.path, &["--version"], "", cancel, end, None, None)?;
             self.check_claude(&version)?;
         }
         let result = match self.kind {
@@ -208,17 +218,35 @@ impl Engine for CliEngine {
                 cancel,
                 end,
                 None,
+                None,
             )?,
             CliKind::Codex => {
-                check_codex(&run(&self.path, &["--version"], "", cancel, end, None)?)?;
+                check_codex(&run(
+                    &self.path,
+                    &["--version"],
+                    "",
+                    cancel,
+                    end,
+                    None,
+                    None,
+                )?)?;
                 let schema = NamedTempFile::new().map_err(|_| failure(ErrorKind::Storage, true))?;
                 std::fs::write(schema.path(), req.schema)
                     .map_err(|_| failure(ErrorKind::Storage, true))?;
                 let work = tempfile::tempdir().map_err(|_| failure(ErrorKind::Storage, true))?;
                 let args = codex_args(work.path(), schema.path())?;
+                let home = login_only_home()?;
                 let passage = without_mentions(&req.passage);
                 let stdin = format!("{}\n\n{passage}", req.instructions);
-                run(&self.path, &args, &stdin, cancel, end, Some(work.path()))?
+                run(
+                    &self.path,
+                    &args,
+                    &stdin,
+                    cancel,
+                    end,
+                    Some(work.path()),
+                    Some(home.path()),
+                )?
             }
         };
         if !result.success {
@@ -242,6 +270,19 @@ fn deadline(timeout: Duration) -> Instant {
 /// thì mô hình vẫn đọc ra cùng nội dung.
 fn without_mentions(passage: &str) -> String {
     passage.replace('@', "\\u0040").replace('$', "\\u0024")
+}
+
+/// `CODEX_HOME` riêng cho một lần tạo câu hỏi. Codex luôn gửi `AGENTS.md` trong đó
+/// và không có cờ tắt, nên chỉ liên kết hai tệp đăng nhập. codex-cli 0.180.0 ghi
+/// xuyên qua liên kết, và dùng chung `auth.lock` để không làm mới token chồng nhau.
+fn login_only_home() -> Result<TempDir, AiFailure> {
+    let storage = || failure(ErrorKind::Storage, true);
+    let real = PathBuf::from(std::env::var_os("HOME").ok_or_else(storage)?).join(".codex");
+    let home = tempfile::tempdir().map_err(|_| storage())?;
+    for name in ["auth.json", "auth.lock"] {
+        symlink(real.join(name), home.path().join(name)).map_err(|_| storage())?;
+    }
+    Ok(home)
 }
 
 fn codex_args<'a>(work: &'a Path, schema: &'a Path) -> Result<Vec<&'a str>, AiFailure> {
@@ -270,6 +311,9 @@ fn codex_args<'a>(work: &'a Path, schema: &'a Path) -> Result<Vec<&'a str>, AiFa
         "--no-subagents",
         "-c",
         "project_doc_max_bytes=0",
+        // Không kê skill của người dùng (kể cả `~/.agents/skills`) vào lời nhắc.
+        "-c",
+        "skills.include_instructions=false",
         "--output-schema",
         schema,
         "--json",

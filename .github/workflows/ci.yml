@@ -40,3 +40,20 @@ jobs:
           cargo install --locked cargo-audit --version 0.23.0
       - run: cargo deny check
       - run: cargo audit
+      # Công tắc đóng gói (ADR-0003). Nằm trong job `check` để chặn merge.
+      # `!cancelled()`: một chế độ đỏ vẫn chạy các chế độ còn lại, job vẫn đỏ.
+      - name: Chế độ tắt disable-claude-code
+        if: ${{ !cancelled() }}
+        run: |
+          cargo clippy --locked -p rc-service --features disable-claude-code --all-targets -- -D warnings
+          cargo test --locked -p rc-service --features disable-claude-code
+      - name: Chế độ tắt disable-codex
+        if: ${{ !cancelled() }}
+        run: |
+          cargo clippy --locked -p rc-service --features disable-codex --all-targets -- -D warnings
+          cargo test --locked -p rc-service --features disable-codex
+      - name: Chế độ tắt disable-api-key
+        if: ${{ !cancelled() }}
+        run: |
+          cargo clippy --locked -p rc-service --features disable-api-key --all-targets -- -D warnings
+          cargo test --locked -p rc-service --features disable-api-key

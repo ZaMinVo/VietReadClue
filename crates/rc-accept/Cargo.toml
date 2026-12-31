@@ -8,6 +8,9 @@ publish.workspace = true
 rc-contract.workspace = true
 
 [dev-dependencies]
+egui.workspace = true
+egui_kittest.workspace = true
+rc-app.workspace = true
 rc-fake.workspace = true
 rc-service.workspace = true
 rc-ai.workspace = true
