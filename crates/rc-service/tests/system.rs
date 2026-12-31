@@ -48,21 +48,37 @@ fn api_key_engine_follows_the_stored_key() {
     assert!(store.load().unwrap().is_none());
 }
 
+/// Engine bị tắt lúc đóng gói báo `NotInThisBuild`, kể cả khi thiếu CLI.
+fn disabled_by_build(id: EngineId) -> bool {
+    (cfg!(feature = "disable-claude-code") && id == EngineId::ClaudeCode)
+        || (cfg!(feature = "disable-codex") && id == EngineId::Codex)
+}
+
+fn without_cli(id: EngineId) -> ErrorKind {
+    if disabled_by_build(id) {
+        ErrorKind::NotInThisBuild
+    } else {
+        ErrorKind::CliMissing
+    }
+}
+
 #[test]
 fn missing_cli_and_later_engines_are_reported_as_such() {
     let engines = SystemEngines::new(Arc::new(MemoryStore::default()), None, None);
     let cancel = CancelFlag::default();
-    assert_eq!(
-        engines.state(EngineId::ClaudeCode, &cancel),
+    let claude = if disabled_by_build(EngineId::ClaudeCode) {
+        EngineState::NotInThisBuild
+    } else {
         EngineState::NotInstalled
-    );
+    };
+    assert_eq!(engines.state(EngineId::ClaudeCode, &cancel), claude);
     assert_eq!(
         engines.state(EngineId::LocalGemma, &cancel),
         EngineState::NotInThisBuild
     );
     assert_eq!(
         engines.engine(EngineId::Codex).err().map(|e| e.kind),
-        Some(ErrorKind::CliMissing)
+        Some(without_cli(EngineId::Codex))
     );
     let set_key = engines.set_api_key(EngineId::Codex, "sk-test".into());
     assert_eq!(set_key.unwrap_err().kind, ErrorKind::NotInThisBuild);
@@ -105,6 +121,23 @@ esac
             }));
         let cancel = CancelFlag::default();
         let id = EngineId::ClaudeCode;
+        if disabled_by_build(id) {
+            // Đã đăng nhập từ bản trước: bản này không được chạy CLI để đăng xuất.
+            std::fs::write(folder.path().join("in"), "").unwrap();
+            assert_eq!(engines.state(id, &cancel), EngineState::NotInThisBuild);
+            let failed = engines
+                .sign_in(id, &cancel, &mut |_| panic!("không được hỏi"))
+                .unwrap_err();
+            assert!(
+                matches!(failed, rc_ai::AiFailure::App(e) if e.kind == ErrorKind::NotInThisBuild)
+            );
+            assert_eq!(
+                engines.sign_out(id).unwrap_err().kind,
+                ErrorKind::NotInThisBuild
+            );
+            assert!(folder.path().join("in").exists());
+            return;
+        }
         assert_eq!(engines.state(id, &cancel), EngineState::SignedOut);
 
         let mut prompts = Vec::new();
@@ -127,9 +160,14 @@ esac
         );
         let cancel = CancelFlag::default();
         let id = EngineId::ClaudeCode;
-        assert_eq!(engines.state(id, &cancel), EngineState::NotInstalled);
+        let (before, after) = if disabled_by_build(id) {
+            (EngineState::NotInThisBuild, EngineState::NotInThisBuild)
+        } else {
+            (EngineState::NotInstalled, EngineState::SignedOut)
+        };
+        assert_eq!(engines.state(id, &cancel), before);
         fake(folder.path());
-        assert_eq!(engines.state(id, &cancel), EngineState::SignedOut);
+        assert_eq!(engines.state(id, &cancel), after);
     }
 
     #[test]
@@ -138,11 +176,8 @@ esac
         let cancel = CancelFlag::default();
         for id in [EngineId::ClaudeCode, EngineId::Codex] {
             let failed = engines.sign_in(id, &cancel, &mut |_| {}).unwrap_err();
-            assert!(matches!(failed, rc_ai::AiFailure::App(e) if e.kind == ErrorKind::CliMissing));
-            assert_eq!(
-                engines.sign_out(id).unwrap_err().kind,
-                ErrorKind::CliMissing
-            );
+            assert!(matches!(failed, rc_ai::AiFailure::App(e) if e.kind == without_cli(id)));
+            assert_eq!(engines.sign_out(id).unwrap_err().kind, without_cli(id));
         }
     }
 }
