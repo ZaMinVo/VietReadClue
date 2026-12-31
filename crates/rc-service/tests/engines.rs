@@ -123,24 +123,35 @@ fn engine_list_carries_cli_path_version_and_the_real_reason() {
     );
     let service = adult_service(&dir.path().join("t.db"), engines);
 
+    // Engine bị tắt lúc đóng gói: không báo CLI, dù máy có cài.
     let status = listed(&service, EngineId::ClaudeCode);
-    assert_eq!(status.state, EngineState::Ready);
-    assert_eq!(
-        status.cli,
-        Some(CliInfo {
-            path: claude,
-            version: Some("2.1.358".into())
-        })
-    );
+    if cfg!(feature = "disable-claude-code") {
+        assert_eq!(status.state, EngineState::NotInThisBuild);
+        assert_eq!(status.cli, None);
+    } else {
+        assert_eq!(status.state, EngineState::Ready);
+        assert_eq!(
+            status.cli,
+            Some(CliInfo {
+                path: claude,
+                version: Some("2.1.358".into())
+            })
+        );
+    }
     let status = listed(&service, EngineId::Codex);
-    assert_eq!(status.state, EngineState::CliUnmeasured);
-    assert_eq!(
-        status.cli,
-        Some(CliInfo {
-            path: codex,
-            version: Some("0.181.0".into())
-        })
-    );
+    if cfg!(feature = "disable-codex") {
+        assert_eq!(status.state, EngineState::NotInThisBuild);
+        assert_eq!(status.cli, None);
+    } else {
+        assert_eq!(status.state, EngineState::CliUnmeasured);
+        assert_eq!(
+            status.cli,
+            Some(CliInfo {
+                path: codex,
+                version: Some("0.181.0".into())
+            })
+        );
+    }
     assert_eq!(listed(&service, EngineId::ApiKeyAnthropic).cli, None);
 
     let document = match run(&service, Command::ListDocuments) {
@@ -155,10 +166,14 @@ fn engine_list_carries_cli_path_version_and_the_real_reason() {
             level: Level::NhanBiet,
         },
     );
-    assert!(matches!(
-        generated,
-        EventBody::Failed(e) if e.kind == ErrorKind::CliUnmeasured { found: "0.181.0".into() }
-    ));
+    let refused = if cfg!(feature = "disable-codex") {
+        ErrorKind::NotInThisBuild
+    } else {
+        ErrorKind::CliUnmeasured {
+            found: "0.181.0".into(),
+        }
+    };
+    assert!(matches!(generated, EventBody::Failed(e) if e.kind == refused));
     assert!(!dir.path().join("ran").exists());
 }
 
