@@ -204,7 +204,7 @@ impl Engine for CliEngine {
                     "--system-prompt",
                     &req.instructions,
                 ],
-                &req.passage,
+                &without_mentions(&req.passage),
                 cancel,
                 end,
                 None,
@@ -235,6 +235,13 @@ fn deadline(timeout: Duration) -> Instant {
     now.checked_add(timeout).unwrap_or(now)
 }
 
+/// Claude Code nạp file vào lời nhắc khi thấy `@đường-dẫn`, kể cả khi mọi công cụ
+/// đã tắt. `passage` là JSON nên `@` chỉ nằm trong chuỗi, viết thành `\u0040` thì
+/// mô hình vẫn đọc ra cùng nội dung.
+fn without_mentions(passage: &str) -> String {
+    passage.replace('@', "\\u0040")
+}
+
 fn codex_args<'a>(work: &'a Path, schema: &'a Path) -> Result<Vec<&'a str>, AiFailure> {
     let work = work
         .to_str()
@@ -244,8 +251,14 @@ fn codex_args<'a>(work: &'a Path, schema: &'a Path) -> Result<Vec<&'a str>, AiFa
         .ok_or_else(|| failure(ErrorKind::Storage, false))?;
     let mut args = vec![
         "exec",
-        "--sandbox",
-        "read-only",
+        // `apply_patch` không tắt được và đọc file để đối chiếu, nên cấm đọc mọi
+        // thứ ngoài phần hệ thống mà Codex luôn mở. Không dùng kèm `--sandbox`.
+        "-c",
+        r#"default_permissions="readclue""#,
+        "-c",
+        r#"permissions.readclue.filesystem={":root"="deny"}"#,
+        "-c",
+        r#"approval_policy="never""#,
         "--ephemeral",
         "--ignore-user-config",
         "--ignore-rules",
