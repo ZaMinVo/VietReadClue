@@ -495,11 +495,12 @@ fn normalized_words(text: &str) -> Vec<String> {
 /// Kiểm tra nội dung sau khi sửa còn là bản OCR từ tệp gốc (sửa lỗi chính tả, sửa dấu
 /// hoặc cắt bớt đoạn thừa) hay đã bị thay thế bằng một văn bản dán khác.
 ///
-/// So khớp theo từ đã bỏ dấu tiếng Việt và đo theo tỉ lệ từ *hiện tại* có mặt trong
-/// bản gốc (`matched / cur.len() >= 0.5`). Như vậy:
+/// So khớp theo từ đã bỏ dấu tiếng Việt và giữ thứ tự bằng LCS (dãy con chung dài nhất),
+/// đo theo tỉ lệ từ *hiện tại* khớp đúng thứ tự trong bản gốc (`LCS / cur.len() >= 0.5`).
+/// Như vậy:
 /// - sửa dấu toàn bài vẫn giữ nguồn tệp và lời nhắc OCR;
 /// - chỉ cắt bớt đoạn thừa vẫn giữ nguồn tệp và lời nhắc OCR;
-/// - dán bài dài chứa lại vài từ của bản OCR ngắn sẽ bị coi là chữ dán (`Paste`).
+/// - dán bài khác (dù chung nhiều từ nối tiếng Việt) sẽ bị coi là chữ dán (`Paste`).
 fn keeps_file_origin(origin: &str, current: &str) -> bool {
     let cur = normalized_words(current);
     if cur.is_empty() {
@@ -512,18 +513,78 @@ fn keeps_file_origin(origin: &str, current: &str) -> bool {
     if orig == cur {
         return true;
     }
-    let mut counts: HashMap<&str, usize> = HashMap::new();
+    let cur_len = cur.len();
+    let threshold = cur_len.div_ceil(2);
+
+    // Ánh xạ từ sang mã số u32 để so sánh nhanh và chỉ giữ lại các từ có mặt ở cả hai phía
+    // (không làm thay đổi độ dài LCS, nhưng giảm mạnh kích thước bảng với bài dài ~1500 từ).
+    let mut dict: HashMap<&str, u32> = HashMap::with_capacity(orig.len());
+    let mut orig_ids: Vec<u32> = Vec::with_capacity(orig.len());
     for w in &orig {
-        *counts.entry(w.as_str()).or_insert(0) += 1;
+        let next_id = dict.len() as u32;
+        let id = *dict.entry(w.as_str()).or_insert(next_id);
+        orig_ids.push(id);
     }
-    let mut matched = 0usize;
+
+    let mut seen_in_cur = vec![false; dict.len()];
+    let mut cur_filtered: Vec<u32> = Vec::with_capacity(cur_len);
     for w in &cur {
-        if let Some(c) = counts.get_mut(w.as_str())
-            && *c > 0
-        {
-            *c -= 1;
-            matched += 1;
+        if let Some(&id) = dict.get(w.as_str()) {
+            seen_in_cur[id as usize] = true;
+            cur_filtered.push(id);
         }
     }
-    matched * 2 >= cur.len()
+    if cur_filtered.len() < threshold {
+        return false;
+    }
+
+    let orig_filtered: Vec<u32> = orig_ids
+        .into_iter()
+        .filter(|&id| seen_in_cur[id as usize])
+        .collect();
+    if orig_filtered.len() < threshold {
+        return false;
+    }
+    if orig_filtered == cur_filtered {
+        return true;
+    }
+
+    lcs_at_least(&orig_filtered, &cur_filtered, threshold)
+}
+
+/// Trả về `true` nếu độ dài LCS giữa `a` và `b` >= `threshold`.
+/// Dùng 2 hàng trượt (bộ nhớ `O(min(len_a, len_b))`) và dừng sớm khi đã đạt hoặc không thể đạt.
+fn lcs_at_least(a: &[u32], b: &[u32], threshold: usize) -> bool {
+    if threshold == 0 {
+        return true;
+    }
+    let (long, short) = if a.len() >= b.len() { (a, b) } else { (b, a) };
+    if short.len() < threshold {
+        return false;
+    }
+    let m = short.len();
+    let mut prev = vec![0usize; m + 1];
+    let mut curr = vec![0usize; m + 1];
+    let total = long.len();
+
+    for (i, &x) in long.iter().enumerate() {
+        curr[0] = 0;
+        for (j, &y) in short.iter().enumerate() {
+            curr[j + 1] = if x == y {
+                prev[j] + 1
+            } else {
+                prev[j + 1].max(curr[j])
+            };
+        }
+        let best = curr[m];
+        if best >= threshold {
+            return true;
+        }
+        let remaining = total - i - 1;
+        if best + remaining < threshold {
+            return false;
+        }
+        std::mem::swap(&mut prev, &mut curr);
+    }
+    prev[m] >= threshold
 }

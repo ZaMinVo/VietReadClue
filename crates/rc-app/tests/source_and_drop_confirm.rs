@@ -519,3 +519,276 @@ fn import_file_button_with_existing_draft_asks_confirmation_and_cancel_keeps_dra
     );
     assert_eq!(harness.state().import.title, "tai-lieu-moi");
 }
+
+// ---------- Vòng 3 (Bảo QA PR #15 @ 682aac5): so khớp giữ thứ tự (LCS) ----------
+
+fn load_real_set_texts() -> Vec<(String, String)> {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/sets");
+    let mut entries: Vec<PathBuf> = std::fs::read_dir(&dir)
+        .expect("đọc được thư mục content/sets")
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("readclue"))
+        .collect();
+    entries.sort();
+
+    let mut out = Vec::new();
+    for path in entries {
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        let raw = std::fs::read_to_string(&path).expect("đọc được tệp .readclue");
+        let text_line = raw
+            .lines()
+            .find(|line| line.trim_start().starts_with("\"text\": \""))
+            .expect("tệp .readclue phải có trường text trong document");
+        let after_key = text_line.trim_start().strip_prefix("\"text\": \"").unwrap();
+        let body = after_key
+            .strip_suffix("\",")
+            .or_else(|| after_key.strip_suffix('"'))
+            .unwrap();
+        let text = unescape_json_string(body);
+        out.push((name, text));
+    }
+    assert!(out.len() >= 10, "cần đủ 10 bài mẫu thật trong content/sets");
+    out
+}
+
+fn unescape_json_string(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut chars = s.chars();
+    while let Some(c) = chars.next() {
+        if c == '\\' {
+            match chars.next() {
+                Some('n') => out.push('\n'),
+                Some('r') => out.push('\r'),
+                Some('t') => out.push('\t'),
+                Some('"') => out.push('"'),
+                Some('\\') => out.push('\\'),
+                Some(other) => {
+                    out.push('\\');
+                    out.push(other);
+                }
+                None => out.push('\\'),
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+fn first_paragraphs(text: &str, n: usize) -> String {
+    text.lines()
+        .filter(|l| !l.trim().is_empty())
+        .take(n)
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn strip_accents_for_test(text: &str) -> String {
+    text.chars()
+        .map(|ch| match ch {
+            'à' | 'á' | 'ả' | 'ã' | 'ạ' | 'ă' | 'ằ' | 'ắ' | 'ẳ' | 'ẵ' | 'ặ' | 'â' | 'ầ' | 'ấ'
+            | 'ẩ' | 'ẫ' | 'ậ' => 'a',
+            'À' | 'Á' | 'Ả' | 'Ã' | 'Ạ' | 'Ă' | 'Ằ' | 'Ắ' | 'Ẳ' | 'Ẵ' | 'Ặ' | 'Â' | 'Ầ' | 'Ấ'
+            | 'Ẩ' | 'Ẫ' | 'Ậ' => 'A',
+            'đ' => 'd',
+            'Đ' => 'D',
+            'è' | 'é' | 'ẻ' | 'ẽ' | 'ẹ' | 'ê' | 'ề' | 'ế' | 'ể' | 'ễ' | 'ệ' => {
+                'e'
+            }
+            'È' | 'É' | 'Ẻ' | 'Ẽ' | 'Ẹ' | 'Ê' | 'Ề' | 'Ế' | 'Ể' | 'Ễ' | 'Ệ' => {
+                'E'
+            }
+            'ì' | 'í' | 'ỉ' | 'ĩ' | 'ị' => 'i',
+            'Ì' | 'Í' | 'Ỉ' | 'Ĩ' | 'Ị' => 'I',
+            'ò' | 'ó' | 'ỏ' | 'õ' | 'ọ' | 'ô' | 'ồ' | 'ố' | 'ổ' | 'ỗ' | 'ộ' | 'ơ' | 'ờ' | 'ớ'
+            | 'ở' | 'ỡ' | 'ợ' => 'o',
+            'Ò' | 'Ó' | 'Ỏ' | 'Õ' | 'Ọ' | 'Ô' | 'Ồ' | 'Ố' | 'Ổ' | 'Ỗ' | 'Ộ' | 'Ơ' | 'Ờ' | 'Ớ'
+            | 'Ở' | 'Ỡ' | 'Ợ' => 'O',
+            'ù' | 'ú' | 'ủ' | 'ũ' | 'ụ' | 'ư' | 'ừ' | 'ứ' | 'ử' | 'ữ' | 'ự' => {
+                'u'
+            }
+            'Ù' | 'Ú' | 'Ủ' | 'Ũ' | 'Ụ' | 'Ư' | 'Ừ' | 'Ứ' | 'Ử' | 'Ữ' | 'Ự' => {
+                'U'
+            }
+            'ỳ' | 'ý' | 'ỷ' | 'ỹ' | 'ỵ' => 'y',
+            'Ỳ' | 'Ý' | 'Ỷ' | 'Ỹ' | 'Ỵ' => 'Y',
+            other => other,
+        })
+        .collect()
+}
+
+fn check_ocr_then_replace(orig: &str, replacement: &str) -> (SourceKind, bool) {
+    let mut state = rc_app::import::ImportState::default();
+    state.on_draft_loaded(Draft {
+        title: "Bài OCR".to_owned(),
+        text: orig.to_owned(),
+        words: orig.split_whitespace().count() as u32,
+        source: SourceKind::Image,
+        warnings: vec![DraftWarning::OcrNeedsCheck],
+    });
+    state.text = replacement.to_owned();
+    state.checking_draft = true;
+    state.on_draft_loaded(Draft {
+        title: "Bài sau khi sửa".to_owned(),
+        text: replacement.to_owned(),
+        words: replacement.split_whitespace().count() as u32,
+        source: SourceKind::Paste,
+        warnings: Vec::new(),
+    });
+    (
+        state.source,
+        state.warnings.contains(&DraftWarning::OcrNeedsCheck),
+    )
+}
+
+#[test]
+fn real_passages_ocr_three_paragraphs_replaced_with_one_other_paragraph_is_paste() {
+    let sets = load_real_set_texts();
+    let mut misclassified = Vec::new();
+    for (i, (orig_name, orig_text)) in sets.iter().enumerate() {
+        let ocr = first_paragraphs(orig_text, 3);
+        for (j, (other_name, other_text)) in sets.iter().enumerate() {
+            if i == j {
+                continue;
+            }
+            let pasted = first_paragraphs(other_text, 1);
+            let (source, has_ocr) = check_ocr_then_replace(&ocr, &pasted);
+            if source != SourceKind::Paste || has_ocr {
+                misclassified.push(format!(
+                    "{orig_name} -> {other_name} ({source:?}, ocr={has_ocr})"
+                ));
+            }
+        }
+    }
+    assert!(
+        misclassified.is_empty(),
+        "OCR 3 đoạn rồi dán 1 đoạn bài khác phải đổi về Paste & bỏ lời nhắc OCR, nhưng sai {}/90 cặp: {:?}",
+        misclassified.len(),
+        &misclassified[..misclassified.len().min(10)]
+    );
+}
+
+#[test]
+fn real_passages_ocr_two_paragraphs_replaced_with_one_other_paragraph_is_paste() {
+    let sets = load_real_set_texts();
+    let mut misclassified = Vec::new();
+    for (i, (orig_name, orig_text)) in sets.iter().enumerate() {
+        let ocr = first_paragraphs(orig_text, 2);
+        for (j, (other_name, other_text)) in sets.iter().enumerate() {
+            if i == j {
+                continue;
+            }
+            let pasted = first_paragraphs(other_text, 1);
+            let (source, has_ocr) = check_ocr_then_replace(&ocr, &pasted);
+            if source != SourceKind::Paste || has_ocr {
+                misclassified.push(format!(
+                    "{orig_name} -> {other_name} ({source:?}, ocr={has_ocr})"
+                ));
+            }
+        }
+    }
+    assert!(
+        misclassified.is_empty(),
+        "OCR 2 đoạn rồi dán 1 đoạn bài khác phải đổi về Paste & bỏ lời nhắc OCR, nhưng sai {}/90 cặp: {:?}",
+        misclassified.len(),
+        &misclassified[..misclassified.len().min(10)]
+    );
+}
+
+#[test]
+fn real_passages_full_or_short_replaced_with_other_passage_is_paste() {
+    let sets = load_real_set_texts();
+    for (i, (orig_name, orig_text)) in sets.iter().enumerate() {
+        let (_, other_text) = &sets[(i + 1) % sets.len()];
+        // Dài -> dài khác
+        let (source, has_ocr) = check_ocr_then_replace(orig_text, other_text);
+        assert_eq!(source, SourceKind::Paste, "dài -> dài khác: {orig_name}");
+        assert!(!has_ocr, "dài -> dài khác phải bỏ OCR: {orig_name}");
+
+        // Dài -> 1 đoạn bài khác
+        let other_one_para = first_paragraphs(other_text, 1);
+        let (source, has_ocr) = check_ocr_then_replace(orig_text, &other_one_para);
+        assert_eq!(source, SourceKind::Paste, "dài -> 1 đoạn khác: {orig_name}");
+        assert!(!has_ocr, "dài -> 1 đoạn khác phải bỏ OCR: {orig_name}");
+
+        // Ngắn -> dài khác
+        let short_ocr = first_paragraphs(orig_text, 1);
+        let (source, has_ocr) = check_ocr_then_replace(&short_ocr, other_text);
+        assert_eq!(source, SourceKind::Paste, "ngắn -> dài khác: {orig_name}");
+        assert!(!has_ocr, "ngắn -> dài khác phải bỏ OCR: {orig_name}");
+    }
+}
+
+#[test]
+fn very_short_passages_handle_same_and_different_text() {
+    assert_eq!(
+        check_ocr_then_replace("mèo", "mèo"),
+        (SourceKind::Image, true)
+    );
+    assert_eq!(
+        check_ocr_then_replace("mèo", "chó"),
+        (SourceKind::Paste, false)
+    );
+    assert_eq!(
+        check_ocr_then_replace("bầu trời xanh", "đất nước ta"),
+        (SourceKind::Paste, false)
+    );
+}
+
+#[test]
+fn real_passage_diacritics_fixed_or_trimmed_keeps_source_and_ocr_warning() {
+    let sets = load_real_set_texts();
+    for (name, text) in &sets {
+        let unaccented = strip_accents_for_test(text);
+        assert_eq!(
+            check_ocr_then_replace(&unaccented, text),
+            (SourceKind::Image, true),
+            "sửa dấu toàn bài phải giữ nguồn Image + OCR: {name}"
+        );
+        let trimmed = first_paragraphs(text, 1);
+        assert_eq!(
+            check_ocr_then_replace(text, &trimmed),
+            (SourceKind::Image, true),
+            "cắt bớt còn 1 đoạn phải giữ nguồn Image + OCR: {name}"
+        );
+    }
+}
+
+#[test]
+fn long_1500_word_passages_classify_correctly_and_quickly() {
+    let sets = load_real_set_texts();
+    let long_a = sets[..5]
+        .iter()
+        .map(|(_, t)| t.as_str())
+        .collect::<Vec<_>>()
+        .join("\n");
+    let long_a = std::iter::repeat_n(long_a.as_str(), 2)
+        .collect::<Vec<_>>()
+        .join("\n");
+    let long_b = sets[5..]
+        .iter()
+        .map(|(_, t)| t.as_str())
+        .collect::<Vec<_>>()
+        .join("\n");
+    let long_b = std::iter::repeat_n(long_b.as_str(), 2)
+        .collect::<Vec<_>>()
+        .join("\n");
+
+    let start = std::time::Instant::now();
+    assert_eq!(
+        check_ocr_then_replace(&long_a, &long_b),
+        (SourceKind::Paste, false),
+        "bài 1500 từ thay bằng bài 1500 từ khác phải về Paste"
+    );
+    let trimmed = first_paragraphs(&long_a, 3);
+    assert_eq!(
+        check_ocr_then_replace(&long_a, &trimmed),
+        (SourceKind::Image, true),
+        "bài 1500 từ chỉ cắt bớt vẫn phải giữ Image + OCR"
+    );
+    let elapsed = start.elapsed();
+    assert!(
+        elapsed.as_secs() < 5,
+        "so khớp bài dài quá chậm: {elapsed:?}"
+    );
+}
