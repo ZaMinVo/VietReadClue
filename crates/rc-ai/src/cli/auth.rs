@@ -90,7 +90,15 @@ impl CliEngine {
             CliKind::Codex => &["logout"],
         };
         let end = deadline(Duration::from_secs(15));
-        let output = run(&self.path, args, "", &CancelFlag::default(), end, None);
+        let output = run(
+            &self.path,
+            args,
+            "",
+            &CancelFlag::default(),
+            end,
+            None,
+            None,
+        );
         match output {
             Ok(output) if output.success => Ok(()),
             Err(AiFailure::App(error)) => Err(error),

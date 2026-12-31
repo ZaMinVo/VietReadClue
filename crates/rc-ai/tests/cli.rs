@@ -65,13 +65,13 @@ fn cli_codex_matches_argv_pins_version_and_reads_final_message() {
     let (_dir, path) = fixture(
         r#"
 if [ "$1" = '--version' ]; then printf 'codex-cli 0.180.0\n'; exit 0; fi
-[ "$#" = 68 ]
-schema="${14}"
+[ "$#" = 70 ]
+schema="${16}"
 [ "$(cat "$schema")" = '{"type":"object","additionalProperties":false,"properties":{}}' ]
-work="${21}"
+work="${23}"
 [ "$work" -ef "$PWD" ]
 [ -z "$(ls -A)" ]
-expected="$(printf '%s\n' exec --sandbox read-only --ephemeral --ignore-user-config --ignore-rules --skip-git-repo-check --web-search disabled --no-subagents -c project_doc_max_bytes=0 --output-schema "$schema" --json -m gpt-6.2-sol --effort low -C "$work")"
+expected="$(printf '%s\n' exec --sandbox read-only --ephemeral --ignore-user-config --ignore-rules --skip-git-repo-check --web-search disabled --no-subagents -c project_doc_max_bytes=0 -c skills.include_instructions=false --output-schema "$schema" --json -m gpt-6.2-sol --effort low -C "$work")"
 for f in shell_tool unified_exec apps plugins remote_plugin browser_use browser_use_external browser_use_full_cdp_access browser_annotation_api computer_use in_app_browser image_generation multi_agent hooks goals view_image sleep_tool tool_suggest code_mode_host workspace_dependencies shell_snapshot skill_mcp_dependency_install daemon_auto_start; do
   expected="$expected
 --disable
@@ -92,6 +92,31 @@ printf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"{
             .unwrap(),
         r#"{"value":9}"#
     );
+}
+
+/// Codex luôn gửi `AGENTS.md` và kê skill trong `CODEX_HOME`, không có cờ nào tắt.
+/// Lời gọi tạo câu hỏi dùng thư mục tạm chỉ có liên kết tới hai tệp đăng nhập, nên
+/// Codex làm mới token vẫn ghi vào tệp thật. Test không đọc tệp nào của người dùng.
+#[test]
+fn cli_codex_exec_uses_a_home_holding_only_the_login_links() {
+    let (dir, path) = fixture(
+        r#"
+if [ "$1" = '--version' ]; then printf 'codex-cli 0.180.0\n'; exit 0; fi
+[ "$CODEX_HOME" != "$HOME/.codex" ]
+[ "$CODEX_HOME" != "$PWD" ]
+[ -z "$(ls -A)" ]
+[ "$(ls -A "$CODEX_HOME")" = "$(printf 'auth.json\nauth.lock')" ]
+[ "$(readlink "$CODEX_HOME/auth.json")" = "$HOME/.codex/auth.json" ]
+[ "$(readlink "$CODEX_HOME/auth.lock")" = "$HOME/.codex/auth.lock" ]
+printf '%s' "$CODEX_HOME" > "${0%/*}/home"
+printf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"{}"}}' '{"type":"turn.completed"}'
+"#,
+    );
+    CliEngine::new(CliKind::Codex, path)
+        .complete(&request(), &CancelFlag::default())
+        .unwrap();
+    let home = fs::read_to_string(dir.path().join("home")).unwrap();
+    assert!(!PathBuf::from(home).exists(), "thư mục tạm còn lại");
 }
 
 #[test]
