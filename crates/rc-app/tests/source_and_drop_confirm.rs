@@ -94,6 +94,21 @@ impl ReadClue for TestBackend {
                     })),
                 );
             }
+            Command::SaveDocument {
+                title,
+                text,
+                source,
+            } => {
+                self.push(
+                    job,
+                    EventBody::Done(Reply::Document(Document {
+                        id: DocumentId(Uuid::from_u128(100)),
+                        title,
+                        text,
+                        source,
+                    })),
+                );
+            }
             _ => {
                 self.push(job, EventBody::Done(Reply::Unit));
             }
@@ -317,4 +332,190 @@ fn dropping_file_with_existing_draft_imports_when_confirmed() {
     );
     assert_eq!(harness.state().import.title, "tai-lieu-moi");
     assert_eq!(harness.state().import.source, SourceKind::Image);
+}
+
+// ---------- 4 ca Bảo QA bổ sung sau 517f1b9 ----------
+
+#[test]
+fn saving_directly_after_replacing_image_text_saves_as_paste() {
+    let backend = Arc::new(TestBackend::default());
+    let mut harness = open_import_tab(backend.clone());
+
+    harness.state_mut().import.file_path = "/tmp/anh-ocr.png".to_owned();
+    harness.run();
+    harness.get_by_label("Nhập từ tệp").click();
+    harness.run();
+    assert_eq!(harness.state().import.source, SourceKind::Image);
+
+    // Dán đè rồi bấm "Lưu bài đọc" ngay, KHÔNG bấm "Kiểm tra bản nháp".
+    harness.state_mut().import.text =
+        "Hôm nay trời nắng đẹp, em đi dạo công viên cùng gia đình.".to_owned();
+    harness.run();
+    harness.get_by_label("Lưu bài đọc").click();
+    harness.run();
+
+    assert_eq!(
+        backend.count_submitted(|c| matches!(
+            c,
+            Command::SaveDocument {
+                source: SourceKind::Paste,
+                ..
+            }
+        )),
+        1,
+        "dán đè rồi bấm Lưu ngay phải gửi source=SourceKind::Paste"
+    );
+    assert_eq!(harness.state().import.source, SourceKind::Paste);
+}
+
+#[test]
+fn replacing_short_ocr_with_long_pasted_text_containing_origin_words_resets_source() {
+    let backend = Arc::new(TestBackend::default());
+    let mut harness = open_import_tab(backend);
+
+    harness.state_mut().import.file_path = "/tmp/anh-ngan.png".to_owned();
+    harness.run();
+    harness.get_by_label("Nhập từ tệp").click();
+    harness.run();
+    assert_eq!(harness.state().import.source, SourceKind::Image);
+
+    // Văn bản dán mới 45 từ có chứa lại hết 9 từ của bản OCR gốc.
+    let pasted = "Nội dung nhận dạng từ ảnh mẫu chụp trang sách \
+        đã được thay thế hoàn toàn bằng một đoạn văn dài hơn rất nhiều \
+        kể về chuyến tham quan bảo tàng lịch sử của lớp em vào cuối tuần trước \
+        với nhiều kỷ niệm đáng nhớ và bổ ích cho việc học.";
+    assert!(pasted.split_whitespace().count() >= 40);
+
+    harness.state_mut().import.text = pasted.to_owned();
+    harness.run();
+    harness.get_by_label("Kiểm tra bản nháp").click();
+    harness.run();
+
+    assert_eq!(
+        harness.state().import.source,
+        SourceKind::Paste,
+        "dán đè bài dài chứa lại từ của bản OCR ngắn phải đổi nguồn về Paste"
+    );
+    assert!(
+        !harness
+            .state()
+            .import
+            .warnings
+            .contains(&DraftWarning::OcrNeedsCheck),
+        "không được giữ lời nhắc OCR khi phần lớn từ hiện tại không phải của bản OCR gốc"
+    );
+}
+
+#[test]
+fn fixing_diacritics_across_entire_ocr_text_keeps_source_and_ocr_warning() {
+    let backend = Arc::new(TestBackend::default());
+    let mut harness = open_import_tab(backend);
+
+    harness.state_mut().import.file_path = "/tmp/anh-khong-dau.png".to_owned();
+    harness.run();
+    harness.get_by_label("Nhập từ tệp").click();
+    harness.run();
+    assert_eq!(harness.state().import.source, SourceKind::Image);
+
+    // Sửa dấu toàn bài (bỏ hết dấu khác với bản gốc có dấu).
+    harness.state_mut().import.text = "Noi dung nhan dang tu anh mau chup trang sach.".to_owned();
+    harness.run();
+    harness.get_by_label("Kiểm tra bản nháp").click();
+    harness.run();
+
+    assert_eq!(
+        harness.state().import.source,
+        SourceKind::Image,
+        "sửa dấu toàn bài OCR vẫn phải giữ nguồn Image"
+    );
+    assert!(
+        harness
+            .state()
+            .import
+            .warnings
+            .contains(&DraftWarning::OcrNeedsCheck),
+        "sửa dấu toàn bài OCR vẫn phải giữ lời nhắc OCR"
+    );
+}
+
+#[test]
+fn trimming_more_than_40_percent_of_ocr_text_keeps_source_and_ocr_warning() {
+    let backend = Arc::new(TestBackend::default());
+    let mut harness = open_import_tab(backend);
+
+    harness.state_mut().import.file_path = "/tmp/anh-dai.png".to_owned();
+    harness.run();
+    harness.get_by_label("Nhập từ tệp").click();
+    harness.run();
+    assert_eq!(harness.state().import.source, SourceKind::Image);
+
+    // Cắt bớt hơn 40% (chỉ giữ 4/9 từ = 44% bản gốc).
+    harness.state_mut().import.text = "Nội dung nhận dạng".to_owned();
+    harness.run();
+    harness.get_by_label("Kiểm tra bản nháp").click();
+    harness.run();
+
+    assert_eq!(
+        harness.state().import.source,
+        SourceKind::Image,
+        "chỉ cắt bớt đoạn thừa của bài OCR phải giữ nguồn Image"
+    );
+    assert!(
+        harness
+            .state()
+            .import
+            .warnings
+            .contains(&DraftWarning::OcrNeedsCheck),
+        "chỉ cắt bớt đoạn thừa của bài OCR phải giữ lời nhắc OCR"
+    );
+}
+
+#[test]
+fn import_file_button_with_existing_draft_asks_confirmation_and_cancel_keeps_draft() {
+    let backend = Arc::new(TestBackend::default());
+    let mut harness = open_import_tab(backend.clone());
+
+    let draft_title = "Bản nháp đang soạn";
+    let draft_text = "Nội dung học sinh đang gõ dở cần giữ nguyên.";
+    harness.state_mut().import.title = draft_title.to_owned();
+    harness.state_mut().import.text = draft_text.to_owned();
+    harness.state_mut().import.file_path = "/tmp/tai-lieu-moi.png".to_owned();
+    harness.run();
+
+    harness.get_by_label("Nhập từ tệp").click();
+    harness.run();
+
+    assert_eq!(
+        backend.count_submitted(|c| matches!(c, Command::ImportFile { .. })),
+        0,
+        "bấm Nhập từ tệp khi đang có bản nháp phải hỏi xác nhận trước khi gửi lệnh"
+    );
+    assert!(
+        harness.query_by_label_contains("Ghi đè bản nháp").is_some(),
+        "phải hiện nút xác nhận Ghi đè bản nháp"
+    );
+
+    harness.get_by_label("Hủy").click();
+    harness.run();
+
+    assert_eq!(
+        backend.count_submitted(|c| matches!(c, Command::ImportFile { .. })),
+        0
+    );
+    assert_eq!(harness.state().import.title, draft_title);
+    assert_eq!(harness.state().import.text, draft_text);
+    assert!(harness.query_by_label_contains("Ghi đè bản nháp").is_none());
+
+    // Bấm lại và xác nhận ghi đè -> gửi đúng lệnh ImportFile.
+    harness.get_by_label("Nhập từ tệp").click();
+    harness.run();
+    harness.get_by_label("Ghi đè bản nháp").click();
+    harness.run();
+
+    assert_eq!(
+        backend.count_submitted(|c| matches!(c, Command::ImportFile { .. })),
+        1,
+        "xác nhận ghi đè từ nút Nhập từ tệp phải gửi Command::ImportFile"
+    );
+    assert_eq!(harness.state().import.title, "tai-lieu-moi");
 }

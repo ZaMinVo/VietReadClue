@@ -63,13 +63,24 @@ impl ImportState {
         !self.title.trim().is_empty() || !self.text.trim().is_empty()
     }
 
-    pub fn on_draft_loaded(&mut self, draft: Draft) {
-        let same_file_origin = self.checking_draft
-            && matches!(self.source, SourceKind::Image | SourceKind::Pdf)
+    fn keeps_current_file_origin(&self, candidate_text: &str) -> bool {
+        matches!(self.source, SourceKind::Image | SourceKind::Pdf)
             && self
                 .file_origin_text
                 .as_deref()
-                .is_some_and(|origin| keeps_file_origin(origin, &draft.text));
+                .is_some_and(|origin| keeps_file_origin(origin, candidate_text))
+    }
+
+    pub fn effective_source(&self) -> SourceKind {
+        if self.keeps_current_file_origin(&self.text) {
+            self.source
+        } else {
+            SourceKind::Paste
+        }
+    }
+
+    pub fn on_draft_loaded(&mut self, draft: Draft) {
+        let same_file_origin = self.checking_draft && self.keeps_current_file_origin(&draft.text);
         let keep_ocr_warning =
             same_file_origin && self.warnings.contains(&DraftWarning::OcrNeedsCheck);
 
@@ -189,11 +200,14 @@ impl ImportState {
                             .add_enabled(can_import_file, egui::Button::new("Nhập từ tệp"))
                             .clicked()
                         {
-                            self.busy = true;
-                            self.notice = None;
-                            action = ImportAction::Send(Command::ImportFile {
-                                path: PathBuf::from(self.file_path.trim()),
-                            });
+                            let path = PathBuf::from(self.file_path.trim());
+                            if self.has_draft_content() {
+                                self.pending_drop = Some(path);
+                            } else {
+                                self.busy = true;
+                                self.notice = None;
+                                action = ImportAction::Send(Command::ImportFile { path });
+                            }
                         }
                     });
                     if let Some(pending_path) = self.pending_drop.clone() {
@@ -350,12 +364,13 @@ impl ImportState {
                             )
                             .clicked()
                         {
+                            let source = self.effective_source();
                             self.busy = true;
                             self.notice = None;
                             action = ImportAction::Send(Command::SaveDocument {
                                 title: self.title.clone(),
                                 text: self.text.clone(),
-                                source: self.source,
+                                source,
                             });
                         }
                     });
@@ -444,18 +459,47 @@ fn card_frame() -> egui::Frame {
         .inner_margin(egui::Margin::same(14))
 }
 
+fn strip_vietnamese_diacritics(ch: char) -> Option<char> {
+    match ch {
+        '\u{0300}'..='\u{036f}' => None,
+        'à' | 'á' | 'ả' | 'ã' | 'ạ' | 'ă' | 'ằ' | 'ắ' | 'ẳ' | 'ẵ' | 'ặ' | 'â' | 'ầ' | 'ấ' | 'ẩ'
+        | 'ẫ' | 'ậ' => Some('a'),
+        'đ' => Some('d'),
+        'è' | 'é' | 'ẻ' | 'ẽ' | 'ẹ' | 'ê' | 'ề' | 'ế' | 'ể' | 'ễ' | 'ệ' => {
+            Some('e')
+        }
+        'ì' | 'í' | 'ỉ' | 'ĩ' | 'ị' => Some('i'),
+        'ò' | 'ó' | 'ỏ' | 'õ' | 'ọ' | 'ô' | 'ồ' | 'ố' | 'ổ' | 'ỗ' | 'ộ' | 'ơ' | 'ờ' | 'ớ' | 'ở'
+        | 'ỡ' | 'ợ' => Some('o'),
+        'ù' | 'ú' | 'ủ' | 'ũ' | 'ụ' | 'ư' | 'ừ' | 'ứ' | 'ử' | 'ữ' | 'ự' => {
+            Some('u')
+        }
+        'ỳ' | 'ý' | 'ỷ' | 'ỹ' | 'ỵ' => Some('y'),
+        other => Some(other),
+    }
+}
+
 fn normalized_words(text: &str) -> Vec<String> {
     text.split_whitespace()
         .map(|w| {
             w.trim_matches(|c: char| !c.is_alphanumeric())
                 .to_lowercase()
+                .chars()
+                .filter_map(strip_vietnamese_diacritics)
+                .collect::<String>()
         })
         .filter(|w| !w.is_empty())
         .collect()
 }
 
-/// Kiểm tra nội dung sau khi sửa còn là bản OCR từ tệp gốc (chỉ chỉnh lỗi chính tả)
-/// hay đã bị thay thế bằng một văn bản dán khác.
+/// Kiểm tra nội dung sau khi sửa còn là bản OCR từ tệp gốc (sửa lỗi chính tả, sửa dấu
+/// hoặc cắt bớt đoạn thừa) hay đã bị thay thế bằng một văn bản dán khác.
+///
+/// So khớp theo từ đã bỏ dấu tiếng Việt và đo theo tỉ lệ từ *hiện tại* có mặt trong
+/// bản gốc (`matched / cur.len() >= 0.5`). Như vậy:
+/// - sửa dấu toàn bài vẫn giữ nguồn tệp và lời nhắc OCR;
+/// - chỉ cắt bớt đoạn thừa vẫn giữ nguồn tệp và lời nhắc OCR;
+/// - dán bài dài chứa lại vài từ của bản OCR ngắn sẽ bị coi là chữ dán (`Paste`).
 fn keeps_file_origin(origin: &str, current: &str) -> bool {
     let cur = normalized_words(current);
     if cur.is_empty() {
@@ -481,7 +525,5 @@ fn keeps_file_origin(origin: &str, current: &str) -> bool {
             matched += 1;
         }
     }
-    // Giữ lại ít nhất 60% số từ của bản gốc để tránh trường hợp dán bài tiếng Việt khác
-    // có trùng vài từ nối thông dụng.
-    matched * 5 >= orig.len() * 3
+    matched * 2 >= cur.len()
 }
