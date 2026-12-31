@@ -214,7 +214,7 @@ impl Engine for CliEngine {
                     "--system-prompt",
                     &req.instructions,
                 ],
-                &req.passage,
+                &without_mentions(&req.passage),
                 cancel,
                 end,
                 None,
@@ -236,7 +236,8 @@ impl Engine for CliEngine {
                 let work = tempfile::tempdir().map_err(|_| failure(ErrorKind::Storage, true))?;
                 let args = codex_args(work.path(), schema.path())?;
                 let home = login_only_home()?;
-                let stdin = format!("{}\n\n{}", req.instructions, req.passage);
+                let passage = without_mentions(&req.passage);
+                let stdin = format!("{}\n\n{passage}", req.instructions);
                 run(
                     &self.path,
                     &args,
@@ -263,6 +264,14 @@ fn deadline(timeout: Duration) -> Instant {
     now.checked_add(timeout).unwrap_or(now)
 }
 
+/// Cả hai CLI tự nạp file khi thấy vài ký tự trong lời nhắc, kể cả khi mọi công cụ
+/// đã tắt: Claude Code với `@đường-dẫn`, Codex với `$tên-skill` (nạp `SKILL.md`).
+/// `passage` là JSON nên hai ký tự này chỉ nằm trong chuỗi; viết thành `\uXXXX`
+/// thì mô hình vẫn đọc ra cùng nội dung.
+fn without_mentions(passage: &str) -> String {
+    passage.replace('@', "\\u0040").replace('$', "\\u0024")
+}
+
 /// `CODEX_HOME` riêng cho một lần tạo câu hỏi. Codex luôn gửi `AGENTS.md` trong đó
 /// và không có cờ tắt, nên chỉ liên kết hai tệp đăng nhập. codex-cli 0.180.0 ghi
 /// xuyên qua liên kết, và dùng chung `auth.lock` để không làm mới token chồng nhau.
@@ -285,8 +294,14 @@ fn codex_args<'a>(work: &'a Path, schema: &'a Path) -> Result<Vec<&'a str>, AiFa
         .ok_or_else(|| failure(ErrorKind::Storage, false))?;
     let mut args = vec![
         "exec",
-        "--sandbox",
-        "read-only",
+        // `apply_patch` không tắt được và đọc file để đối chiếu, nên cấm đọc mọi
+        // thứ ngoài phần hệ thống mà Codex luôn mở. Không dùng kèm `--sandbox`.
+        "-c",
+        r#"default_permissions="readclue""#,
+        "-c",
+        r#"permissions.readclue.filesystem={":root"="deny"}"#,
+        "-c",
+        r#"approval_policy="never""#,
         "--ephemeral",
         "--ignore-user-config",
         "--ignore-rules",

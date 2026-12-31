@@ -66,7 +66,9 @@ pub(super) fn run(
     command
         .env_clear()
         .env("PATH", search_path(executable))
-        .env("LANG", "en_US.UTF-8");
+        .env("LANG", "en_US.UTF-8")
+        // Claude Code: không tự đính kèm file hay ngữ cảnh máy vào lời nhắc.
+        .env("CLAUDE_CODE_DISABLE_ATTACHMENTS", "1");
     for name in ["HOME", "USER", "LOGNAME", "TMPDIR"] {
         if let Some(value) = std::env::var_os(name) {
             command.env(name, value);
