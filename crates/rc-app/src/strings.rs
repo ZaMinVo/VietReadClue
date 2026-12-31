@@ -5,6 +5,12 @@ use rc_contract::{
     Progress, ReportReason, ReviewStatus, SetOrigin, SignInPrompt, Stage,
 };
 
+/// Nhãn đi kèm cho câu/bộ do AI viết (kể cả khi đã duyệt hoặc là bài kèm sẵn).
+pub const AI_GENERATED_LABEL: &str = "AI viết";
+
+/// Phiên bản Codex CLI đã đo cờ cách ly (khớp `rc-ai/src/cli/mod.rs`; chờ `rc-contract` xuất hằng số).
+pub const CODEX_MEASURED_VERSION: &str = "0.180.0";
+
 /// Thông báo lỗi cho người dùng: tiêu đề ngắn và việc cần làm tiếp.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ErrorText {
@@ -83,7 +89,9 @@ pub fn error_message(kind: &ErrorKind) -> ErrorText {
             } else {
                 format!("Phiên bản công cụ AI đang cài ({found}) chưa được kiểm an toàn.")
             },
-            "Cài đúng phiên bản app đã kiểm hoặc chọn cách kết nối khác trong khu người lớn.",
+            format!(
+                "Với Codex, app đã kiểm bản {CODEX_MEASURED_VERSION} (cài đúng bản đó). Với công cụ khác, cài phiên bản app đã kiểm hoặc chọn cách kết nối khác trong khu người lớn."
+            ),
         ),
         E::ConsentRequired => ErrorText::new(
             "Cần đồng ý điều khoản trước khi gửi bài cho AI.",
@@ -285,6 +293,21 @@ pub fn consent_notice(id: EngineId) -> String {
         _ => format!(
             "Nội dung bài đọc (đã che số theo quy tắc cục bộ) sẽ được gửi tới {provider} qua công cụ bạn đã đăng nhập trên máy."
         ),
+    }
+}
+
+pub fn cli_install_guide(id: EngineId) -> Option<String> {
+    match id {
+        EngineId::ClaudeCode => {
+            let [major, minor, patch] = CLAUDE_MIN_VERSION;
+            Some(format!(
+                "Cài Claude Code từ trang chính thức của Anthropic (cần bản {major}.{minor}.{patch} trở lên). Sau khi cài xong, bấm \"Làm mới\" để kiểm tra."
+            ))
+        }
+        EngineId::Codex => Some(format!(
+            "Cài Codex CLI đúng bản đã kiểm {CODEX_MEASURED_VERSION} (ví dụ: `npm install -g @openai/codex@{CODEX_MEASURED_VERSION}`). Sau khi cài xong, bấm \"Làm mới\" để kiểm tra."
+        )),
+        _ => None,
     }
 }
 

@@ -120,7 +120,10 @@ impl ReadClueApp {
             Command::StartPractice { .. } => JobKind::StartPractice,
             Command::StartReview => JobKind::StartReview,
             Command::GetDocument { .. } => JobKind::GetDocument,
-            Command::SubmitAnswer { question, .. } => JobKind::SubmitAnswer(*question),
+            Command::SubmitAnswer { question, .. } => {
+                self.practice.submitting_answer = true;
+                JobKind::SubmitAnswer(*question)
+            }
             Command::ReportQuestion { id, .. } => JobKind::ReportQuestion(*id),
             Command::GetAnalytics => {
                 self.progress.loading = true;
@@ -128,9 +131,20 @@ impl ReadClueApp {
             }
             Command::ExportStudentData { .. } => JobKind::ExportStudentData,
             Command::DeleteStudentData => JobKind::DeleteStudentData,
-            Command::ImportText { .. } => JobKind::ImportText,
-            Command::ImportFile { .. } => JobKind::ImportFile,
-            Command::SaveDocument { .. } => JobKind::SaveDocument,
+            Command::ImportText { .. } => {
+                self.import.busy = true;
+                self.import.checking_draft = true;
+                JobKind::ImportText
+            }
+            Command::ImportFile { .. } => {
+                self.import.busy = true;
+                self.import.checking_draft = false;
+                JobKind::ImportFile
+            }
+            Command::SaveDocument { .. } => {
+                self.import.busy = true;
+                JobKind::SaveDocument
+            }
             Command::ListDocuments => JobKind::ListDocuments,
             Command::DeleteDocument { .. } => JobKind::DeleteDocument,
             Command::EnterAdultArea { .. } => JobKind::EnterAdultArea,
@@ -153,7 +167,10 @@ impl ReadClueApp {
                 JobKind::ReviewQuestion(set_id)
             }
             Command::ExportSet { .. } => JobKind::ExportSet,
-            Command::ImportSet { .. } => JobKind::ImportSet,
+            Command::ImportSet { .. } => {
+                self.import.busy = true;
+                JobKind::ImportSet
+            }
             _ => return,
         };
         let retry_cmd = clone_for_retry(&cmd);
@@ -190,7 +207,13 @@ impl ReadClueApp {
                         Some(i) => (Some(i.kind), i.retry_cmd),
                         None => (None, None),
                     };
+                    let refresh_engines = matches!(kind, Some(JobKind::GenerateQuiz))
+                        && err.kind == rc_contract::ErrorKind::NotSignedIn
+                        && self.adult.in_area;
                     self.handle_failed_or_cancelled(kind);
+                    if refresh_engines {
+                        self.send(Command::ListEngines);
+                    }
                     self.last_failed_cmd = if err.retryable { retry_cmd } else { None };
                     self.last_error = Some(err);
                 }
@@ -208,7 +231,12 @@ impl ReadClueApp {
             Some(JobKind::ListSets) => self.practice.loading_sets = false,
             Some(JobKind::SubmitAnswer(_)) => self.practice.submitting_answer = false,
             Some(JobKind::GetAnalytics) => self.progress.loading = false,
-            Some(JobKind::ImportText | JobKind::ImportFile | JobKind::SaveDocument) => {
+            Some(
+                JobKind::ImportText
+                | JobKind::ImportFile
+                | JobKind::SaveDocument
+                | JobKind::ImportSet,
+            ) => {
                 self.import.on_failed_or_cancelled();
             }
             Some(JobKind::DeleteDocument) => {
@@ -309,7 +337,8 @@ impl ReadClueApp {
                 self.adult.on_exported(path, bytes);
             }
             (Some(JobKind::ImportSet), Reply::SetSummary(summary)) => {
-                self.adult.on_set_imported(summary);
+                self.adult.on_set_imported(summary.clone());
+                self.import.on_set_imported(summary);
                 self.send(Command::ListSets);
             }
             _ => {}
@@ -330,6 +359,30 @@ impl ReadClueApp {
         }
     }
 
+    fn handle_dropped_files(&mut self, ctx: &egui::Context) {
+        if self.active_tab != Tab::Import || self.import.busy {
+            return;
+        }
+        let dropped = ctx.input(|i| i.raw.dropped_files.clone());
+        let Some(file) = dropped.first() else {
+            return;
+        };
+        let path = file.path().to_path_buf();
+        let is_readclue = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| e.eq_ignore_ascii_case("readclue"));
+        if is_readclue {
+            self.import.import_set_path = path.display().to_string();
+            self.import.notice = None;
+            self.send(Command::ImportSet { path });
+        } else {
+            self.import.file_path = path.display().to_string();
+            self.import.notice = None;
+            self.send(Command::ImportFile { path });
+        }
+    }
+
     pub fn render_ui(&mut self, ui: &mut Ui) {
         if !self.theme_applied {
             apply_theme(ui.ctx());
@@ -347,6 +400,7 @@ impl ReadClueApp {
 
         self.poll_events();
         self.ensure_tab_loaded();
+        self.handle_dropped_files(ui.ctx());
 
         let prev_tab = self.active_tab;
         egui::Panel::top("rc_header")
