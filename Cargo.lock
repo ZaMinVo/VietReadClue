@@ -3316,7 +3316,10 @@ dependencies = [
 name = "rc-accept"
 version = "0.1.0"
 dependencies = [
+ "egui",
+ "egui_kittest",
  "rc-ai",
+ "rc-app",
  "rc-contract",
  "rc-fake",
  "rc-service",
