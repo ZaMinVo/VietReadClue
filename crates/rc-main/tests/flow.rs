@@ -83,9 +83,9 @@ fn a_reviewed_set_can_be_imported_and_finished_on_the_real_core() {
     click(&mut app, "Bắt đầu làm bài: Vườn rau của ông");
     // Câu giữa cố ý trả lời sai để thấy lõi chấm thật.
     let picks = [
-        ("Tưới rau", "Chính xác!"),
-        ("Ngọn cây", "Chưa đúng."),
-        ("Rơm", "Chính xác!"),
+        ("Tưới rau", "Chính xác"),
+        ("Ngọn cây", "Chưa đúng"),
+        ("Rơm", "Chính xác"),
     ];
     for (i, (pick, verdict)) in picks.into_iter().enumerate() {
         wait_for(&mut app, &format!("Câu {}/3", i + 1));

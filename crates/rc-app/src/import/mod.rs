@@ -164,7 +164,7 @@ impl ImportState {
                     )
                     .color(TEXT_MUTED),
                 );
-                ui.add_space(10.0);
+                ui.add_space(12.0);
 
                 if let Some(msg) = &self.notice {
                     egui::Frame::NONE
@@ -299,7 +299,7 @@ impl ImportState {
                 card_frame().show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.label(RichText::new("Bản nháp bài đọc").font(bold_font(16.0)));
-                    ui.add_space(6.0);
+                    ui.add_space(8.0);
 
                     if !self.warnings.is_empty() {
                         egui::Frame::NONE
@@ -315,7 +315,7 @@ impl ImportState {
                                     );
                                 }
                             });
-                        ui.add_space(6.0);
+                        ui.add_space(8.0);
                     }
 
                     ui.label("Tiêu đề bài đọc:");
@@ -324,7 +324,7 @@ impl ImportState {
                             .desired_width(f32::INFINITY)
                             .hint_text("Ví dụ: Khu vườn trên sân thượng"),
                     );
-                    ui.add_space(6.0);
+                    ui.add_space(8.0);
 
                     ui.label("Nội dung văn bản:");
                     ui.add(
@@ -387,7 +387,7 @@ impl ImportState {
                             action = ImportAction::Send(Command::ListDocuments);
                         }
                     });
-                    ui.add_space(6.0);
+                    ui.add_space(8.0);
 
                     if self.documents.is_empty() {
                         ui.label(RichText::new("Chưa có bài đọc nào được lưu.").color(TEXT_MUTED));

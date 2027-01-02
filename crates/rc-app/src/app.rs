@@ -427,10 +427,23 @@ impl ReadClueApp {
                         );
                     }
                     ui.separator();
-                    ui.selectable_value(&mut self.active_tab, Tab::Practice, "Đọc & Làm bài");
-                    ui.selectable_value(&mut self.active_tab, Tab::Review, "Ôn tập & Tiến độ");
-                    ui.selectable_value(&mut self.active_tab, Tab::Import, "Nhập bài");
-                    ui.selectable_value(&mut self.active_tab, Tab::Adult, "Khu người lớn");
+                    for (tab, label) in [
+                        (Tab::Practice, "Đọc & Làm bài"),
+                        (Tab::Review, "Ôn tập & Tiến độ"),
+                        (Tab::Import, "Nhập bài"),
+                        (Tab::Adult, "Khu người lớn"),
+                    ] {
+                        let selected = self.active_tab == tab;
+                        let resp = ui.selectable_value(&mut self.active_tab, tab, label);
+                        if selected {
+                            let r = resp.rect;
+                            ui.painter().hline(
+                                r.left()..=r.right(),
+                                r.bottom() - 1.0,
+                                egui::Stroke::new(2.0, ACCENT),
+                            );
+                        }
+                    }
                 });
                 let rect = ui.max_rect();
                 ui.painter().hline(

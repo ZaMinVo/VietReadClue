@@ -73,7 +73,7 @@ impl ProgressState {
                         action = ProgressAction::Send(Command::GetAnalytics);
                     }
                 });
-                ui.add_space(10.0);
+                ui.add_space(12.0);
 
                 if self.loading && self.analytics.is_none() {
                     ui.label(RichText::new("Đang tải thống kê…").color(TEXT_MUTED));
@@ -95,7 +95,7 @@ impl ProgressState {
                         );
                     } else {
                         ui.label(format!("Bạn có {due} câu sai đến hạn cần ôn lại."));
-                        ui.add_space(6.0);
+                        ui.add_space(8.0);
                         if ui
                             .add(
                                 egui::Button::new(
@@ -143,7 +143,7 @@ impl ProgressState {
                             RichText::new(format!("Tổng số câu đã trả lời: {}", analytics.answered))
                                 .font(bold_font(15.0)),
                         );
-                        ui.add_space(6.0);
+                        ui.add_space(8.0);
                     }
 
                     ui.label(RichText::new("Theo mức độ").font(bold_font(15.0)));
@@ -166,15 +166,15 @@ impl ProgressState {
                 card_frame().show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.label(RichText::new("Quản lý dữ liệu trên máy").font(bold_font(17.0)));
-                    ui.add_space(6.0);
+                    ui.add_space(8.0);
 
                     if let Some(msg) = &self.export_notice {
                         ok_banner(ui, msg);
-                        ui.add_space(6.0);
+                        ui.add_space(8.0);
                     }
                     if let Some(msg) = &self.delete_notice {
                         ok_banner(ui, msg);
-                        ui.add_space(6.0);
+                        ui.add_space(8.0);
                     }
 
                     ui.label("Đường dẫn tệp xuất dữ liệu:");
@@ -196,9 +196,9 @@ impl ProgressState {
                         }
                     });
 
-                    ui.add_space(10.0);
+                    ui.add_space(12.0);
                     ui.separator();
-                    ui.add_space(6.0);
+                    ui.add_space(8.0);
 
                     if !self.confirm_delete {
                         if ui
@@ -231,7 +231,7 @@ impl ProgressState {
                                 ui.label(
                                     RichText::new("Hành động này không thể hoàn tác.").color(TEXT_PRIMARY),
                                 );
-                                ui.add_space(6.0);
+                                ui.add_space(8.0);
                                 ui.horizontal_wrapped(|ui| {
                                     if ui
                                         .add(
@@ -260,9 +260,10 @@ impl ProgressState {
 fn show_rate_row(ui: &mut Ui, label: &str, rate: Rate) {
     ui.horizontal_wrapped(|ui| {
         ui.allocate_ui_with_layout(
-            egui::vec2(108.0, 20.0),
+            egui::vec2(120.0, 20.0),
             egui::Layout::left_to_right(egui::Align::Center),
             |ui| {
+                ui.set_min_width(120.0);
                 ui.label(RichText::new(label).color(TEXT_SECONDARY));
             },
         );
@@ -289,8 +290,17 @@ fn show_rate_row(ui: &mut Ui, label: &str, rate: Rate) {
                         egui::Rect::from_min_size(rect.min, egui::vec2(fill_w, rect.height()));
                     painter.rect_filled(fill_rect, 4.0, ACCENT);
                 }
-                ui.label(
-                    RichText::new(format!("{pct}% ({correct}/{answered})")).color(TEXT_PRIMARY),
+                ui.add_space(8.0);
+                ui.allocate_ui_with_layout(
+                    egui::vec2(96.0, 20.0),
+                    egui::Layout::right_to_left(egui::Align::Center),
+                    |ui| {
+                        ui.set_min_width(96.0);
+                        ui.label(
+                            RichText::new(format!("{pct}% ({correct}/{answered})"))
+                                .color(TEXT_PRIMARY),
+                        );
+                    },
                 );
             }
         }

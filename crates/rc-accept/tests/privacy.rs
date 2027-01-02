@@ -228,9 +228,9 @@ fn student_flow() {
 
     // Làm bài, cố ý sai câu giữa để có câu ôn.
     click(&mut app, "Bắt đầu làm bài: Vườn rau của ông");
-    answer(&mut app, "Tưới rau", "Chính xác!", "Câu tiếp theo");
-    answer(&mut app, "Ngọn cây", "Chưa đúng.", "Câu tiếp theo");
-    answer(&mut app, "Rơm", "Chính xác!", "Xem kết quả");
+    answer(&mut app, "Tưới rau", "Chính xác", "Câu tiếp theo");
+    answer(&mut app, "Ngọn cây", "Chưa đúng", "Câu tiếp theo");
+    answer(&mut app, "Rơm", "Chính xác", "Xem kết quả");
     wait_for(&mut app, "Kết quả: 2/3 câu đúng");
 
     // Ôn tập.
@@ -239,7 +239,7 @@ fn student_flow() {
     click(&mut app, "Ôn tập & Tiến độ");
     click(&mut app, "Làm mới");
     click(&mut app, "Bắt đầu ôn tập");
-    answer(&mut app, "Gốc cây", "Chính xác!", "Xem kết quả");
+    answer(&mut app, "Gốc cây", "Chính xác", "Xem kết quả");
 
     // Thống kê, xuất, xóa.
     click(&mut app, "Ôn tập & Tiến độ");

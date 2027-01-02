@@ -274,7 +274,7 @@ impl AdultState {
         card_frame().show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.heading("Khu dành cho người lớn");
-            ui.add_space(6.0);
+            ui.add_space(8.0);
             ui.label(
                 "Khu này dùng để kết nối công cụ AI, xác nhận đồng ý gửi bài, duyệt câu hỏi và xuất tệp .readclue.",
             );
@@ -300,7 +300,7 @@ impl AdultState {
         card_frame().show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.label(RichText::new("1. Kết nối công cụ AI").font(bold_font(16.0)));
-            ui.add_space(6.0);
+            ui.add_space(8.0);
 
             if self.engines.is_empty() {
                 ui.label(RichText::new("Đang tải danh sách công cụ AI…").color(TEXT_MUTED));
@@ -322,7 +322,7 @@ impl AdultState {
                 self.confirm_sign_out = false;
                 self.confirm_delete_api_key = false;
             }
-            ui.add_space(6.0);
+            ui.add_space(8.0);
 
             if let Some(status) = self.selected_engine_status().cloned() {
                 let state_text = engine_state_label(status.state);
@@ -370,7 +370,7 @@ impl AdultState {
                         .color(WARN_TEXT),
                     );
                 }
-                ui.add_space(6.0);
+                ui.add_space(8.0);
 
                 let can_cli_sign_out = matches!(
                     status.state,
@@ -417,7 +417,7 @@ impl AdultState {
                 });
 
                 if status.id == EngineId::ApiKeyAnthropic && self.confirm_delete_api_key {
-                    ui.add_space(6.0);
+                    ui.add_space(8.0);
                     egui::Frame::NONE
                         .fill(WARN_BG)
                         .stroke(Stroke::new(1.0, WARN_TEXT))
@@ -431,7 +431,7 @@ impl AdultState {
                                 )
                                 .color(WARN_TEXT),
                             );
-                            ui.add_space(6.0);
+                            ui.add_space(8.0);
                             ui.horizontal_wrapped(|ui| {
                                 if ui
                                     .add(
@@ -456,7 +456,7 @@ impl AdultState {
                 }
 
                 if self.confirm_sign_out && can_cli_sign_out {
-                    ui.add_space(6.0);
+                    ui.add_space(8.0);
                     egui::Frame::NONE
                         .fill(WARN_BG)
                         .stroke(Stroke::new(1.0, WARN_TEXT))
@@ -471,7 +471,7 @@ impl AdultState {
                                 ))
                                 .color(WARN_TEXT),
                             );
-                            ui.add_space(6.0);
+                            ui.add_space(8.0);
                             ui.horizontal_wrapped(|ui| {
                                 if ui
                                     .add(
@@ -501,7 +501,7 @@ impl AdultState {
         card_frame().show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.label(RichText::new("2. Đồng ý gửi bài & Tạo câu hỏi").font(bold_font(16.0)));
-            ui.add_space(6.0);
+            ui.add_space(8.0);
 
             if self.documents.is_empty() {
                 ui.label(
@@ -530,7 +530,7 @@ impl AdultState {
                     ui.selectable_value(&mut self.selected_level, level, level_label(level));
                 }
             });
-            ui.add_space(6.0);
+            ui.add_space(8.0);
 
             // Xem trước nội dung gửi
             let doc_id = self.documents.get(self.selected_document_idx).map(|d| d.id);
@@ -544,7 +544,7 @@ impl AdultState {
             }
 
             if let Some(preview) = &self.outbound_preview {
-                ui.add_space(6.0);
+                ui.add_space(8.0);
                 egui::Frame::NONE
                     .fill(WARN_BG)
                     .corner_radius(INNER_RADIUS)
@@ -638,7 +638,7 @@ impl AdultState {
             }
 
             if let Some(generated) = &self.last_generated {
-                ui.add_space(6.0);
+                ui.add_space(8.0);
                 let dropped_text: Vec<String> = generated
                     .dropped
                     .iter()
@@ -662,7 +662,7 @@ impl AdultState {
         card_frame().show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.label(RichText::new("3. Duyệt & xuất bộ câu hỏi").font(bold_font(16.0)));
-            ui.add_space(6.0);
+            ui.add_space(8.0);
 
             ui.horizontal_wrapped(|ui| {
                 ui.add(
@@ -715,7 +715,7 @@ impl AdultState {
                         open_set = Some(set.id);
                     }
                 });
-                ui.add_space(3.0);
+                ui.add_space(4.0);
             }
             if let Some(id) = open_set {
                 *action = AdultAction::Send(Command::GetSetForReview { id });
@@ -724,7 +724,7 @@ impl AdultState {
             if let Some(review_set) = self.review_set.clone() {
                 ui.add_space(8.0);
                 ui.separator();
-                ui.add_space(6.0);
+                ui.add_space(8.0);
                 let ai_tag = if review_set.summary.ai_generated
                     && review_set.summary.origin != rc_contract::SetOrigin::AiDraft
                 {
@@ -749,13 +749,13 @@ impl AdultState {
                     ui.label(RichText::new("Tất cả câu hỏi đã được duyệt xong.").color(OK_TEXT));
                 }
 
-                ui.add_space(6.0);
+                ui.add_space(8.0);
                 for item in &review_set.questions {
                     self.show_review_item(ui, item, action);
                     ui.add_space(4.0);
                 }
 
-                ui.add_space(6.0);
+                ui.add_space(8.0);
                 ui.horizontal_wrapped(|ui| {
                     ui.add(
                         egui::TextEdit::singleline(&mut self.export_path)

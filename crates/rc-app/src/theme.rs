@@ -30,14 +30,14 @@ pub const BG_CARD: Color32 = Color32::from_rgb(0xff, 0xff, 0xff); // #ffffff
 pub const BG_HEADER: Color32 = Color32::from_rgb(0xff, 0xff, 0xff); // #ffffff
 pub const BG_RAISED: Color32 = Color32::from_rgb(0xef, 0xef, 0xf2); // #efeff2
 pub const BG_RAISED_HOVER: Color32 = Color32::from_rgb(0xe6, 0xe6, 0xeb); // #e6e6eb
-pub const BORDER_SUBTLE: Color32 = Color32::from_rgb(0xdd, 0xdd, 0xe5); // #dddde5
+pub const BORDER_SUBTLE: Color32 = Color32::from_rgb(0xca, 0xc9, 0xd6); // #cac9d6
 
 pub const TEXT_PRIMARY: Color32 = Color32::from_rgb(0x19, 0x16, 0x40); // #191640 (pinned)
 pub const TEXT_SECONDARY: Color32 = Color32::from_rgb(0x43, 0x40, 0x61); // #434061
 pub const TEXT_MUTED: Color32 = Color32::from_rgb(0x5b, 0x58, 0x75); // #5b5875 (pinned)
 
 pub const ACCENT: Color32 = Color32::from_rgb(0x37, 0x32, 0x7f); // #37327f (pinned)
-pub const ACCENT_SOFT: Color32 = Color32::from_rgb(0xec, 0xeb, 0xf6); // #ecebf6
+pub const ACCENT_SOFT: Color32 = Color32::from_rgb(0xdc, 0xd9, 0xf4); // #dcd9f4
 pub const MINT: Color32 = Color32::from_rgb(0x8f, 0xe3, 0xb0); // #8fe3b0 (pinned)
 
 pub const EVIDENCE_BG: Color32 = MINT;
@@ -146,7 +146,7 @@ pub fn apply_theme(ctx: &egui::Context) {
         ..Default::default()
     };
     style.spacing.item_spacing = egui::vec2(8.0, 8.0);
-    style.spacing.button_padding = egui::vec2(12.0, 6.0);
+    style.spacing.button_padding = egui::vec2(12.0, 4.0);
     style.spacing.window_margin = egui::Margin::same(16);
 
     style.text_styles.insert(
@@ -161,7 +161,7 @@ pub fn apply_theme(ctx: &egui::Context) {
         .insert(TextStyle::Button, FontId::proportional(14.0));
     style
         .text_styles
-        .insert(TextStyle::Small, FontId::proportional(12.5));
+        .insert(TextStyle::Small, FontId::proportional(12.0));
     style
         .text_styles
         .insert(TextStyle::Monospace, FontId::monospace(13.0));

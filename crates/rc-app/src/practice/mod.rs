@@ -555,9 +555,9 @@ impl PracticeState {
                     }
                 } else if let Some(result) = answer {
                     let (bg, fg, heading) = if result.correct {
-                        (OK_BG, OK_TEXT, "Chính xác!")
+                        (OK_BG, OK_TEXT, "Chính xác")
                     } else {
-                        (ERR_BG, ERR_TEXT, "Chưa đúng.")
+                        (ERR_BG, ERR_TEXT, "Chưa đúng")
                     };
 
                     let correct_text = question
@@ -664,7 +664,7 @@ impl PracticeState {
                     });
 
                     if self.report_saved_for == Some(question.id) {
-                        ui.add_space(6.0);
+                        ui.add_space(8.0);
                         ui.label(
                             RichText::new("Đã lưu báo cáo trên máy (không gửi ra ngoài).")
                                 .color(OK_TEXT),
@@ -735,7 +735,7 @@ impl PracticeState {
                 if let Some(level) = self.last_level_after {
                     ui.label(format!("Mức hiện tại: {}", level_label(level)));
                 }
-                ui.add_space(14.0);
+                ui.add_space(16.0);
                 ui.horizontal_wrapped(|ui| {
                     if ui
                         .add(

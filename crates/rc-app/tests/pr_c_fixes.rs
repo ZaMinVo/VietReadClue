@@ -182,7 +182,7 @@ fn assert_scrolls_to_evidence(size: egui::Vec2) {
     harness.run_steps(5);
 
     assert!(
-        harness.query_by_label_contains("Chính xác!").is_some(),
+        harness.query_by_label_contains("Chính xác").is_some(),
         "phải trả lời được câu hỏi trước khi kiểm cuộn căn cứ trên màn {size:?}"
     );
     let after_y = harness.state().practice.last_passage_scroll_y;
