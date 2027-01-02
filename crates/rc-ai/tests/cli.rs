@@ -302,6 +302,43 @@ fn cli_auth_claude_requires_explicit_false_for_signed_out() {
     }
 }
 
+/// harness-access, "Không đọc được trạng thái". CLI treo ở lệnh hỏi phiên bản hoặc hỏi
+/// trạng thái, kể cả sau khi đã in câu "đã đăng nhập", thì chỉ được ghi Chưa rõ.
+#[test]
+fn cli_status_without_reply_in_time_is_unknown() {
+    let hang = "exec /bin/sleep 30";
+    let claude_says_ready = format!("echo '{{\"loggedIn\":true}}'; {hang}");
+    let codex_says_ready = format!(
+        "if [ \"$1\" = '--version' ]; then echo 'codex-cli 0.180.0'; exit 0; fi\n\
+         echo 'Logged in using ChatGPT' >&2; {hang}"
+    );
+    let cases = [
+        ("claude, phiên bản", CliKind::Claude, fixture(hang)),
+        (
+            "claude, trạng thái",
+            CliKind::Claude,
+            claude_fixture(&claude_says_ready),
+        ),
+        ("codex, phiên bản", CliKind::Codex, fixture(hang)),
+        (
+            "codex, trạng thái",
+            CliKind::Codex,
+            fixture(&codex_says_ready),
+        ),
+    ];
+    // Thời hạn hỏi trạng thái là 8 giây mỗi lượt, nên chạy các ca song song.
+    thread::scope(|scope| {
+        for (name, kind, (_dir, path)) in &cases {
+            scope.spawn(move || {
+                let started = Instant::now();
+                let state = CliEngine::new(*kind, path.clone()).status(&CancelFlag::default());
+                assert_eq!(state, EngineState::Unknown, "{name}");
+                assert!(started.elapsed() < Duration::from_secs(15), "{name}");
+            });
+        }
+    });
+}
+
 #[test]
 fn cli_cancel_kills_owned_group_even_when_child_ignores_term() {
     let (dir, path) = claude_fixture(
