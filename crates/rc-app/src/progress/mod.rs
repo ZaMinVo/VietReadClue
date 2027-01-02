@@ -7,8 +7,9 @@ use rc_contract::{Analytics, Command, Rate};
 
 use crate::strings::{kind_label, level_label};
 use crate::theme::{
-    ACCENT, ACCENT_SOFT, BG_CARD, BORDER_SUBTLE, CARD_RADIUS, ERR_BG, ERR_TEXT, INNER_RADIUS,
-    OK_BG, OK_TEXT, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY, WARN_BG, WARN_TEXT, bold_font,
+    ACCENT, ACCENT_SOFT, BORDER_SUBTLE, ERR_BG, ERR_TEXT, INNER_RADIUS, OK_BG, OK_TEXT, TEXT_MUTED,
+    TEXT_PRIMARY, TEXT_SECONDARY, WARN_BG, WARN_TEXT, bold_font, paint_left_spine, paper_card,
+    section_rule,
 };
 
 pub enum ProgressAction {
@@ -81,10 +82,16 @@ impl ProgressState {
                 }
 
                 // 1. Ôn câu sai
-                card_frame().show(ui, |ui| {
+                let review_resp = paper_card(16).show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    ui.label(RichText::new("Ôn câu sai").font(bold_font(17.0)));
+                    ui.label(
+                        RichText::new("Ôn câu sai")
+                            .font(bold_font(18.0))
+                            .color(TEXT_PRIMARY),
+                    );
                     ui.add_space(4.0);
+                    section_rule(ui);
+                    ui.add_space(8.0);
                     let due = self.analytics.as_ref().map(|a| a.due_reviews).unwrap_or(0);
                     if due == 0 {
                         ui.label(
@@ -109,14 +116,21 @@ impl ProgressState {
                         }
                     }
                 });
+                paint_left_spine(ui, review_resp.response.rect, ACCENT);
 
                 ui.add_space(12.0);
 
                 // 2. Thống kê học tập
-                card_frame().show(ui, |ui| {
+                let stats_resp = paper_card(16).show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    ui.label(RichText::new("Thống kê làm bài").font(bold_font(17.0)));
+                    ui.label(
+                        RichText::new("Thống kê làm bài")
+                            .font(bold_font(18.0))
+                            .color(TEXT_PRIMARY),
+                    );
                     ui.add_space(4.0);
+                    section_rule(ui);
+                    ui.add_space(8.0);
 
                     let Some(analytics) = self.analytics.as_ref() else {
                         ui.label(RichText::new("Chưa có dữ liệu làm bài").color(TEXT_MUTED));
@@ -159,13 +173,20 @@ impl ProgressState {
                         show_rate_row(ui, kind_label(*kind), *rate);
                     }
                 });
+                paint_left_spine(ui, stats_resp.response.rect, ACCENT);
 
                 ui.add_space(12.0);
 
                 // 3. Xuất & xóa dữ liệu học sinh
-                card_frame().show(ui, |ui| {
+                let data_resp = paper_card(16).show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    ui.label(RichText::new("Quản lý dữ liệu trên máy").font(bold_font(17.0)));
+                    ui.label(
+                        RichText::new("Quản lý dữ liệu trên máy")
+                            .font(bold_font(18.0))
+                            .color(TEXT_PRIMARY),
+                    );
+                    ui.add_space(4.0);
+                    section_rule(ui);
                     ui.add_space(8.0);
 
                     if let Some(msg) = &self.export_notice {
@@ -251,6 +272,7 @@ impl ProgressState {
                             });
                     }
                 });
+                paint_left_spine(ui, data_resp.response.rect, BORDER_SUBTLE);
             });
 
         action
@@ -258,12 +280,17 @@ impl ProgressState {
 }
 
 fn show_rate_row(ui: &mut Ui, label: &str, rate: Rate) {
-    ui.horizontal_wrapped(|ui| {
+    let avail = ui.available_width();
+    let label_w = if avail < 440.0 { 96.0 } else { 120.0 };
+    let value_w = if avail < 440.0 { 84.0 } else { 96.0 };
+    let gap = 8.0;
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = gap;
         ui.allocate_ui_with_layout(
-            egui::vec2(120.0, 20.0),
+            egui::vec2(label_w, 20.0),
             egui::Layout::left_to_right(egui::Align::Center),
             |ui| {
-                ui.set_min_width(120.0);
+                ui.set_min_width(label_w);
                 ui.label(RichText::new(label).color(TEXT_SECONDARY));
             },
         );
@@ -280,7 +307,8 @@ fn show_rate_row(ui: &mut Ui, label: &str, rate: Rate) {
                     (correct as f32) / (answered as f32)
                 };
                 let pct = (ratio * 100.0).round() as u32;
-                let bar_size = egui::vec2(168.0, 8.0);
+                let bar_w = (avail - label_w - value_w - gap * 2.0).clamp(64.0, 180.0);
+                let bar_size = egui::vec2(bar_w, 8.0);
                 let (rect, _) = ui.allocate_exact_size(bar_size, egui::Sense::hover());
                 let painter = ui.painter();
                 painter.rect_filled(rect, 4.0, ACCENT_SOFT);
@@ -290,12 +318,11 @@ fn show_rate_row(ui: &mut Ui, label: &str, rate: Rate) {
                         egui::Rect::from_min_size(rect.min, egui::vec2(fill_w, rect.height()));
                     painter.rect_filled(fill_rect, 4.0, ACCENT);
                 }
-                ui.add_space(8.0);
                 ui.allocate_ui_with_layout(
-                    egui::vec2(96.0, 20.0),
+                    egui::vec2(value_w, 20.0),
                     egui::Layout::right_to_left(egui::Align::Center),
                     |ui| {
-                        ui.set_min_width(96.0);
+                        ui.set_min_width(value_w);
                         ui.label(
                             RichText::new(format!("{pct}% ({correct}/{answered})"))
                                 .color(TEXT_PRIMARY),
@@ -306,14 +333,6 @@ fn show_rate_row(ui: &mut Ui, label: &str, rate: Rate) {
         }
     });
     ui.add_space(4.0);
-}
-
-fn card_frame() -> egui::Frame {
-    egui::Frame::NONE
-        .fill(BG_CARD)
-        .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-        .corner_radius(CARD_RADIUS)
-        .inner_margin(egui::Margin::same(16))
 }
 
 fn ok_banner(ui: &mut Ui, message: &str) {

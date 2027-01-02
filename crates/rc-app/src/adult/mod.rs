@@ -16,8 +16,8 @@ use crate::strings::{
 };
 
 use crate::theme::{
-    ACCENT, BG_CARD, BORDER_SUBTLE, CARD_RADIUS, ERR_TEXT, INNER_RADIUS, OK_BG, OK_TEXT,
-    TEXT_MUTED, WARN_BG, WARN_TEXT, bold_font,
+    ACCENT, BG_PAPER, BORDER_SUBTLE, CARD_RADIUS, ERR_TEXT, INNER_RADIUS, OK_BG, OK_TEXT,
+    TEXT_MUTED, TEXT_PRIMARY, WARN_BG, WARN_TEXT, bold_font, paint_left_spine, section_rule,
 };
 pub use rc_contract::CONSENT_NOTICE_VERSION;
 
@@ -271,7 +271,7 @@ impl AdultState {
     }
 
     fn show_gate(&mut self, ui: &mut Ui, action: &mut AdultAction) {
-        card_frame().show(ui, |ui| {
+        spine_card(ui, ACCENT, |ui| {
             ui.set_width(ui.available_width());
             ui.heading("Khu dành cho người lớn");
             ui.add_space(8.0);
@@ -279,7 +279,10 @@ impl AdultState {
                 "Khu này dùng để kết nối công cụ AI, xác nhận đồng ý gửi bài, duyệt câu hỏi và xuất tệp .readclue.",
             );
             ui.add_space(8.0);
-            ui.checkbox(&mut self.attested_18_plus, "Tôi xác nhận từ 18 tuổi trở lên");
+            ui.checkbox(
+                &mut self.attested_18_plus,
+                "Tôi xác nhận từ 18 tuổi trở lên",
+            );
             ui.add_space(8.0);
             if ui
                 .add_enabled(
@@ -297,10 +300,16 @@ impl AdultState {
     }
 
     fn show_engines_card(&mut self, ui: &mut Ui, action: &mut AdultAction) {
-        card_frame().show(ui, |ui| {
+        spine_card(ui, ACCENT, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(RichText::new("1. Kết nối công cụ AI").font(bold_font(16.0)));
-            ui.add_space(8.0);
+            ui.label(
+                RichText::new("1. Kết nối công cụ AI")
+                    .font(bold_font(17.0))
+                    .color(TEXT_PRIMARY),
+            );
+            ui.add_space(3.0);
+            section_rule(ui);
+            ui.add_space(6.0);
 
             if self.engines.is_empty() {
                 ui.label(RichText::new("Đang tải danh sách công cụ AI…").color(TEXT_MUTED));
@@ -333,10 +342,7 @@ impl AdultState {
                 };
                 ui.label(format!("Trạng thái: {state_text} · {consent_text}"));
                 if let Some(cli) = &status.cli {
-                    let ver = cli
-                        .version
-                        .as_deref()
-                        .unwrap_or("không đọc được phiên bản");
+                    let ver = cli.version.as_deref().unwrap_or("không đọc được phiên bản");
                     ui.label(
                         RichText::new(format!("Tệp CLI: {} ({ver})", cli.path.display()))
                             .small()
@@ -359,8 +365,7 @@ impl AdultState {
                         ))
                         .color(WARN_TEXT),
                     );
-                } else if status.state == EngineState::CliUnmeasured
-                    && status.id == EngineId::Codex
+                } else if status.state == EngineState::CliUnmeasured && status.id == EngineId::Codex
                 {
                     ui.add_space(4.0);
                     ui.label(
@@ -498,10 +503,16 @@ impl AdultState {
     }
 
     fn show_generate_card(&mut self, ui: &mut Ui, action: &mut AdultAction) {
-        card_frame().show(ui, |ui| {
+        spine_card(ui, ACCENT, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(RichText::new("2. Đồng ý gửi bài & Tạo câu hỏi").font(bold_font(16.0)));
-            ui.add_space(8.0);
+            ui.label(
+                RichText::new("2. Đồng ý gửi bài & Tạo câu hỏi")
+                    .font(bold_font(17.0))
+                    .color(TEXT_PRIMARY),
+            );
+            ui.add_space(3.0);
+            section_rule(ui);
+            ui.add_space(6.0);
 
             if self.documents.is_empty() {
                 ui.label(
@@ -567,11 +578,16 @@ impl AdultState {
             }
 
             if let Some(preview) = &self.outbound_preview {
-                ui.add_space(8.0);
-                egui::Frame::NONE
+                ui.add_space(6.0);
+                let prev_resp = egui::Frame::NONE
                     .fill(WARN_BG)
                     .corner_radius(INNER_RADIUS)
-                    .inner_margin(egui::Margin::same(12))
+                    .inner_margin(egui::Margin {
+                        left: 16,
+                        right: 12,
+                        top: 10,
+                        bottom: 10,
+                    })
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width());
                         ui.label(
@@ -587,11 +603,12 @@ impl AdultState {
                         ui.add_space(4.0);
                         ScrollArea::vertical()
                             .id_salt("rc_outbound_preview_scroll")
-                            .max_height(220.0)
+                            .max_height(190.0)
                             .show(ui, |ui| {
                                 ui.label(&preview.text);
                             });
                     });
+                paint_left_spine(ui, prev_resp.response.rect, WARN_TEXT);
             }
 
             ui.add_space(8.0);
@@ -603,14 +620,14 @@ impl AdultState {
             if !consented {
                 let provider = engine_provider_name(self.selected_engine);
                 ui.label(
-                    RichText::new("Cần xác nhận đồng ý trước khi tạo câu hỏi.").color(WARN_TEXT),
+                    RichText::new("Cần xác nhận đồng ý trước khi tạo câu hỏi").color(WARN_TEXT),
                 );
                 ui.label(consent_notice(self.selected_engine));
                 let preview_ready = self.can_record_consent();
                 if !preview_ready {
                     ui.label(
                         RichText::new(
-                            "Hãy bấm \"Xem trước nội dung gửi\" để kiểm tra toàn bộ văn bản trước khi đồng ý.",
+                            "Hãy bấm \"Xem trước nội dung gửi\" để kiểm tra toàn bộ văn bản trước khi đồng ý",
                         )
                         .color(TEXT_MUTED),
                     );
@@ -636,7 +653,7 @@ impl AdultState {
                 }
             } else {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(RichText::new("Đã xác nhận đồng ý gửi bài.").color(OK_TEXT));
+                    ui.label(RichText::new("Đã xác nhận đồng ý gửi bài").color(OK_TEXT));
                     if ui.button("Thu hồi đồng ý").clicked() {
                         self.consent_checked = false;
                         *action = AdultAction::Send(Command::RevokeConsent {
@@ -682,10 +699,16 @@ impl AdultState {
     }
 
     fn show_sets_and_review_card(&mut self, ui: &mut Ui, action: &mut AdultAction) {
-        card_frame().show(ui, |ui| {
+        spine_card(ui, ACCENT, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(RichText::new("3. Duyệt & xuất bộ câu hỏi").font(bold_font(16.0)));
-            ui.add_space(8.0);
+            ui.label(
+                RichText::new("3. Duyệt & xuất bộ câu hỏi")
+                    .font(bold_font(17.0))
+                    .color(TEXT_PRIMARY),
+            );
+            ui.add_space(3.0);
+            section_rule(ui);
+            ui.add_space(6.0);
 
             ui.horizontal_wrapped(|ui| {
                 ui.add(
@@ -806,7 +829,7 @@ impl AdultState {
 
     fn show_review_item(&mut self, ui: &mut Ui, item: &ReviewItem, action: &mut AdultAction) {
         egui::Frame::NONE
-            .fill(BG_CARD)
+            .fill(BG_PAPER)
             .stroke(Stroke::new(1.0, BORDER_SUBTLE))
             .corner_radius(INNER_RADIUS)
             .inner_margin(egui::Margin::symmetric(12, 8))
@@ -893,10 +916,23 @@ impl AdultState {
     }
 }
 
-fn card_frame() -> egui::Frame {
-    egui::Frame::NONE
-        .fill(BG_CARD)
+fn spine_card(ui: &mut Ui, spine_color: Color32, add_contents: impl FnOnce(&mut Ui)) {
+    let resp = egui::Frame::NONE
+        .fill(BG_PAPER)
         .stroke(Stroke::new(1.0, BORDER_SUBTLE))
         .corner_radius(CARD_RADIUS)
-        .inner_margin(egui::Margin::symmetric(16, 12))
+        .shadow(egui::Shadow {
+            offset: [0, 2],
+            blur: 8,
+            spread: 0,
+            color: Color32::from_black_alpha(10),
+        })
+        .inner_margin(egui::Margin {
+            left: 20,
+            right: 16,
+            top: 12,
+            bottom: 12,
+        })
+        .show(ui, add_contents);
+    paint_left_spine(ui, resp.response.rect, spine_color);
 }

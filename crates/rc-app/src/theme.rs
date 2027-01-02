@@ -175,3 +175,39 @@ pub fn apply_theme(ctx: &egui::Context) {
 pub fn bold_font(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name(FONT_FAMILY_BOLD.into()))
 }
+
+/// Khung thẻ "trang sách" dùng chung cho các màn (nền giấy ấm, đổ bóng nhẹ, chừa lề trái cho gáy chàm).
+pub fn paper_card(vertical_pad: i8) -> egui::Frame {
+    egui::Frame::NONE
+        .fill(BG_PAPER)
+        .stroke(egui::Stroke::new(1.0, BORDER_SUBTLE))
+        .corner_radius(CARD_RADIUS)
+        .shadow(egui::Shadow {
+            offset: [0, 2],
+            blur: 8,
+            spread: 0,
+            color: Color32::from_black_alpha(10),
+        })
+        .inner_margin(egui::Margin {
+            left: 20,
+            right: 16,
+            top: vertical_pad,
+            bottom: vertical_pad,
+        })
+}
+
+/// Vẽ gáy sách dọc mảnh bên trái thẻ.
+pub fn paint_left_spine(ui: &egui::Ui, rect: egui::Rect, color: Color32) {
+    let spine = egui::Rect::from_min_max(
+        egui::pos2(rect.left(), rect.top() + 8.0),
+        egui::pos2(rect.left() + 4.0, rect.bottom() - 8.0),
+    );
+    ui.painter().rect_filled(spine, 2.0, color);
+}
+
+/// Đường kẻ mảnh phân tách tiêu đề và nội dung trong thẻ trang sách.
+pub fn section_rule(ui: &mut egui::Ui) {
+    let width = ui.available_width();
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(width, 1.0), egui::Sense::hover());
+    ui.painter().rect_filled(rect, 0.0, RULE_SUBTLE);
+}

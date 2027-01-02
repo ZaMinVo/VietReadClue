@@ -11,8 +11,8 @@ use rc_contract::{
 
 use crate::strings::draft_warning_label;
 use crate::theme::{
-    ACCENT, BG_CARD, BORDER_SUBTLE, CARD_RADIUS, ERR_TEXT, INNER_RADIUS, OK_BG, OK_TEXT,
-    TEXT_MUTED, WARN_BG, WARN_TEXT, bold_font,
+    ACCENT, BG_PAPER, BORDER_SUBTLE, CARD_RADIUS, ERR_TEXT, INNER_RADIUS, OK_BG, OK_TEXT,
+    TEXT_MUTED, TEXT_PRIMARY, WARN_BG, WARN_TEXT, bold_font, paint_left_spine, section_rule,
 };
 
 pub enum ImportAction {
@@ -179,12 +179,19 @@ impl ImportState {
                 }
 
                 // Khung nhập từ tệp PDF / ảnh
-                card_frame().show(ui, |ui| {
+                spine_card(ui, ACCENT, |ui| {
                     ui.set_width(ui.available_width());
-                    ui.label(RichText::new("Nhập từ tệp PDF hoặc ảnh").font(bold_font(16.0)));
+                    ui.label(
+                        RichText::new("Nhập từ tệp PDF hoặc ảnh")
+                            .font(bold_font(17.0))
+                            .color(TEXT_PRIMARY),
+                    );
+                    ui.add_space(4.0);
+                    section_rule(ui);
+                    ui.add_space(6.0);
                     ui.label(
                         RichText::new(
-                            "Kéo thả tệp PDF, ảnh hoặc .readclue vào cửa sổ này, hoặc nhập đường dẫn bên dưới.",
+                            "Kéo thả tệp PDF, ảnh hoặc .readclue vào cửa sổ này, hoặc nhập đường dẫn bên dưới",
                         )
                         .color(TEXT_MUTED),
                     );
@@ -261,9 +268,16 @@ impl ImportState {
                 ui.add_space(12.0);
 
                 // Khung nhập bộ câu hỏi (.readclue) dành cho cả học sinh
-                card_frame().show(ui, |ui| {
+                spine_card(ui, BORDER_SUBTLE, |ui| {
                     ui.set_width(ui.available_width());
-                    ui.label(RichText::new("Nhập bộ câu hỏi (.readclue)").font(bold_font(16.0)));
+                    ui.label(
+                        RichText::new("Nhập bộ câu hỏi (.readclue)")
+                            .font(bold_font(17.0))
+                            .color(TEXT_PRIMARY),
+                    );
+                    ui.add_space(4.0);
+                    section_rule(ui);
+                    ui.add_space(6.0);
                     ui.label(
                         RichText::new(
                             "Học sinh có thể tự nhập bộ câu hỏi đã được người lớn duyệt",
@@ -296,9 +310,15 @@ impl ImportState {
                 ui.add_space(12.0);
 
                 // Khung soạn / sửa bản nháp
-                card_frame().show(ui, |ui| {
+                spine_card(ui, ACCENT, |ui| {
                     ui.set_width(ui.available_width());
-                    ui.label(RichText::new("Bản nháp bài đọc").font(bold_font(16.0)));
+                    ui.label(
+                        RichText::new("Bản nháp bài đọc")
+                            .font(bold_font(17.0))
+                            .color(TEXT_PRIMARY),
+                    );
+                    ui.add_space(4.0);
+                    section_rule(ui);
                     ui.add_space(8.0);
 
                     if !self.warnings.is_empty() {
@@ -379,10 +399,14 @@ impl ImportState {
                 ui.add_space(12.0);
 
                 // Kho bài đọc đã lưu
-                card_frame().show(ui, |ui| {
+                spine_card(ui, BORDER_SUBTLE, |ui| {
                     ui.set_width(ui.available_width());
                     ui.horizontal_wrapped(|ui| {
-                        ui.label(RichText::new("Bài đọc đã lưu").font(bold_font(16.0)));
+                        ui.label(
+                            RichText::new("Bài đọc đã lưu")
+                                .font(bold_font(17.0))
+                                .color(TEXT_PRIMARY),
+                        );
                         if ui.button("Tải lại").clicked() {
                             action = ImportAction::Send(Command::ListDocuments);
                         }
@@ -451,12 +475,25 @@ impl ImportState {
     }
 }
 
-fn card_frame() -> egui::Frame {
-    egui::Frame::NONE
-        .fill(BG_CARD)
+fn spine_card(ui: &mut Ui, spine_color: Color32, add_contents: impl FnOnce(&mut Ui)) {
+    let resp = egui::Frame::NONE
+        .fill(BG_PAPER)
         .stroke(Stroke::new(1.0, BORDER_SUBTLE))
         .corner_radius(CARD_RADIUS)
-        .inner_margin(egui::Margin::same(16))
+        .shadow(egui::Shadow {
+            offset: [0, 2],
+            blur: 8,
+            spread: 0,
+            color: Color32::from_black_alpha(10),
+        })
+        .inner_margin(egui::Margin {
+            left: 20,
+            right: 16,
+            top: 16,
+            bottom: 16,
+        })
+        .show(ui, add_contents);
+    paint_left_spine(ui, resp.response.rect, spine_color);
 }
 
 fn strip_vietnamese_diacritics(ch: char) -> Option<char> {
