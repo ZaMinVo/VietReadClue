@@ -32,14 +32,14 @@ thấy trên `main` là `ae92bc5`. Chưa dựng thử gói và chưa bấm thử
 | 2 | `fmt`, `clippy`, `test`, `deny`, `audit` đạt trên CI | **Còn thiếu** | Đạt tại máy | CI xanh ở đúng commit phát hành |
 | 3 | Mọi engine phát hành đạt B1 hoặc B2 bằng mã thật | **Còn thiếu** | [Bước thử B2](../spikes/harness.md): Claude Code đạt phần kỹ thuật, Codex đạt có điều kiện, bằng mã thử; [chạy Codex qua mã app](../spikes/codex-e2e.md) ở bản cũ | Giáo viên chấm chất lượng; API key chưa thử; đo lại bằng mã và phiên bản CLI của bản phát hành; chốt engine nào được bật |
 | 4 | Câu kèm sẵn có giáo viên duyệt; không vi phạm bản quyền | **Còn thiếu** | [content/README.md](../../content/README.md): văn bản do AI soạn, chủ dự án đã đồng ý | Giáo viên duyệt 10 bộ; kiểm dữ kiện các bộ 1, 4, 5, 6; chưa rà trùng lặp văn bản |
-| 5 | Luồng học sinh không mở mạng; khóa không có trong log, file xuất | **Đạt một phần** | Trên `main`: test `privacy` chạy trong sandbox chặn mạng; test trong `rc-ai/src/api.rs`: lỗi không chứa khóa; app chỉ in lỗi khởi động, dữ liệu xuất lấy từ cơ sở dữ liệu còn khóa nằm trong Keychain (đọc mã). Chưa merge: xem mục "Quyền riêng tư đang chờ merge" | Đo mạng app thật **lúc làm bài**; kết nối trễ hơn 10 giây; các điểm ở [privacy.md](privacy.md); test quét file xuất tìm khóa |
+| 5 | Luồng học sinh không mở mạng; khóa không có trong log, file xuất | **Đạt một phần** | Trên `main`: test `privacy` chạy trong sandbox chặn mạng; test trong `rc-ai/src/api.rs`: lỗi không chứa khóa; app chỉ in lỗi khởi động, dữ liệu xuất lấy từ cơ sở dữ liệu còn khóa nằm trong Keychain (đọc mã). Merge sau lần đo: xem mục "Quyền riêng tư: merge sau lần đo" | Đo mạng app thật **lúc làm bài**; kết nối trễ hơn 10 giây; các điểm ở [privacy.md](privacy.md); test quét file xuất tìm khóa |
 | 6 | App ký, công chứng, cài và gỡ trên Mac thứ hai | **Còn thiếu** | Script đóng gói [chưa ký](../../packaging/README.md) | Tài khoản Apple Developer, ký, công chứng, thử trên máy thứ hai |
 | 7 | Ít nhất 4/5 học sinh tự làm xong một bài | **Còn thiếu** | Không có | Đồng ý của phụ huynh, buổi dùng thử |
 | 8 | Chủ dự án duyệt release trước khi merge | **Còn thiếu** | Không có | Duyệt sau khi đọc báo cáo bản cuối. Mã đã vào `main` trước bước này; `main` chưa phải bản phát hành |
 
-### Quyền riêng tư đang chờ merge
+### Quyền riêng tư: merge sau lần đo
 
-Hai PR dưới đây **chưa merge** và CI còn đang chạy lúc viết, nên chưa tính là bằng chứng của `main`.
+Hai PR dưới đây đã merge vào `main` (`191a064`) sau lần đo ở trên, ngày 02/01/2027. Bảng kiểm tra không được chạy lại ở commit đó.
 
 - [PR #26](https://github.com/ZaMinVo/VietReadClue/pull/26) (`6ae437c`): app thật dựng từ `59f3a33`, mở và để yên hơn 5 phút,
   không thấy kết nối bằng `nettop`/`lsof` (hai công cụ này bỏ sót kết nối ngắn); một lượt khác trong sandbox cấm mạng
@@ -97,9 +97,8 @@ Trước khi phát cần chỉ định người nhận báo lỗi và nhịp rà
 
 ## Để đổi kết luận
 
-- **Ready with conditions** (chỉ cho thử nội bộ, không có học sinh): CI xanh ở commit thử, kiểm tay đủ luồng, PR #26
-  và #27 đã merge, và đo mạng app thật lúc làm bài không thấy kết nối.
+- **Ready with conditions** (chỉ cho thử nội bộ, không có học sinh): CI xanh ở commit thử, kiểm tay đủ luồng, và đo mạng app thật lúc làm bài không thấy kết nối.
 - **Ready**: đủ cả 8 điều kiện.
 
 [trace.md](trace.md) được đối chiếu ở `aac2ca6`, cũ hơn commit đo ở đây; một số mục "Còn thiếu" trong đó đã được làm
-sau và cần cập nhật. Mục bổ sung test quyền riêng tư đang chờ ở PR #27.
+sau và cần cập nhật (PR #29 cập nhật phần quyền riêng tư).
