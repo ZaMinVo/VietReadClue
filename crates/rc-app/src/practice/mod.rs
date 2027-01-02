@@ -248,7 +248,7 @@ impl PracticeState {
                     );
                     ui.label(
                         RichText::new(
-                            "Bạn có thể bấm \"Tải lại danh sách\" hoặc nhờ người lớn nhập bài ở mục Nhập bài.",
+                            "Bạn có thể bấm \"Tải lại danh sách\" hoặc nhờ người lớn nhập bài ở mục Nhập bài",
                         )
                         .color(TEXT_MUTED),
                     );
@@ -415,6 +415,7 @@ impl PracticeState {
                             evidence_spans,
                             answer.is_some(),
                             should_scroll,
+                            false,
                         ) {
                             self.pending_scroll_to_evidence = None;
                         }
@@ -446,7 +447,13 @@ impl PracticeState {
                 .id_salt("practice_narrow_scroll")
                 .show(ui, |ui| {
                     let passage_resp = ui.scope(|ui| {
-                        self.show_passage_panel(ui, evidence_spans, answer.is_some(), should_scroll)
+                        self.show_passage_panel(
+                            ui,
+                            evidence_spans,
+                            answer.is_some(),
+                            should_scroll,
+                            true,
+                        )
                     });
                     if passage_resp.inner {
                         self.pending_scroll_to_evidence = None;
@@ -471,9 +478,11 @@ impl PracticeState {
         spans: &[Span],
         show_evidence: bool,
         scroll_to_evidence: bool,
+        is_stacked: bool,
     ) -> bool {
         let mut did_scroll = false;
-        let pad = if ui.available_width() < 520.0 { 16 } else { 24 };
+        let pad_x = if ui.available_width() < 520.0 { 16 } else { 24 };
+        let pad_y = if is_stacked { 16 } else { 24 };
         let frame_resp = egui::Frame::NONE
             .fill(BG_PAPER)
             .stroke(Stroke::new(1.0, BORDER_SUBTLE))
@@ -485,10 +494,10 @@ impl PracticeState {
                 color: Color32::from_black_alpha(12),
             })
             .inner_margin(egui::Margin {
-                left: pad,
+                left: pad_x,
                 right: 16,
-                top: pad,
-                bottom: pad,
+                top: pad_y,
+                bottom: pad_y,
             })
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
@@ -518,7 +527,7 @@ impl PracticeState {
                     egui::Sense::hover(),
                 );
                 ui.painter().rect_filled(rule_rect, 0.0, RULE_SUBTLE);
-                ui.add_space(12.0);
+                ui.add_space(if is_stacked { 8.0 } else { 12.0 });
 
                 let segments = highlight_spans(&doc.text, spans);
                 let mut job = egui::text::LayoutJob::default();
@@ -563,7 +572,7 @@ impl PracticeState {
 
                 let scroll_output = ScrollArea::vertical()
                     .id_salt("passage_body_scroll")
-                    .max_height(460.0)
+                    .max_height(if is_stacked { 380.0 } else { 460.0 })
                     .show(ui, |ui| {
                         let resp = ui.label(galley);
                         if scroll_to_evidence && let Some(local_rect) = highlight_local_rect {

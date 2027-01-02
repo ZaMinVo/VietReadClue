@@ -276,7 +276,7 @@ impl AdultState {
             ui.heading("Khu dành cho người lớn");
             ui.add_space(8.0);
             ui.label(
-                "Khu này dùng để kết nối công cụ AI, xác nhận đồng ý gửi bài, duyệt câu hỏi và xuất tệp .readclue.",
+                "Khu này dùng để kết nối công cụ AI, xác nhận đồng ý gửi bài, duyệt câu hỏi và xuất tệp .readclue",
             );
             ui.add_space(8.0);
             ui.checkbox(
