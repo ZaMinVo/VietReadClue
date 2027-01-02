@@ -141,6 +141,8 @@ fn import_file_can_be_cancelled_and_keeps_draft() {
         step: Duration::from_secs(600),
     });
     harness.get_by_label("Nhập từ tệp").click();
+    harness.run_steps(2);
+    harness.get_by_label("Ghi đè bản nháp").click();
     harness.run_steps(4);
 
     let import_job = spy
