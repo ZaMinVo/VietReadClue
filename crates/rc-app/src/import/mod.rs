@@ -95,7 +95,7 @@ impl ImportState {
         if keep_ocr_warning && !self.warnings.contains(&DraftWarning::OcrNeedsCheck) {
             self.warnings.push(DraftWarning::OcrNeedsCheck);
         }
-        self.notice = Some(format!("Đã nạp bản nháp ({} từ).", draft.words));
+        self.notice = Some(format!("Đã nạp bản nháp ({} từ)", draft.words));
         self.busy = false;
         self.checking_draft = false;
     }
@@ -109,7 +109,7 @@ impl ImportState {
                     .to_owned(),
             );
         } else {
-            self.notice = Some(format!("Đã nhập bộ câu hỏi: {}.", summary.title));
+            self.notice = Some(format!("Đã nhập bộ câu hỏi: {}", summary.title));
         }
     }
 
@@ -120,7 +120,7 @@ impl ImportState {
         self.warnings.clear();
         self.file_origin_text =
             matches!(doc.source, SourceKind::Image | SourceKind::Pdf).then(|| self.text.clone());
-        self.notice = Some("Đã lưu bài đọc vào máy.".to_owned());
+        self.notice = Some("Đã lưu bài đọc vào máy".to_owned());
         self.busy = false;
     }
 
@@ -131,7 +131,7 @@ impl ImportState {
 
     pub fn on_document_deleted(&mut self) {
         self.confirm_delete = None;
-        self.notice = Some("Đã xóa bài đọc.".to_owned());
+        self.notice = Some("Đã xóa bài đọc".to_owned());
     }
 
     /// Khi xóa thất bại (vd: `AdultRequired`): đóng bước xác nhận, giữ bài trong danh sách.
@@ -160,7 +160,7 @@ impl ImportState {
                 ui.add_space(4.0);
                 ui.label(
                     RichText::new(
-                        "Dán chữ trực tiếp hoặc nhập từ tệp PDF/ảnh, kiểm tra và sửa lại rồi lưu.",
+                        "Dán chữ trực tiếp hoặc nhập từ tệp PDF/ảnh, kiểm tra và sửa lại rồi lưu",
                     )
                     .color(TEXT_MUTED),
                 );
@@ -266,7 +266,7 @@ impl ImportState {
                     ui.label(RichText::new("Nhập bộ câu hỏi (.readclue)").font(bold_font(16.0)));
                     ui.label(
                         RichText::new(
-                            "Học sinh có thể tự nhập bộ câu hỏi đã được người lớn duyệt.",
+                            "Học sinh có thể tự nhập bộ câu hỏi đã được người lớn duyệt",
                         )
                         .color(TEXT_MUTED),
                     );
@@ -390,7 +390,7 @@ impl ImportState {
                     ui.add_space(8.0);
 
                     if self.documents.is_empty() {
-                        ui.label(RichText::new("Chưa có bài đọc nào được lưu.").color(TEXT_MUTED));
+                        ui.label(RichText::new("Chưa có bài đọc nào được lưu").color(TEXT_MUTED));
                     } else {
                         for doc in &self.documents {
                             ui.horizontal_wrapped(|ui| {

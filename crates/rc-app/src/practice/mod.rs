@@ -240,7 +240,7 @@ impl PracticeState {
                 .inner_margin(egui::Margin::same(16))
                 .show(ui, |ui| {
                     ui.label(
-                        RichText::new("Chưa có bộ câu hỏi nào sẵn sàng.")
+                        RichText::new("Chưa có bộ câu hỏi nào sẵn sàng")
                             .font(bold_font(16.0)),
                     );
                     ui.label(
@@ -310,7 +310,7 @@ impl PracticeState {
 
         let total = session.questions.len();
         if total == 0 {
-            ui.label("Bộ này chưa có câu hỏi nào.");
+            ui.label("Bộ này chưa có câu hỏi nào");
             if ui.button("Quay lại danh sách bài").clicked() {
                 self.view = PracticeView::SetList;
             }
@@ -460,7 +460,7 @@ impl PracticeState {
                 if show_evidence && !spans.is_empty() {
                     ui.label(
                         RichText::new(
-                            "Phần tô nền bạc hà và gạch chân chàm là căn cứ cho câu hỏi hiện tại.",
+                            "Phần tô nền bạc hà và gạch chân chàm là căn cứ cho câu hỏi hiện tại",
                         )
                         .small()
                         .color(TEXT_MUTED),
@@ -699,7 +699,7 @@ impl PracticeState {
                     if self.report_saved_for == Some(question.id) {
                         ui.add_space(8.0);
                         ui.label(
-                            RichText::new("Đã lưu báo cáo trên máy (không gửi ra ngoài).")
+                            RichText::new("Đã lưu báo cáo trên máy (không gửi ra ngoài)")
                                 .color(OK_TEXT),
                         );
                     } else if self.reporting {

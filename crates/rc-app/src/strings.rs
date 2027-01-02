@@ -250,13 +250,13 @@ pub fn draft_warning_label(warning: &DraftWarning) -> String {
                 .to_owned()
         }
         DraftWarning::LooksGarbled => {
-            "Nội dung có vẻ bị lỗi phông hoặc ký tự lạ, hãy kiểm tra lại.".to_owned()
+            "Nội dung có vẻ bị lỗi phông hoặc ký tự lạ, hãy kiểm tra lại".to_owned()
         }
         DraftWarning::TooShort { min } => {
-            format!("Bài đọc ngắn hơn mức tối thiểu ({min} từ).")
+            format!("Bài đọc ngắn hơn mức tối thiểu ({min} từ)")
         }
         DraftWarning::TooLong { max } => {
-            format!("Bài đọc dài hơn mức tối đa ({max} từ).")
+            format!("Bài đọc dài hơn mức tối đa ({max} từ)")
         }
     }
 }

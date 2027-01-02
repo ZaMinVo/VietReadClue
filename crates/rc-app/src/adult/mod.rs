@@ -156,7 +156,7 @@ impl AdultState {
 
     pub fn on_exported(&mut self, path: PathBuf, bytes: u64) {
         self.notice = Some(format!(
-            "Đã xuất bộ câu hỏi tới {} ({bytes} byte).",
+            "Đã xuất bộ câu hỏi tới {} ({bytes} byte)",
             path.display()
         ));
     }
@@ -167,7 +167,7 @@ impl AdultState {
                 "Bộ này đang chờ duyệt. Nhập file không thay đổi trạng thái duyệt.".to_owned(),
             );
         } else {
-            self.notice = Some(format!("Đã nhập bộ câu hỏi: {}.", summary.title));
+            self.notice = Some(format!("Đã nhập bộ câu hỏi: {}", summary.title));
         }
     }
 
@@ -365,7 +365,7 @@ impl AdultState {
                     ui.add_space(4.0);
                     ui.label(
                         RichText::new(format!(
-                            "Codex chỉ dùng đúng bản đã kiểm {CODEX_MEASURED_VERSION}."
+                            "Codex chỉ dùng đúng bản đã kiểm {CODEX_MEASURED_VERSION}"
                         ))
                         .color(WARN_TEXT),
                     );
@@ -513,43 +513,46 @@ impl AdultState {
 
             // Chọn bài đọc (#10: đổi bài thì đặt lại ô đồng ý và bản xem trước)
             let prev_doc_idx = self.selected_document_idx;
-            let row_h = ui.text_style_height(&egui::TextStyle::Button)
-                + ui.spacing().button_padding.y * 2.0;
-            ui.horizontal(|ui| {
-                ui.set_min_height(row_h);
-                ui.allocate_ui_with_layout(
-                    egui::vec2(68.0, row_h),
-                    egui::Layout::left_to_right(egui::Align::Center),
-                    |ui| {
-                        ui.label("Bài đọc:");
-                    },
-                );
-                ui.horizontal_wrapped(|ui| {
-                    for (idx, doc) in self.documents.iter().enumerate() {
-                        ui.selectable_value(&mut self.selected_document_idx, idx, &doc.title);
-                    }
+            egui::Grid::new("adult_gen_selectors")
+                .num_columns(2)
+                .min_col_width(68.0)
+                .spacing([8.0, 8.0])
+                .show(ui, |ui| {
+                    ui.vertical(|ui| {
+                        ui.add_space(ui.spacing().button_padding.y * 2.0);
+                        ui.add(
+                            egui::Label::new(RichText::new("Bài đọc:").size(14.0))
+                                .wrap_mode(egui::TextWrapMode::Extend),
+                        );
+                    });
+                    ui.horizontal_wrapped(|ui| {
+                        for (idx, doc) in self.documents.iter().enumerate() {
+                            ui.selectable_value(&mut self.selected_document_idx, idx, &doc.title);
+                        }
+                    });
+                    ui.end_row();
+
+                    ui.vertical(|ui| {
+                        ui.add_space(ui.spacing().button_padding.y * 2.0);
+                        ui.add(
+                            egui::Label::new(RichText::new("Mức độ:").size(14.0))
+                                .wrap_mode(egui::TextWrapMode::Extend),
+                        );
+                    });
+                    ui.horizontal_wrapped(|ui| {
+                        for level in [Level::NhanBiet, Level::ThongHieu, Level::VanDung] {
+                            ui.selectable_value(
+                                &mut self.selected_level,
+                                level,
+                                level_label(level),
+                            );
+                        }
+                    });
+                    ui.end_row();
                 });
-            });
             if self.selected_document_idx != prev_doc_idx {
                 self.reset_consent_preview();
             }
-
-            // Chọn mức độ
-            ui.horizontal(|ui| {
-                ui.set_min_height(row_h);
-                ui.allocate_ui_with_layout(
-                    egui::vec2(68.0, row_h),
-                    egui::Layout::left_to_right(egui::Align::Center),
-                    |ui| {
-                        ui.label("Mức độ:");
-                    },
-                );
-                ui.horizontal_wrapped(|ui| {
-                    for level in [Level::NhanBiet, Level::ThongHieu, Level::VanDung] {
-                        ui.selectable_value(&mut self.selected_level, level, level_label(level));
-                    }
-                });
-            });
             ui.add_space(8.0);
 
             // Xem trước nội dung gửi
@@ -665,10 +668,10 @@ impl AdultState {
                     .map(|(reason, count)| format!("{} ({count})", drop_reason_label(*reason)))
                     .collect();
                 let summary = if dropped_text.is_empty() {
-                    format!("Đã giữ {} câu hỏi.", generated.kept)
+                    format!("Đã giữ {} câu hỏi", generated.kept)
                 } else {
                     format!(
-                        "Đã giữ {} câu hỏi; đã loại: {}.",
+                        "Đã giữ {} câu hỏi; đã loại: {}",
                         generated.kept,
                         dropped_text.join(", ")
                     )
@@ -761,12 +764,12 @@ impl AdultState {
                 if pending > 0 {
                     ui.label(
                         RichText::new(format!(
-                            "Còn {pending} câu chờ duyệt — hãy duyệt hoặc bỏ hết trước khi xuất."
+                            "Còn {pending} câu chờ duyệt — hãy duyệt hoặc bỏ hết trước khi xuất"
                         ))
                         .color(WARN_TEXT),
                     );
                 } else {
-                    ui.label(RichText::new("Tất cả câu hỏi đã được duyệt xong.").color(OK_TEXT));
+                    ui.label(RichText::new("Tất cả câu hỏi đã được duyệt xong").color(OK_TEXT));
                 }
 
                 ui.add_space(8.0);

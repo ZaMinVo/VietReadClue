@@ -76,7 +76,7 @@ fn a_reviewed_set_can_be_imported_and_finished_on_the_real_core() {
     wait_for(&mut app, "Trạng thái:");
     app.state_mut().adult.import_set_path = set.to_str().unwrap().to_owned();
     click(&mut app, "Nhập tệp .readclue");
-    wait_for(&mut app, "Đã nhập bộ câu hỏi: Vườn rau của ông.");
+    wait_for(&mut app, "Đã nhập bộ câu hỏi: Vườn rau của ông");
     shot(&mut app, "01-nhap-bo.png");
 
     app.state_mut().active_tab = Tab::Practice;

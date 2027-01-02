@@ -49,14 +49,14 @@ impl ProgressState {
 
     pub fn on_exported(&mut self, path: PathBuf, bytes: u64) {
         self.export_notice = Some(format!(
-            "Đã xuất dữ liệu học sinh tới {} ({bytes} byte).",
+            "Đã xuất dữ liệu học sinh tới {} ({bytes} byte)",
             path.display()
         ));
     }
 
     pub fn on_deleted(&mut self) {
         self.confirm_delete = false;
-        self.delete_notice = Some("Đã xóa toàn bộ dữ liệu học sinh trên máy này.".to_owned());
+        self.delete_notice = Some("Đã xóa toàn bộ dữ liệu học sinh trên máy này".to_owned());
     }
 
     pub fn show(&mut self, ui: &mut Ui) -> ProgressAction {
@@ -94,7 +94,7 @@ impl ProgressState {
                             .color(TEXT_MUTED),
                         );
                     } else {
-                        ui.label(format!("Bạn có {due} câu sai đến hạn cần ôn lại."));
+                        ui.label(format!("Bạn có {due} câu sai đến hạn cần ôn lại"));
                         ui.add_space(8.0);
                         if ui
                             .add(
@@ -119,7 +119,7 @@ impl ProgressState {
                     ui.add_space(4.0);
 
                     let Some(analytics) = self.analytics.as_ref() else {
-                        ui.label(RichText::new("Chưa có dữ liệu làm bài.").color(TEXT_MUTED));
+                        ui.label(RichText::new("Chưa có dữ liệu làm bài").color(TEXT_MUTED));
                         return;
                     };
 
@@ -229,7 +229,7 @@ impl ProgressState {
                                     .color(ERR_TEXT),
                                 );
                                 ui.label(
-                                    RichText::new("Hành động này không thể hoàn tác.").color(TEXT_PRIMARY),
+                                    RichText::new("Hành động này không thể hoàn tác").color(TEXT_PRIMARY),
                                 );
                                 ui.add_space(8.0);
                                 ui.horizontal_wrapped(|ui| {
@@ -298,6 +298,7 @@ fn show_rate_row(ui: &mut Ui, label: &str, rate: Rate) {
                         ui.set_min_width(96.0);
                         ui.label(
                             RichText::new(format!("{pct}% ({correct}/{answered})"))
+                                .monospace()
                                 .color(TEXT_PRIMARY),
                         );
                     },
