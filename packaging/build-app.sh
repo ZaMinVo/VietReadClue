@@ -7,14 +7,20 @@ cd "$root"
 version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)"
 [ -n "$version" ] || { echo "không đọc được version trong Cargo.toml" >&2; exit 1; }
 
-cargo build --release --locked -p rc-main
+# Chỉ định rõ đích và thư mục build: CARGO_BUILD_TARGET, CARGO_TARGET_DIR hay cấu hình cargo đặt sẵn
+# có thể đưa file vừa dựng đi nơi khác, khiến bước chép lấy nhầm file cũ.
+host="$(rustc -vV | sed -n 's/^host: //p')"
+[ -n "$host" ] || { echo "không đọc được đích của rustc" >&2; exit 1; }
+cargo build --release --locked -p rc-main --target "$host" --target-dir "$root/target"
 
 out="$root/target/package"
 app="$out/VietReadClue.app"
 zip="VietReadClue-$version-$(uname -m)-unsigned.zip"
 rm -rf "$app" "$out/$zip" "$out/$zip.sha256"
-mkdir -p "$app/Contents/MacOS"
-cp "${CARGO_TARGET_DIR:-$root/target}/release/rc-main" "$app/Contents/MacOS/VietReadClue"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp "$root/target/$host/release/rc-main" "$app/Contents/MacOS/VietReadClue"
+# Phông Be Vietnam Pro nhúng trong file chạy; giấy phép OFL phải đi cùng.
+cp "$root/crates/rc-app/assets/fonts/OFL.txt" "$app/Contents/Resources/OFL-BeVietnamPro.txt"
 
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
