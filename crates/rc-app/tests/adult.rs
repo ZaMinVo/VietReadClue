@@ -197,6 +197,8 @@ fn adult_blocks_export_while_pending_questions_exist_then_exports_after_review()
         harness.state().adult.pending_count(),
         total_pending
     );
+    harness.get_by_label("Xuất file .readclue").scroll_to_me();
+    harness.run_steps(3);
     harness.get_by_label("Xuất file .readclue").click();
     harness.run();
     assert_eq!(spy.count_export_set(), 1);

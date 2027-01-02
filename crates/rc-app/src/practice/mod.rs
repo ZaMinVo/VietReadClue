@@ -367,11 +367,19 @@ impl PracticeState {
                     egui::vec2(half, ui.available_height()),
                     egui::Layout::top_down(egui::Align::Min),
                     |ui| {
-                        if let Some(cmd) =
-                            self.show_question_panel(ui, &session, idx, &question, answer.as_ref())
-                        {
-                            action = PracticeAction::Send(cmd);
-                        }
+                        ScrollArea::vertical()
+                            .id_salt("practice_question_scroll")
+                            .show(ui, |ui| {
+                                if let Some(cmd) = self.show_question_panel(
+                                    ui,
+                                    &session,
+                                    idx,
+                                    &question,
+                                    answer.as_ref(),
+                                ) {
+                                    action = PracticeAction::Send(cmd);
+                                }
+                            });
                     },
                 );
             });
@@ -677,19 +685,11 @@ impl PracticeState {
                             .inner_margin(egui::Margin::symmetric(12, 8))
                             .show(ui, |ui| {
                                 ui.set_width(ui.available_width());
-                                ui.horizontal_wrapped(|ui| {
-                                    ui.label(
-                                        RichText::new("Chọn lý do báo sai (chỉ lưu trên máy):")
-                                            .font(bold_font(14.0))
-                                            .color(WARN_TEXT),
-                                    );
-                                    if ui.button("Gửi báo cáo").clicked() {
-                                        command = Some(Command::ReportQuestion {
-                                            id: question.id,
-                                            reason: self.report_reason,
-                                        });
-                                    }
-                                });
+                                ui.label(
+                                    RichText::new("Chọn lý do báo sai (chỉ lưu trên máy):")
+                                        .font(bold_font(14.0))
+                                        .color(WARN_TEXT),
+                                );
                                 for reason in [
                                     ReportReason::WrongAnswer,
                                     ReportReason::TwoAnswers,
@@ -702,6 +702,12 @@ impl PracticeState {
                                         reason,
                                         report_reason_label(reason),
                                     );
+                                }
+                                if ui.button("Gửi báo cáo").clicked() {
+                                    command = Some(Command::ReportQuestion {
+                                        id: question.id,
+                                        reason: self.report_reason,
+                                    });
                                 }
                             });
                     }

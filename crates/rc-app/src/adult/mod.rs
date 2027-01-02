@@ -770,13 +770,19 @@ impl AdultState {
                 }
 
                 ui.add_space(8.0);
-                let can_export = self.try_build_export_cmd().is_some();
-                ui.horizontal(|ui| {
+                for item in &review_set.questions {
+                    self.show_review_item(ui, item, action);
+                    ui.add_space(4.0);
+                }
+
+                ui.add_space(8.0);
+                ui.horizontal_wrapped(|ui| {
                     ui.add(
                         egui::TextEdit::singleline(&mut self.export_path)
-                            .desired_width(220.0)
+                            .desired_width(280.0)
                             .hint_text("bo-cau-hoi.readclue"),
                     );
+                    let can_export = self.try_build_export_cmd().is_some();
                     if ui
                         .add_enabled(
                             can_export,
@@ -791,12 +797,6 @@ impl AdultState {
                         *action = AdultAction::Send(cmd);
                     }
                 });
-
-                ui.add_space(8.0);
-                for item in &review_set.questions {
-                    self.show_review_item(ui, item, action);
-                    ui.add_space(4.0);
-                }
             }
         });
     }
@@ -828,26 +828,6 @@ impl AdultState {
                         ))
                         .color(TEXT_MUTED),
                     );
-                    if self.editing_item != Some(item.id) {
-                        ui.add_space(12.0);
-                        if item.status != ReviewStatus::Approved && ui.button("Duyệt").clicked() {
-                            *action = AdultAction::Send(Command::ReviewQuestion {
-                                id: item.id,
-                                decision: Decision::Approve,
-                            });
-                        }
-                        if item.status != ReviewStatus::Rejected && ui.button("Bỏ").clicked() {
-                            *action = AdultAction::Send(Command::ReviewQuestion {
-                                id: item.id,
-                                decision: Decision::Reject,
-                            });
-                        }
-                        if ui.button("Sửa").clicked() {
-                            self.editing_item = Some(item.id);
-                            self.edit_stem = item.content.stem.clone();
-                            self.edit_explanation = item.content.explanation.clone();
-                        }
-                    }
                 });
 
                 if self.editing_item == Some(item.id) {
@@ -885,6 +865,26 @@ impl AdultState {
                         RichText::new(format!("Giải thích: {}", item.content.explanation))
                             .color(TEXT_MUTED),
                     );
+                    ui.add_space(4.0);
+                    ui.horizontal_wrapped(|ui| {
+                        if item.status != ReviewStatus::Approved && ui.button("Duyệt").clicked() {
+                            *action = AdultAction::Send(Command::ReviewQuestion {
+                                id: item.id,
+                                decision: Decision::Approve,
+                            });
+                        }
+                        if item.status != ReviewStatus::Rejected && ui.button("Bỏ").clicked() {
+                            *action = AdultAction::Send(Command::ReviewQuestion {
+                                id: item.id,
+                                decision: Decision::Reject,
+                            });
+                        }
+                        if ui.button("Sửa").clicked() {
+                            self.editing_item = Some(item.id);
+                            self.edit_stem = item.content.stem.clone();
+                            self.edit_explanation = item.content.explanation.clone();
+                        }
+                    });
                 }
             });
     }

@@ -159,6 +159,8 @@ fn practice_report_question_saves_locally_and_shows_confirmation() {
     harness.run();
     harness.get_by_label_contains("Có hai đáp án đúng").click();
     harness.run();
+    harness.get_by_label("Gửi báo cáo").scroll_to_me();
+    harness.run_steps(3);
     harness.get_by_label("Gửi báo cáo").click();
     harness.run();
 
