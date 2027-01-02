@@ -1,6 +1,6 @@
 # Đối chiếu yêu cầu `add-readclue-mvp` với mã trên `main`
 
-Đối chiếu ngày 31/12/2026 tại commit `aac2ca6`. `cargo test --locked --workspace` trên macOS: 284 đạt, 0 trượt, 7 bỏ qua (các bài cần AI thật).
+Đối chiếu ngày 31/12/2026 tại commit `aac2ca6`, cập nhật 02/01/2027 sau khi #15 merge (`65194ee`). Số test đo tại `aac2ca6`: `cargo test --locked --workspace` trên macOS: 284 đạt, 0 trượt, 7 bỏ qua (các bài cần AI thật).
 
 Trạng thái: **đạt** (mã và test tự động phủ yêu cầu), **đạt một phần**, **thiếu**, **hoãn theo ADR**, **cần người**.
 "Đạt" không có nghĩa là đã thử tay trên app thật: chưa có lần bấm thử tay nào được ghi lại.
@@ -20,7 +20,7 @@ Trạng thái: **đạt** (mã và test tự động phủ yêu cầu), **đạt
 
 | Yêu cầu | Trạng thái | Bằng chứng |
 | --- | --- | --- |
-| Nhập từ ba nguồn | đạt | `rc-import/tests/import.rs:37 photo_of_a_page_becomes_a_draft_that_asks_for_checking`, `:50 pdf_with_a_text_layer_becomes_a_draft`, `:160 cancel_stops_recognition_within_two_seconds`; `rc-app/tests/pr_def_and_fixes.rs:735 dropping_image_file_imports_it_on_import_tab`. Bổ sung **chờ #15**: giữ đúng nguồn khi dán đè, hỏi trước khi file mới ghi đè bản nháp. Chưa thử kéo ảnh chụp sách thật. |
+| Nhập từ ba nguồn | đạt | `rc-import/tests/import.rs:37 photo_of_a_page_becomes_a_draft_that_asks_for_checking`, `:50 pdf_with_a_text_layer_becomes_a_draft`, `:160 cancel_stops_recognition_within_two_seconds`; `rc-app/tests/pr_def_and_fixes.rs:735 dropping_image_file_imports_it_on_import_tab`. Bổ sung từ #15 (`65194ee`): giữ đúng nguồn khi dán đè, hỏi trước khi file mới ghi đè bản nháp. Chưa thử kéo ảnh chụp sách thật. |
 | Từ chối file không dùng được | đạt | `rc-import/tests/import.rs:71 scanned_pdf_has_no_text`, `:76 locked_pdf_is_reported_as_locked`, `:107 file_over_ten_megabytes_is_refused_unread`, `:121 broken_and_cut_off_files_are_corrupt`; câu báo: `rc-app/tests/shell.rs:12 every_error_kind_has_vietnamese_message_and_next_step` |
 | Chuẩn hóa chữ tiếng Việt | đạt | `rc-import/tests/import.rs:81 legacy_font_pdf_is_flagged_as_garbled`, `:173 pasted_nfd_text_is_normalized_and_length_is_flagged`; `rc-app/tests/import.rs:87` |
 | Giới hạn độ dài bài đọc | đạt | `rc-accept/src/contract.rs:327 failed_job_leaves_no_data` (149, 150, 1500, 1501 từ, chạy trên lõi thật qua `contract_real`); câu báo: mã `rc-app/src/strings.rs:61` |
@@ -103,7 +103,6 @@ Mỗi mục một PR nhỏ. Người phụ trách là đề xuất.
 
 | # | Việc | Phụ trách | Cách kiểm |
 | --- | --- | --- | --- |
-| 1 | Review và merge #15 | Bảo QA | CI xanh ở commit mới nhất, `cargo test -p rc-app` |
 | 2 | README, hướng dẫn, thông báo riêng tư, danh sách giới hạn (7.4) | Hùng BE | Người khác làm theo từ bản sao sạch, không bước nào thiếu |
 | 3 | Đóng gói `.app` chưa ký, mã kiểm, cách quay lui (phần không cần chứng chỉ của 7.2) | An DevOps | Dựng từ bản sao sạch, mở được, `shasum -c` |
 | 4 | Bù lỗ test riêng tư: nhập qua giao diện, chờ lâu hơn để bắt kết nối trễ, chạy tới lượt kiểm và lượt giải | Bảo QA | Cấy lệnh mạng tạm thấy test đỏ, gỡ ra thấy xanh |
