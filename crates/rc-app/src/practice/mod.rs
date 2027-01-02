@@ -10,10 +10,10 @@ use rc_contract::{
 
 use crate::strings::{AI_GENERATED_LABEL, level_label, report_reason_label, set_origin_label};
 use crate::theme::{
-    ACCENT, ACCENT_SOFT, BG_CARD, BORDER_SUBTLE, CARD_RADIUS, ERR_BG, ERR_TEXT, EVIDENCE_BG,
-    EVIDENCE_TEXT, EVIDENCE_UNDERLINE, INNER_RADIUS, OK_BG, OK_TEXT, PASSAGE_FONT_SIZE,
-    PASSAGE_LINE_HEIGHT, TAG_RADIUS, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY, WARN_BG, WARN_TEXT,
-    bold_font,
+    ACCENT, ACCENT_SOFT, BG_CARD, BG_PAPER, BORDER_SUBTLE, CARD_RADIUS, ERR_BG, ERR_TEXT,
+    EVIDENCE_BG, EVIDENCE_TEXT, EVIDENCE_UNDERLINE, INNER_RADIUS, OK_BG, OK_TEXT,
+    PASSAGE_FONT_SIZE, PASSAGE_LINE_HEIGHT, RULE_SUBTLE, TAG_RADIUS, TEXT_MUTED, TEXT_PRIMARY,
+    TEXT_SECONDARY, WARN_BG, WARN_TEXT, bold_font,
 };
 
 /// Một đoạn văn bản sau khi cắt theo các `Span` căn cứ.
@@ -213,17 +213,20 @@ impl PracticeState {
     fn show_set_list(&mut self, ui: &mut Ui) -> PracticeAction {
         let mut action = PracticeAction::None;
 
-        ui.horizontal_wrapped(|ui| {
+        ui.horizontal(|ui| {
             ui.heading("Chọn bài đọc hiểu");
-            ui.add_space(8.0);
-            if ui.button("Tải lại danh sách").clicked() {
-                self.loading_sets = true;
-                action = PracticeAction::Send(Command::ListSets);
-            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button("Tải lại danh sách").clicked() {
+                    self.loading_sets = true;
+                    action = PracticeAction::Send(Command::ListSets);
+                }
+            });
         });
+        ui.add_space(4.0);
         ui.label(
             RichText::new("Đọc hiểu offline, không cần mạng hay tài khoản học sinh")
-                .color(TEXT_SECONDARY),
+                .size(14.0)
+                .color(TEXT_MUTED),
         );
         ui.add_space(16.0);
 
@@ -257,17 +260,28 @@ impl PracticeState {
             .id_salt("practice_set_list")
             .show(ui, |ui| {
                 for set in &self.sets {
-                    egui::Frame::NONE
-                        .fill(BG_CARD)
+                    let card_resp = egui::Frame::NONE
+                        .fill(BG_PAPER)
                         .stroke(Stroke::new(1.0, BORDER_SUBTLE))
                         .corner_radius(CARD_RADIUS)
-                        .inner_margin(egui::Margin::same(16))
+                        .shadow(egui::Shadow {
+                            offset: [0, 2],
+                            blur: 8,
+                            spread: 0,
+                            color: Color32::from_black_alpha(10),
+                        })
+                        .inner_margin(egui::Margin {
+                            left: 24,
+                            right: 20,
+                            top: 20,
+                            bottom: 20,
+                        })
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
                             ui.horizontal_wrapped(|ui| {
                                 ui.label(
                                     RichText::new(&set.title)
-                                        .font(bold_font(16.0))
+                                        .font(bold_font(18.0))
                                         .color(TEXT_PRIMARY),
                                 );
                                 origin_badge(ui, set.origin, set.ai_generated);
@@ -275,6 +289,7 @@ impl PracticeState {
                             ui.add_space(4.0);
                             ui.label(
                                 RichText::new(format!("{} câu hỏi", set.questions))
+                                    .size(13.0)
                                     .color(TEXT_MUTED),
                             );
                             ui.add_space(12.0);
@@ -293,6 +308,13 @@ impl PracticeState {
                                     PracticeAction::Send(Command::StartPractice { set: set.id });
                             }
                         });
+                    // Gáy sách chàm mảnh bên trái thẻ bài đọc
+                    let rect = card_resp.response.rect;
+                    let spine = egui::Rect::from_min_max(
+                        egui::pos2(rect.left(), rect.top() + 8.0),
+                        egui::pos2(rect.left() + 4.0, rect.bottom() - 8.0),
+                    );
+                    ui.painter().rect_filled(spine, 2.0, ACCENT);
                     ui.add_space(12.0);
                 }
             });
@@ -334,6 +356,15 @@ impl PracticeState {
                         .font(bold_font(15.0))
                         .color(TEXT_PRIMARY),
                 );
+                let progress_ratio = ((idx + 1) as f32 / total as f32).clamp(0.0, 1.0);
+                let (bar_rect, _) =
+                    ui.allocate_exact_size(egui::vec2(56.0, 6.0), egui::Sense::hover());
+                ui.painter().rect_filled(bar_rect, 3.0, ACCENT_SOFT);
+                let fill_rect = egui::Rect::from_min_size(
+                    bar_rect.min,
+                    egui::vec2(bar_rect.width() * progress_ratio, bar_rect.height()),
+                );
+                ui.painter().rect_filled(fill_rect, 3.0, ACCENT);
                 badge(ui, level_label(question.level), ACCENT_SOFT, ACCENT);
                 origin_badge(ui, question.origin, question.ai_generated);
             });
@@ -371,10 +402,12 @@ impl PracticeState {
 
         let is_wide = ui.available_width() >= 780.0;
         if is_wide {
-            let half = (ui.available_width() - 16.0) * 0.5;
+            let total_w = (ui.available_width() - 16.0).max(400.0);
+            let passage_w = total_w * 0.58;
+            let question_w = total_w - passage_w;
             ui.horizontal_top(|ui| {
                 ui.allocate_ui_with_layout(
-                    egui::vec2(half, ui.available_height()),
+                    egui::vec2(passage_w, ui.available_height()),
                     egui::Layout::top_down(egui::Align::Min),
                     |ui| {
                         if self.show_passage_panel(
@@ -389,7 +422,7 @@ impl PracticeState {
                 );
                 ui.add_space(16.0);
                 ui.allocate_ui_with_layout(
-                    egui::vec2(half, ui.available_height()),
+                    egui::vec2(question_w, ui.available_height()),
                     egui::Layout::top_down(egui::Align::Min),
                     |ui| {
                         ScrollArea::vertical()
@@ -440,11 +473,23 @@ impl PracticeState {
         scroll_to_evidence: bool,
     ) -> bool {
         let mut did_scroll = false;
-        egui::Frame::NONE
-            .fill(BG_CARD)
+        let pad = if ui.available_width() < 520.0 { 16 } else { 24 };
+        let frame_resp = egui::Frame::NONE
+            .fill(BG_PAPER)
             .stroke(Stroke::new(1.0, BORDER_SUBTLE))
             .corner_radius(CARD_RADIUS)
-            .inner_margin(egui::Margin::same(16))
+            .shadow(egui::Shadow {
+                offset: [0, 2],
+                blur: 10,
+                spread: 0,
+                color: Color32::from_black_alpha(12),
+            })
+            .inner_margin(egui::Margin {
+                left: pad,
+                right: 16,
+                top: pad,
+                bottom: pad,
+            })
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 let Some(doc) = &self.document else {
@@ -454,10 +499,11 @@ impl PracticeState {
 
                 ui.label(
                     RichText::new(&doc.title)
-                        .font(bold_font(18.0))
+                        .font(bold_font(20.0))
                         .color(TEXT_PRIMARY),
                 );
                 if show_evidence && !spans.is_empty() {
+                    ui.add_space(4.0);
                     ui.label(
                         RichText::new(
                             "Phần tô nền bạc hà và gạch chân chàm là căn cứ cho câu hỏi hiện tại",
@@ -467,10 +513,16 @@ impl PracticeState {
                     );
                 }
                 ui.add_space(8.0);
+                let (rule_rect, _) = ui.allocate_exact_size(
+                    egui::vec2(ui.available_width(), 1.0),
+                    egui::Sense::hover(),
+                );
+                ui.painter().rect_filled(rule_rect, 0.0, RULE_SUBTLE);
+                ui.add_space(12.0);
 
                 let segments = highlight_spans(&doc.text, spans);
                 let mut job = egui::text::LayoutJob::default();
-                job.wrap.max_width = ui.available_width();
+                job.wrap.max_width = (ui.available_width() - 16.0).max(120.0);
 
                 let base_fmt = TextFormat {
                     font_id: egui::FontId::proportional(PASSAGE_FONT_SIZE),
@@ -522,6 +574,13 @@ impl PracticeState {
                     });
                 self.last_passage_scroll_y = scroll_output.state.clamped_offset().y;
             });
+        // Dải đánh dấu trang chàm mảnh ở mép trên trang sách
+        let prect = frame_resp.response.rect;
+        let bookmark = egui::Rect::from_min_max(
+            egui::pos2(prect.left() + 12.0, prect.top()),
+            egui::pos2(prect.right() - 12.0, prect.top() + 3.0),
+        );
+        ui.painter().rect_filled(bookmark, 1.5, ACCENT);
         did_scroll
     }
 
@@ -544,7 +603,7 @@ impl PracticeState {
                 ui.set_width(ui.available_width());
                 ui.label(
                     RichText::new(&question.stem)
-                        .font(bold_font(16.0))
+                        .font(bold_font(17.0))
                         .color(TEXT_PRIMARY),
                 );
                 ui.add_space(12.0);
@@ -642,12 +701,22 @@ impl PracticeState {
                                         sw: 2,
                                         se: 2,
                                     })
-                                    .inner_margin(egui::Margin::symmetric(12, 8))
+                                    .inner_margin(egui::Margin {
+                                        left: 16,
+                                        right: 12,
+                                        top: 8,
+                                        bottom: 8,
+                                    })
                                     .show(ui, |ui| {
                                         ui.set_width(ui.available_width());
                                         ui.label(RichText::new(quote).color(EVIDENCE_TEXT));
                                     });
                                 let rect = resp.response.rect;
+                                ui.painter().vline(
+                                    rect.left() + 1.5,
+                                    rect.top() + 2.0..=rect.bottom(),
+                                    Stroke::new(3.0, EVIDENCE_UNDERLINE),
+                                );
                                 ui.painter().hline(
                                     rect.left()..=rect.right(),
                                     rect.bottom() - 1.0,

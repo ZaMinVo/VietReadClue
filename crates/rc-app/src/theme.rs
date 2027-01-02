@@ -20,17 +20,19 @@ pub const FONT_FAMILY_BOLD: &str = "be_vietnam_pro_bold";
 pub const FONT_FAMILY_REGULAR: &str = "be_vietnam_pro_regular";
 
 /// Cỡ chữ và khoảng cách dòng cho bài đọc (tăng line_height để hộp tô sáng căn cứ không chạm dòng dưới).
-pub const PASSAGE_FONT_SIZE: f32 = 16.0;
-pub const PASSAGE_LINE_HEIGHT: f32 = 28.0;
+pub const PASSAGE_FONT_SIZE: f32 = 16.5;
+pub const PASSAGE_LINE_HEIGHT: f32 = 30.0;
 
 // Giữ đúng các mã màu thương hiệu bị khóa bởi `tests/shell.rs` (`thuong-hieu/chot/mau.css`),
 // đồng thời làm dịu viền, thanh trên và nền nút phụ sang trung tính để bớt sắc tím/vàng xỉn.
 pub const BG_PAGE: Color32 = Color32::from_rgb(0xee, 0xed, 0xf9); // #eeedf9 (pinned by tests/shell.rs)
 pub const BG_CARD: Color32 = Color32::from_rgb(0xff, 0xff, 0xff); // #ffffff
+pub const BG_PAPER: Color32 = Color32::from_rgb(0xff, 0xfd, 0xf8); // #fffdf8 — trang sách ấm nhẹ
 pub const BG_HEADER: Color32 = Color32::from_rgb(0xff, 0xff, 0xff); // #ffffff
 pub const BG_RAISED: Color32 = Color32::from_rgb(0xef, 0xef, 0xf2); // #efeff2
 pub const BG_RAISED_HOVER: Color32 = Color32::from_rgb(0xe6, 0xe6, 0xeb); // #e6e6eb
-pub const BORDER_SUBTLE: Color32 = Color32::from_rgb(0xca, 0xc9, 0xd6); // #cac9d6
+pub const BORDER_SUBTLE: Color32 = Color32::from_rgb(0xd4, 0xd3, 0xe0); // #d4d3e0 — dịu hơn, đỡ đóng khung cứng
+pub const RULE_SUBTLE: Color32 = Color32::from_rgb(0xe3, 0xe2, 0xed); // #e3e2ed — đường kẻ mảnh phân tách tiêu đề/nội dung
 
 pub const TEXT_PRIMARY: Color32 = Color32::from_rgb(0x19, 0x16, 0x40); // #191640 (pinned)
 pub const TEXT_SECONDARY: Color32 = Color32::from_rgb(0x43, 0x40, 0x61); // #434061
@@ -151,7 +153,7 @@ pub fn apply_theme(ctx: &egui::Context) {
 
     style.text_styles.insert(
         TextStyle::Heading,
-        FontId::new(20.0, FontFamily::Name(FONT_FAMILY_BOLD.into())),
+        FontId::new(24.0, FontFamily::Name(FONT_FAMILY_BOLD.into())),
     );
     style
         .text_styles

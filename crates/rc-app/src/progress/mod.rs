@@ -7,8 +7,8 @@ use rc_contract::{Analytics, Command, Rate};
 
 use crate::strings::{kind_label, level_label};
 use crate::theme::{
-    ACCENT, BG_CARD, BG_RAISED, BORDER_SUBTLE, CARD_RADIUS, ERR_BG, ERR_TEXT, INNER_RADIUS, OK_BG,
-    OK_TEXT, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY, WARN_BG, WARN_TEXT, bold_font,
+    ACCENT, ACCENT_SOFT, BG_CARD, BORDER_SUBTLE, CARD_RADIUS, ERR_BG, ERR_TEXT, INNER_RADIUS,
+    OK_BG, OK_TEXT, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY, WARN_BG, WARN_TEXT, bold_font,
 };
 
 pub enum ProgressAction {
@@ -283,7 +283,7 @@ fn show_rate_row(ui: &mut Ui, label: &str, rate: Rate) {
                 let bar_size = egui::vec2(168.0, 8.0);
                 let (rect, _) = ui.allocate_exact_size(bar_size, egui::Sense::hover());
                 let painter = ui.painter();
-                painter.rect_filled(rect, 4.0, BG_RAISED);
+                painter.rect_filled(rect, 4.0, ACCENT_SOFT);
                 let fill_w = (rect.width() * ratio.clamp(0.0, 1.0)).max(0.0);
                 if fill_w > 0.0 {
                     let fill_rect =
@@ -298,7 +298,6 @@ fn show_rate_row(ui: &mut Ui, label: &str, rate: Rate) {
                         ui.set_min_width(96.0);
                         ui.label(
                             RichText::new(format!("{pct}% ({correct}/{answered})"))
-                                .monospace()
                                 .color(TEXT_PRIMARY),
                         );
                     },
