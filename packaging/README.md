@@ -10,6 +10,9 @@ packaging/build-app.sh
 
 Kết quả ở `target/package/`: app, tệp `.zip` và mã kiểm `.sha256`. App chỉ chạy trên cùng loại chip với máy dựng.
 
+Giấy phép các phông nhúng nằm trong `VietReadClue.app/Contents/Resources/`; `FONTS.txt` ở đó ghi phông nào theo
+giấy phép nào.
+
 File chạy chỉ có chữ ký ad-hoc do trình liên kết tự gắn, nên `codesign --verify VietReadClue.app` báo lỗi. Đã mở thử
 bằng cách chạy thẳng file trong `Contents/MacOS/` trên máy dựng. Chưa thử mở từ Finder, chưa thử trên máy khác; bản
 tải qua mạng có thể bị macOS báo là hỏng.

@@ -21,6 +21,16 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$root/target/$host/release/rc-main" "$app/Contents/MacOS/VietReadClue"
 # Phông Be Vietnam Pro nhúng trong file chạy; giấy phép OFL phải đi cùng.
 cp "$root/crates/rc-app/assets/fonts/OFL.txt" "$app/Contents/Resources/OFL-BeVietnamPro.txt"
+# Phông mặc định của egui cũng nằm trong file chạy. Khi đổi phiên bản crate thì soát lại danh sách phông
+# trong packaging/FONTS.txt rồi mới sửa số phiên bản ở đây.
+fonts="$(cargo metadata --offline --locked --format-version 1 --filter-platform "$host" |
+  grep -o '"manifest_path":"[^"]*/epaint_default_fonts-0\.38\.1/Cargo\.toml"' | cut -d'"' -f4)" ||
+  { echo "không thấy epaint_default_fonts 0.38.1 để lấy giấy phép phông" >&2; exit 1; }
+fonts="${fonts%/Cargo.toml}/fonts"
+cp "$fonts/Hack-Regular.txt" "$app/Contents/Resources/LICENSE-Hack.txt"
+cp "$fonts/UFL.txt" "$app/Contents/Resources/LICENSE-Ubuntu-Light-UFL.txt"
+cp "$fonts/emoji-icon-font-mit-license.txt" "$app/Contents/Resources/LICENSE-egui-icons-MIT.txt"
+cp "$root/packaging/FONTS.txt" "$app/Contents/Resources/FONTS.txt"
 
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
