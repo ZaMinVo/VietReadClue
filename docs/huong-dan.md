@@ -45,8 +45,8 @@ Phần này cần mạng và tài khoản của bạn. Lượt tạo câu hỏi 
 
 ### Duyệt và chia sẻ
 
-Bấm **Mở duyệt**, rồi với từng câu chọn **Duyệt**, **Sửa** hoặc **Bỏ**. Hãy mở lại bài đọc để đối chiếu:
-màn duyệt chưa hiện bài đọc và đoạn căn cứ. **Sửa** chỉ đổi được câu hỏi và lời giải thích, không đổi
+Bấm **Mở duyệt**, rồi với từng câu chọn **Duyệt**, **Sửa** hoặc **Bỏ**. Màn duyệt chưa hiện bài đọc và đoạn căn cứ,
+nên hãy mở bản gốc của bạn để đối chiếu. **Sửa** chỉ đổi được câu hỏi và lời giải thích, không đổi
 được phương án hay đáp án: đáp án sai thì **Bỏ**. Khi không còn câu chờ duyệt và có ít nhất một câu đã
 duyệt thì bấm **Xuất file .readclue**.
 
