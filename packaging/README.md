@@ -10,6 +10,10 @@ packaging/build-app.sh
 
 Kết quả ở `target/package/`: app, tệp `.zip` và mã kiểm `.sha256`. App chỉ chạy trên cùng loại chip với máy dựng.
 
+File chạy chỉ có chữ ký ad-hoc do trình liên kết tự gắn, nên `codesign --verify VietReadClue.app` báo lỗi. Đã mở thử
+bằng cách chạy thẳng file trong `Contents/MacOS/` trên máy dựng. Chưa thử mở từ Finder, chưa thử trên máy khác; bản
+tải qua mạng có thể bị macOS báo là hỏng.
+
 ## Kiểm mã và cài
 
 Trong thư mục chứa hai tệp:
