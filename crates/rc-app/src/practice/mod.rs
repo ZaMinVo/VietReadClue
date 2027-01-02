@@ -10,9 +10,10 @@ use rc_contract::{
 
 use crate::strings::{AI_GENERATED_LABEL, level_label, report_reason_label, set_origin_label};
 use crate::theme::{
-    ACCENT, ACCENT_SOFT, BG_CARD, BORDER_SUBTLE, ERR_BG, ERR_TEXT, EVIDENCE_BG, EVIDENCE_TEXT,
-    EVIDENCE_UNDERLINE, OK_BG, OK_TEXT, PASSAGE_FONT_SIZE, PASSAGE_LINE_HEIGHT, TEXT_MUTED,
-    TEXT_PRIMARY, WARN_BG, WARN_TEXT, bold_font,
+    ACCENT, ACCENT_SOFT, BG_CARD, BORDER_SUBTLE, CARD_RADIUS, ERR_BG, ERR_TEXT, EVIDENCE_BG,
+    EVIDENCE_TEXT, EVIDENCE_UNDERLINE, INNER_RADIUS, OK_BG, OK_TEXT, PASSAGE_FONT_SIZE,
+    PASSAGE_LINE_HEIGHT, TAG_RADIUS, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY, WARN_BG, WARN_TEXT,
+    bold_font,
 };
 
 /// Một đoạn văn bản sau khi cắt theo các `Span` căn cứ.
@@ -221,10 +222,10 @@ impl PracticeState {
             }
         });
         ui.label(
-            RichText::new("Đọc hiểu offline — không cần mạng hay tài khoản học sinh.")
-                .color(TEXT_MUTED),
+            RichText::new("Đọc hiểu offline, không cần mạng hay tài khoản học sinh")
+                .color(TEXT_SECONDARY),
         );
-        ui.add_space(12.0);
+        ui.add_space(16.0);
 
         if self.loading_sets && self.sets.is_empty() {
             ui.label(RichText::new("Đang tải danh sách bài đọc…").color(TEXT_MUTED));
@@ -235,7 +236,8 @@ impl PracticeState {
             egui::Frame::group(ui.style())
                 .fill(BG_CARD)
                 .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-                .corner_radius(8)
+                .corner_radius(CARD_RADIUS)
+                .inner_margin(egui::Margin::same(16))
                 .show(ui, |ui| {
                     ui.label(
                         RichText::new("Chưa có bộ câu hỏi nào sẵn sàng.")
@@ -258,14 +260,14 @@ impl PracticeState {
                     egui::Frame::NONE
                         .fill(BG_CARD)
                         .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-                        .corner_radius(8)
-                        .inner_margin(egui::Margin::same(14))
+                        .corner_radius(CARD_RADIUS)
+                        .inner_margin(egui::Margin::same(16))
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
                             ui.horizontal_wrapped(|ui| {
                                 ui.label(
                                     RichText::new(&set.title)
-                                        .font(bold_font(17.0))
+                                        .font(bold_font(16.0))
                                         .color(TEXT_PRIMARY),
                                 );
                                 origin_badge(ui, set.origin, set.ai_generated);
@@ -275,7 +277,7 @@ impl PracticeState {
                                 RichText::new(format!("{} câu hỏi", set.questions))
                                     .color(TEXT_MUTED),
                             );
-                            ui.add_space(8.0);
+                            ui.add_space(12.0);
                             let btn_label = format!("Bắt đầu làm bài: {}", set.title);
                             if ui
                                 .add(
@@ -291,7 +293,7 @@ impl PracticeState {
                                     PracticeAction::Send(Command::StartPractice { set: set.id });
                             }
                         });
-                    ui.add_space(10.0);
+                    ui.add_space(12.0);
                 }
             });
 
@@ -408,8 +410,8 @@ impl PracticeState {
         egui::Frame::NONE
             .fill(BG_CARD)
             .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-            .corner_radius(8)
-            .inner_margin(egui::Margin::same(14))
+            .corner_radius(CARD_RADIUS)
+            .inner_margin(egui::Margin::same(16))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 let Some(doc) = &self.document else {
@@ -503,16 +505,16 @@ impl PracticeState {
         egui::Frame::NONE
             .fill(BG_CARD)
             .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-            .corner_radius(8)
-            .inner_margin(egui::Margin::same(14))
+            .corner_radius(CARD_RADIUS)
+            .inner_margin(egui::Margin::same(16))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.label(
                     RichText::new(&question.stem)
-                        .font(bold_font(17.0))
+                        .font(bold_font(16.0))
                         .color(TEXT_PRIMARY),
                 );
-                ui.add_space(10.0);
+                ui.add_space(12.0);
 
                 let locked = answer.is_some() || self.submitting_answer;
                 for (opt_idx, opt) in question.options.iter().enumerate() {
@@ -568,11 +570,11 @@ impl PracticeState {
 
                     egui::Frame::NONE
                         .fill(bg)
-                        .corner_radius(6)
-                        .inner_margin(egui::Margin::same(10))
+                        .corner_radius(INNER_RADIUS)
+                        .inner_margin(egui::Margin::symmetric(12, 8))
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
-                            ui.label(RichText::new(heading).font(bold_font(16.0)).color(fg));
+                            ui.label(RichText::new(heading).font(bold_font(15.0)).color(fg));
                             if !result.correct && !correct_text.is_empty() {
                                 ui.label(
                                     RichText::new(format!("Đáp án đúng: {correct_text}")).color(fg),
@@ -595,28 +597,34 @@ impl PracticeState {
                             ui.label(
                                 RichText::new("Căn cứ trong bài:")
                                     .font(bold_font(14.0))
-                                    .color(TEXT_PRIMARY),
+                                    .color(TEXT_SECONDARY),
                             );
+                            ui.add_space(4.0);
                             for quote in quotes {
                                 let resp = egui::Frame::NONE
                                     .fill(EVIDENCE_BG)
-                                    .corner_radius(6)
-                                    .inner_margin(egui::Margin::same(8))
+                                    .corner_radius(egui::CornerRadius {
+                                        nw: INNER_RADIUS,
+                                        ne: INNER_RADIUS,
+                                        sw: 2,
+                                        se: 2,
+                                    })
+                                    .inner_margin(egui::Margin::symmetric(12, 8))
                                     .show(ui, |ui| {
                                         ui.set_width(ui.available_width());
                                         ui.label(RichText::new(quote).color(EVIDENCE_TEXT));
                                     });
                                 let rect = resp.response.rect;
                                 ui.painter().hline(
-                                    rect.left() + 4.0..=rect.right() - 4.0,
-                                    rect.bottom() - 1.5,
-                                    Stroke::new(2.5, EVIDENCE_UNDERLINE),
+                                    rect.left()..=rect.right(),
+                                    rect.bottom() - 1.0,
+                                    Stroke::new(2.0, EVIDENCE_UNDERLINE),
                                 );
                             }
                         }
                     }
 
-                    ui.add_space(10.0);
+                    ui.add_space(8.0);
                     let total = session.questions.len();
                     ui.horizontal_wrapped(|ui| {
                         let next_label = if idx + 1 < total {
@@ -665,8 +673,8 @@ impl PracticeState {
                         ui.add_space(8.0);
                         egui::Frame::NONE
                             .fill(WARN_BG)
-                            .corner_radius(6)
-                            .inner_margin(egui::Margin::same(10))
+                            .corner_radius(INNER_RADIUS)
+                            .inner_margin(egui::Margin::symmetric(12, 8))
                             .show(ui, |ui| {
                                 ui.set_width(ui.available_width());
                                 ui.label(
@@ -713,7 +721,7 @@ impl PracticeState {
         egui::Frame::NONE
             .fill(BG_CARD)
             .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-            .corner_radius(8)
+            .corner_radius(CARD_RADIUS)
             .inner_margin(egui::Margin::same(20))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width().min(560.0));
@@ -757,8 +765,8 @@ impl PracticeState {
 fn badge(ui: &mut Ui, text: &str, bg: Color32, fg: Color32) {
     egui::Frame::NONE
         .fill(bg)
-        .corner_radius(4)
-        .inner_margin(egui::Margin::symmetric(7, 3))
+        .corner_radius(TAG_RADIUS)
+        .inner_margin(egui::Margin::symmetric(8, 4))
         .show(ui, |ui| {
             ui.label(RichText::new(text).small().color(fg));
         });

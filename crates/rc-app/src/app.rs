@@ -14,8 +14,8 @@ use crate::practice::{PracticeAction, PracticeState};
 use crate::progress::{ProgressAction, ProgressState};
 use crate::strings::{error_message, progress_label};
 use crate::theme::{
-    ACCENT, BG_HEADER, BORDER_SUBTLE, ERR_BG, ERR_TEXT, LOGO_ASPECT_RATIO, LOGO_HEIGHT_PX,
-    TEXT_PRIMARY, WARN_BG, WARN_TEXT, apply_theme, bold_font, load_logo_texture,
+    ACCENT, BG_HEADER, BG_PAGE, BORDER_SUBTLE, ERR_BG, ERR_TEXT, INNER_RADIUS, LOGO_ASPECT_RATIO,
+    LOGO_HEIGHT_PX, TEXT_PRIMARY, WARN_BG, WARN_TEXT, apply_theme, bold_font, load_logo_texture,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -409,8 +409,7 @@ impl ReadClueApp {
             .frame(
                 egui::Frame::NONE
                     .fill(BG_HEADER)
-                    .stroke(egui::Stroke::new(1.0, BORDER_SUBTLE))
-                    .inner_margin(egui::Margin::symmetric(16, 10)),
+                    .inner_margin(egui::Margin::symmetric(20, 8)),
             )
             .show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
@@ -433,96 +432,108 @@ impl ReadClueApp {
                     ui.selectable_value(&mut self.active_tab, Tab::Import, "Nhập bài");
                     ui.selectable_value(&mut self.active_tab, Tab::Adult, "Khu người lớn");
                 });
+                let rect = ui.max_rect();
+                ui.painter().hline(
+                    rect.left() - 20.0..=rect.right() + 20.0,
+                    rect.bottom() + 8.0,
+                    egui::Stroke::new(1.0, BORDER_SUBTLE),
+                );
             });
 
         if self.active_tab != prev_tab && self.active_tab == Tab::Review {
             self.send(Command::GetAnalytics);
         }
 
-        egui::CentralPanel::default().show(ui, |ui| {
-            // Dải tiến độ / đang tải (giữ nút Hủy riêng cho từng việc đang chạy)
-            for (job, label) in self.active_jobs.clone() {
+        egui::CentralPanel::default()
+            .frame(
                 egui::Frame::NONE
-                    .fill(WARN_BG)
-                    .corner_radius(6)
-                    .inner_margin(egui::Margin::symmetric(12, 8))
-                    .show(ui, |ui| {
-                        ui.set_width(ui.available_width());
-                        ui.horizontal_wrapped(|ui| {
-                            ui.label(RichText::new(label).color(WARN_TEXT));
-                            if ui.button("Hủy").clicked() {
-                                self.backend.cancel(job);
-                            }
+                    .fill(BG_PAGE)
+                    .inner_margin(egui::Margin::symmetric(20, 12)),
+            )
+            .show(ui, |ui| {
+                // Dải tiến độ / đang tải (giữ nút Hủy riêng cho từng việc đang chạy)
+                for (job, label) in self.active_jobs.clone() {
+                    egui::Frame::NONE
+                        .fill(WARN_BG)
+                        .corner_radius(INNER_RADIUS)
+                        .inner_margin(egui::Margin::symmetric(12, 8))
+                        .show(ui, |ui| {
+                            ui.set_width(ui.available_width());
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label(RichText::new(label).color(WARN_TEXT));
+                                if ui.button("Hủy").clicked() {
+                                    self.backend.cancel(job);
+                                }
+                            });
                         });
-                    });
-                ui.add_space(8.0);
-            }
+                    ui.add_space(8.0);
+                }
 
-            // Dải báo lỗi tiếng Việt
-            if let Some(err) = self.last_error.clone() {
-                let text = error_message(&err.kind);
-                egui::Frame::NONE
-                    .fill(ERR_BG)
-                    .stroke(egui::Stroke::new(1.0, ERR_TEXT))
-                    .corner_radius(6)
-                    .inner_margin(egui::Margin::same(12))
-                    .show(ui, |ui| {
-                        ui.set_width(ui.available_width());
-                        ui.label(
-                            RichText::new(&text.title)
-                                .font(bold_font(15.0))
-                                .color(ERR_TEXT),
-                        );
-                        ui.label(RichText::new(&text.next_step).color(TEXT_PRIMARY));
-                        ui.add_space(4.0);
-                        ui.horizontal_wrapped(|ui| {
-                            if err.retryable
-                                && self.last_failed_cmd.is_some()
-                                && ui
-                                    .add(
-                                        egui::Button::new(
-                                            RichText::new("Thử lại").color(Color32::WHITE),
+                // Dải báo lỗi tiếng Việt
+                if let Some(err) = self.last_error.clone() {
+                    let text = error_message(&err.kind);
+                    egui::Frame::NONE
+                        .fill(ERR_BG)
+                        .stroke(egui::Stroke::new(1.0, ERR_TEXT))
+                        .corner_radius(INNER_RADIUS)
+                        .inner_margin(egui::Margin::same(12))
+                        .show(ui, |ui| {
+                            ui.set_width(ui.available_width());
+                            ui.label(
+                                RichText::new(&text.title)
+                                    .font(bold_font(15.0))
+                                    .color(ERR_TEXT),
+                            );
+                            ui.label(RichText::new(&text.next_step).color(TEXT_PRIMARY));
+                            ui.add_space(4.0);
+                            ui.horizontal_wrapped(|ui| {
+                                if err.retryable
+                                    && self.last_failed_cmd.is_some()
+                                    && ui
+                                        .add(
+                                            egui::Button::new(
+                                                RichText::new("Thử lại").color(Color32::WHITE),
+                                            )
+                                            .fill(ACCENT),
                                         )
-                                        .fill(ACCENT),
-                                    )
-                                    .clicked()
-                                && let Some(cmd) = self.last_failed_cmd.take()
-                            {
-                                self.last_error = None;
-                                self.send(cmd);
-                            }
-                            if ui.button("Đóng").clicked() {
-                                self.last_error = None;
-                                self.last_failed_cmd = None;
-                            }
+                                        .clicked()
+                                    && let Some(cmd) = self.last_failed_cmd.take()
+                                {
+                                    self.last_error = None;
+                                    self.send(cmd);
+                                }
+                                if ui.button("Đóng").clicked() {
+                                    self.last_error = None;
+                                    self.last_failed_cmd = None;
+                                }
+                            });
                         });
-                    });
-                ui.add_space(10.0);
-            }
+                    ui.add_space(12.0);
+                }
 
-            match self.active_tab {
-                Tab::Practice => {
-                    if let PracticeAction::Send(cmd) = self.practice.show(ui) {
-                        self.send(cmd);
+                match self.active_tab {
+                    Tab::Practice => {
+                        if let PracticeAction::Send(cmd) = self.practice.show(ui) {
+                            self.send(cmd);
+                        }
+                    }
+                    Tab::Review => {
+                        if let ProgressAction::Send(cmd) = self.progress.show(ui) {
+                            self.send(cmd);
+                        }
+                    }
+                    Tab::Import => {
+                        if let ImportAction::Send(cmd) = self.import.show(ui, self.adult.in_area) {
+                            self.send(cmd);
+                        }
+                    }
+                    Tab::Adult => {
+                        if let AdultAction::Send(cmd) = self.adult.show(ui) {
+                            self.send(cmd);
+                        }
                     }
                 }
-                Tab::Review => {
-                    if let ProgressAction::Send(cmd) = self.progress.show(ui) {
-                        self.send(cmd);
-                    }
-                }
-                Tab::Import => {
-                    if let ImportAction::Send(cmd) = self.import.show(ui, self.adult.in_area) {
-                        self.send(cmd);
-                    }
-                }
-                Tab::Adult => {
-                    if let AdultAction::Send(cmd) = self.adult.show(ui) {
-                        self.send(cmd);
-                    }
-                }
-            }
-        });
+            });
     }
 }
 

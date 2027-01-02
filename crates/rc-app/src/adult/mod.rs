@@ -16,8 +16,8 @@ use crate::strings::{
 };
 
 use crate::theme::{
-    ACCENT, BG_CARD, BORDER_SUBTLE, ERR_TEXT, OK_BG, OK_TEXT, TEXT_MUTED, WARN_BG, WARN_TEXT,
-    bold_font,
+    ACCENT, BG_CARD, BORDER_SUBTLE, CARD_RADIUS, ERR_TEXT, INNER_RADIUS, OK_BG, OK_TEXT,
+    TEXT_MUTED, WARN_BG, WARN_TEXT, bold_font,
 };
 pub use rc_contract::CONSENT_NOTICE_VERSION;
 
@@ -251,13 +251,13 @@ impl AdultState {
                 if let Some(msg) = &self.notice {
                     egui::Frame::NONE
                         .fill(OK_BG)
-                        .corner_radius(6)
+                        .corner_radius(INNER_RADIUS)
                         .inner_margin(egui::Margin::symmetric(12, 8))
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
                             ui.label(RichText::new(msg).color(OK_TEXT));
                         });
-                    ui.add_space(8.0);
+                    ui.add_space(12.0);
                 }
 
                 self.show_engines_card(ui, &mut action);
@@ -383,7 +383,7 @@ impl AdultState {
                             egui::TextEdit::singleline(&mut self.api_key_input)
                                 .password(true)
                                 .desired_width(240.0)
-                                .hint_text("Nhập khóa API Anthropic…"),
+                                .hint_text("Khóa API Anthropic"),
                         );
                         let can_save = !self.api_key_input.trim().is_empty();
                         if ui
@@ -421,8 +421,8 @@ impl AdultState {
                     egui::Frame::NONE
                         .fill(WARN_BG)
                         .stroke(Stroke::new(1.0, WARN_TEXT))
-                        .corner_radius(6)
-                        .inner_margin(egui::Margin::same(10))
+                        .corner_radius(INNER_RADIUS)
+                        .inner_margin(egui::Margin::same(12))
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
                             ui.label(
@@ -460,8 +460,8 @@ impl AdultState {
                     egui::Frame::NONE
                         .fill(WARN_BG)
                         .stroke(Stroke::new(1.0, WARN_TEXT))
-                        .corner_radius(6)
-                        .inner_margin(egui::Margin::same(10))
+                        .corner_radius(INNER_RADIUS)
+                        .inner_margin(egui::Margin::same(12))
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
                             ui.label(
@@ -547,8 +547,8 @@ impl AdultState {
                 ui.add_space(6.0);
                 egui::Frame::NONE
                     .fill(WARN_BG)
-                    .corner_radius(6)
-                    .inner_margin(egui::Margin::same(10))
+                    .corner_radius(INNER_RADIUS)
+                    .inner_margin(egui::Margin::same(12))
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width());
                         ui.label(
@@ -752,7 +752,7 @@ impl AdultState {
                 ui.add_space(6.0);
                 for item in &review_set.questions {
                     self.show_review_item(ui, item, action);
-                    ui.add_space(6.0);
+                    ui.add_space(4.0);
                 }
 
                 ui.add_space(6.0);
@@ -785,8 +785,8 @@ impl AdultState {
         egui::Frame::NONE
             .fill(BG_CARD)
             .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-            .corner_radius(6)
-            .inner_margin(egui::Margin::same(10))
+            .corner_radius(INNER_RADIUS)
+            .inner_margin(egui::Margin::symmetric(12, 8))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.horizontal_wrapped(|ui| {
@@ -874,6 +874,6 @@ fn card_frame() -> egui::Frame {
     egui::Frame::NONE
         .fill(BG_CARD)
         .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-        .corner_radius(8)
-        .inner_margin(egui::Margin::same(14))
+        .corner_radius(CARD_RADIUS)
+        .inner_margin(egui::Margin::symmetric(16, 12))
 }

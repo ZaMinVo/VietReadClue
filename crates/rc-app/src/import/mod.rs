@@ -11,8 +11,8 @@ use rc_contract::{
 
 use crate::strings::draft_warning_label;
 use crate::theme::{
-    ACCENT, BG_CARD, BORDER_SUBTLE, ERR_TEXT, OK_BG, OK_TEXT, TEXT_MUTED, WARN_BG, WARN_TEXT,
-    bold_font,
+    ACCENT, BG_CARD, BORDER_SUBTLE, CARD_RADIUS, ERR_TEXT, INNER_RADIUS, OK_BG, OK_TEXT,
+    TEXT_MUTED, WARN_BG, WARN_TEXT, bold_font,
 };
 
 pub enum ImportAction {
@@ -169,13 +169,13 @@ impl ImportState {
                 if let Some(msg) = &self.notice {
                     egui::Frame::NONE
                         .fill(OK_BG)
-                        .corner_radius(6)
+                        .corner_radius(INNER_RADIUS)
                         .inner_margin(egui::Margin::symmetric(12, 8))
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
                             ui.label(RichText::new(msg).color(OK_TEXT));
                         });
-                    ui.add_space(8.0);
+                    ui.add_space(12.0);
                 }
 
                 // Khung nhập từ tệp PDF / ảnh
@@ -219,8 +219,8 @@ impl ImportState {
                         egui::Frame::NONE
                             .fill(WARN_BG)
                             .stroke(Stroke::new(1.0, WARN_TEXT))
-                            .corner_radius(6)
-                            .inner_margin(egui::Margin::same(10))
+                            .corner_radius(INNER_RADIUS)
+                            .inner_margin(egui::Margin::same(12))
                             .show(ui, |ui| {
                                 ui.set_width(ui.available_width());
                                 ui.label(
@@ -304,8 +304,8 @@ impl ImportState {
                     if !self.warnings.is_empty() {
                         egui::Frame::NONE
                             .fill(WARN_BG)
-                            .corner_radius(6)
-                            .inner_margin(egui::Margin::same(10))
+                            .corner_radius(INNER_RADIUS)
+                            .inner_margin(egui::Margin::same(12))
                             .show(ui, |ui| {
                                 ui.set_width(ui.available_width());
                                 for w in &self.warnings {
@@ -331,7 +331,7 @@ impl ImportState {
                         egui::TextEdit::multiline(&mut self.text)
                             .desired_width(f32::INFINITY)
                             .desired_rows(10)
-                            .hint_text("Dán nội dung bài đọc tiếng Việt vào đây…"),
+                            .hint_text("Dán nội dung bài đọc"),
                     );
                     if self.text.trim().is_empty() && !self.checking_draft {
                         self.file_origin_text = None;
@@ -455,8 +455,8 @@ fn card_frame() -> egui::Frame {
     egui::Frame::NONE
         .fill(BG_CARD)
         .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-        .corner_radius(8)
-        .inner_margin(egui::Margin::same(14))
+        .corner_radius(CARD_RADIUS)
+        .inner_margin(egui::Margin::same(16))
 }
 
 fn strip_vietnamese_diacritics(ch: char) -> Option<char> {

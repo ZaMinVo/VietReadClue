@@ -2,13 +2,13 @@
 
 use std::path::PathBuf;
 
-use egui::{Color32, ProgressBar, RichText, ScrollArea, Stroke, Ui};
+use egui::{Color32, RichText, ScrollArea, Stroke, Ui};
 use rc_contract::{Analytics, Command, Rate};
 
 use crate::strings::{kind_label, level_label};
 use crate::theme::{
-    ACCENT, BG_CARD, BORDER_SUBTLE, ERR_BG, ERR_TEXT, OK_BG, OK_TEXT, TEXT_MUTED, TEXT_PRIMARY,
-    WARN_BG, WARN_TEXT, bold_font,
+    ACCENT, BG_CARD, BG_RAISED, BORDER_SUBTLE, CARD_RADIUS, ERR_BG, ERR_TEXT, INNER_RADIUS, OK_BG,
+    OK_TEXT, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY, WARN_BG, WARN_TEXT, bold_font,
 };
 
 pub enum ProgressAction {
@@ -126,7 +126,7 @@ impl ProgressState {
                     if analytics.answered == 0 {
                         egui::Frame::NONE
                             .fill(WARN_BG)
-                            .corner_radius(6)
+                            .corner_radius(INNER_RADIUS)
                             .inner_margin(egui::Margin::symmetric(12, 8))
                             .show(ui, |ui| {
                                 ui.set_width(ui.available_width());
@@ -217,8 +217,8 @@ impl ProgressState {
                         egui::Frame::NONE
                             .fill(ERR_BG)
                             .stroke(Stroke::new(1.0, ERR_TEXT))
-                            .corner_radius(6)
-                            .inner_margin(egui::Margin::same(10))
+                            .corner_radius(INNER_RADIUS)
+                            .inner_margin(egui::Margin::same(12))
                             .show(ui, |ui| {
                                 ui.set_width(ui.available_width());
                                 ui.label(
@@ -259,9 +259,13 @@ impl ProgressState {
 
 fn show_rate_row(ui: &mut Ui, label: &str, rate: Rate) {
     ui.horizontal_wrapped(|ui| {
-        ui.allocate_ui(egui::vec2(120.0, 22.0), |ui| {
-            ui.label(label);
-        });
+        ui.allocate_ui_with_layout(
+            egui::vec2(108.0, 20.0),
+            egui::Layout::left_to_right(egui::Align::Center),
+            |ui| {
+                ui.label(RichText::new(label).color(TEXT_SECONDARY));
+            },
+        );
         match rate {
             Rate::NotEnough { answered } => {
                 ui.label(
@@ -275,29 +279,37 @@ fn show_rate_row(ui: &mut Ui, label: &str, rate: Rate) {
                     (correct as f32) / (answered as f32)
                 };
                 let pct = (ratio * 100.0).round() as u32;
-                ui.add(ProgressBar::new(ratio).desired_width(160.0).fill(ACCENT));
+                let bar_size = egui::vec2(168.0, 8.0);
+                let (rect, _) = ui.allocate_exact_size(bar_size, egui::Sense::hover());
+                let painter = ui.painter();
+                painter.rect_filled(rect, 4.0, BG_RAISED);
+                let fill_w = (rect.width() * ratio.clamp(0.0, 1.0)).max(0.0);
+                if fill_w > 0.0 {
+                    let fill_rect =
+                        egui::Rect::from_min_size(rect.min, egui::vec2(fill_w, rect.height()));
+                    painter.rect_filled(fill_rect, 4.0, ACCENT);
+                }
                 ui.label(
-                    RichText::new(format!("{pct}% ({correct}/{answered})"))
-                        .font(bold_font(14.0))
-                        .color(TEXT_PRIMARY),
+                    RichText::new(format!("{pct}% ({correct}/{answered})")).color(TEXT_PRIMARY),
                 );
             }
         }
     });
+    ui.add_space(4.0);
 }
 
 fn card_frame() -> egui::Frame {
     egui::Frame::NONE
         .fill(BG_CARD)
         .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-        .corner_radius(8)
-        .inner_margin(egui::Margin::same(14))
+        .corner_radius(CARD_RADIUS)
+        .inner_margin(egui::Margin::same(16))
 }
 
 fn ok_banner(ui: &mut Ui, message: &str) {
     egui::Frame::NONE
         .fill(OK_BG)
-        .corner_radius(6)
+        .corner_radius(INNER_RADIUS)
         .inner_margin(egui::Margin::symmetric(12, 8))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
