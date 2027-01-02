@@ -7,7 +7,8 @@ Luyện đọc hiểu tiếng Việt cho học sinh lớp 6–9. App macOS, họ
 
 ## Chạy từ mã nguồn
 
-Cần macOS và [rustup](https://rustup.rs). Đúng bản Rust được cài theo `rust-toolchain.toml`.
+Cần macOS (mới thử trên macOS 15), Command Line Tools của Xcode (`xcode-select --install`) và
+[rustup](https://rustup.rs). Đúng bản Rust được cài theo `rust-toolchain.toml`.
 
 ```
 git clone https://github.com/ZaMinVo/VietReadClue.git
