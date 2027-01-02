@@ -322,20 +322,45 @@ impl PracticeState {
         let answer = self.first_answers.get(&question.id).cloned();
 
         // Thanh điều hướng phiên làm bài
-        ui.horizontal_wrapped(|ui| {
-            if ui.button("< Danh sách bài").clicked() {
+        if ui.available_width() >= 560.0 {
+            ui.horizontal_wrapped(|ui| {
+                if ui.button("< Danh sách bài").clicked() {
+                    self.view = PracticeView::SetList;
+                    return;
+                }
+                ui.separator();
+                ui.label(
+                    RichText::new(format!("Câu {}/{total}", idx + 1))
+                        .font(bold_font(15.0))
+                        .color(TEXT_PRIMARY),
+                );
+                badge(ui, level_label(question.level), ACCENT_SOFT, ACCENT);
+                origin_badge(ui, question.origin, question.ai_generated);
+            });
+        } else {
+            let mut back_clicked = false;
+            ui.horizontal_wrapped(|ui| {
+                if ui.button("< Danh sách bài").clicked() {
+                    back_clicked = true;
+                    return;
+                }
+                ui.separator();
+                ui.label(
+                    RichText::new(format!("Câu {}/{total}", idx + 1))
+                        .font(bold_font(15.0))
+                        .color(TEXT_PRIMARY),
+                );
+            });
+            if back_clicked {
                 self.view = PracticeView::SetList;
-                return;
+                return action;
             }
-            ui.separator();
-            ui.label(
-                RichText::new(format!("Câu {}/{total}", idx + 1))
-                    .font(bold_font(15.0))
-                    .color(TEXT_PRIMARY),
-            );
-            badge(ui, level_label(question.level), ACCENT_SOFT, ACCENT);
-            origin_badge(ui, question.origin, question.ai_generated);
-        });
+            ui.add_space(4.0);
+            ui.horizontal_wrapped(|ui| {
+                badge(ui, level_label(question.level), ACCENT_SOFT, ACCENT);
+                origin_badge(ui, question.origin, question.ai_generated);
+            });
+        }
         ui.add_space(8.0);
 
         let evidence_spans = answer
@@ -776,7 +801,10 @@ fn badge(ui: &mut Ui, text: &str, bg: Color32, fg: Color32) {
         .corner_radius(TAG_RADIUS)
         .inner_margin(egui::Margin::symmetric(8, 4))
         .show(ui, |ui| {
-            ui.label(RichText::new(text).small().color(fg));
+            ui.add(
+                egui::Label::new(RichText::new(text).small().color(fg))
+                    .wrap_mode(egui::TextWrapMode::Extend),
+            );
         });
 }
 
