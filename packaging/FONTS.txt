@@ -1,0 +1,13 @@
+Phông nhúng trong file chạy VietReadClue và file giấy phép đi kèm (cùng thư mục này).
+
+Be Vietnam Pro (Regular, Bold)  SIL OFL 1.1                    OFL-BeVietnamPro.txt
+Hack Regular                    MIT và Bitstream Vera License  LICENSE-Hack.txt
+Ubuntu Light                    Ubuntu Font Licence 1.0        LICENSE-Ubuntu-Light-UFL.txt
+egui-icons (tập con của         MIT                            LICENSE-egui-icons-MIT.txt
+emoji-icon-font)
+
+Ba phông sau là phông mặc định của egui, lấy từ crate epaint_default_fonts 0.38.1.
+
+Bản quyền Ubuntu Light (nguyên văn mục copyright trong bảng "name" của Ubuntu-Light.ttf,
+crate epaint_default_fonts 0.38.1; UFL.txt của crate không có dòng này):
+Copyright 2011 Canonical Ltd.  Licensed under the Ubuntu Font Licence 1.0
