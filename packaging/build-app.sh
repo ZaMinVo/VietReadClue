@@ -33,5 +33,5 @@ cat > "$app/Contents/Info.plist" <<PLIST
 PLIST
 plutil -lint "$app/Contents/Info.plist"
 
-(cd "$out" && ditto -c -k --keepParent VietReadClue.app "$zip" && shasum -a 256 "$zip" > "$zip.sha256")
+(cd "$out" && ditto -c -k --norsrc --noextattr --keepParent VietReadClue.app "$zip" && shasum -a 256 "$zip" > "$zip.sha256")
 echo "Xong: $out/$zip"
