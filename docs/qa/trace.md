@@ -1,6 +1,6 @@
 # Đối chiếu yêu cầu `add-readclue-mvp` với mã trên `main`
 
-Đối chiếu ngày 31/12/2026 tại commit `aac2ca6`, cập nhật 02/01/2027 sau khi #15 merge (`65194ee`). Số test đo tại `aac2ca6`: `cargo test --locked --workspace` trên macOS: 284 đạt, 0 trượt, 7 bỏ qua (các bài cần AI thật).
+Đối chiếu ngày 31/12/2026 tại commit `aac2ca6`, cập nhật 02/01/2027 sau khi #15 merge (`65194ee`), và sau #26, #27 (`191a064`; chỉ sửa phần riêng tư, không đối chiếu lại các yêu cầu khác). Số test đo tại `aac2ca6`: `cargo test --locked --workspace` trên macOS: 284 đạt, 0 trượt, 7 bỏ qua (các bài cần AI thật).
 
 Trạng thái: **đạt** (mã và test tự động phủ yêu cầu), **đạt một phần**, **thiếu**, **hoãn theo ADR**, **cần người**.
 "Đạt" không có nghĩa là đã thử tay trên app thật: chưa có lần bấm thử tay nào được ghi lại.
@@ -93,7 +93,7 @@ Kiểm bằng engine giả. Chất lượng câu hỏi với AI thật bằng m�
 
 | Yêu cầu | Trạng thái | Bằng chứng |
 | --- | --- | --- |
-| Dữ liệu ở lại trên máy | đạt một phần | `rc-accept/tests/privacy.rs:78 student_practice_review_and_statistics_open_no_connection`. Còn hở (`docs/qa/privacy.md`, "Chưa kiểm"): app thật có cửa sổ, nhập qua giao diện, kết nối trễ. |
+| Dữ liệu ở lại trên máy | đạt một phần | `rc-accept/tests/privacy.rs:78 student_practice_review_and_statistics_open_no_connection`. Nhập qua giao diện và kết nối trễ tới 10 giây đã có test (#27). Còn hở (`docs/qa/privacy.md`, "Chưa kiểm"): app thật lúc làm bài chưa đo (mới đo mở và để yên, #26), kết nối trễ hơn 10 giây. |
 | Xuất và xóa bài làm | đạt | `rc-app/tests/progress.rs:46 progress_export_and_confirmed_delete_student_data`; `rc-service/tests/service.rs:145`, `:164`; `rc-service/tests/review.rs:371` |
 | Không mất bài khi app dừng đột ngột | đạt | `rc-service/tests/service.rs:349 force_close_does_not_lose_an_answer` |
 
@@ -105,8 +105,7 @@ Mỗi mục một PR nhỏ. Người phụ trách là đề xuất.
 | --- | --- | --- | --- |
 | 2 | README, hướng dẫn, thông báo riêng tư, danh sách giới hạn (7.4) | Hùng BE | Người khác làm theo từ bản sao sạch, không bước nào thiếu |
 | 3 | Đóng gói `.app` chưa ký, mã kiểm, cách quay lui (phần không cần chứng chỉ của 7.2) | An DevOps | Dựng từ bản sao sạch, mở được, `shasum -c` |
-| 4 | Bù lỗ test riêng tư: nhập qua giao diện, chờ lâu hơn để bắt kết nối trễ, chạy tới lượt kiểm và lượt giải | Bảo QA | Cấy lệnh mạng tạm thấy test đỏ, gỡ ra thấy xanh |
-| 5 | Xem kết nối mạng của app thật khi làm bài (6.4) | An DevOps, cần máy có giao diện | Ghi lại công cụ, PID, thời gian và kết quả vào `docs/qa/privacy.md` |
+| 5 | Xem kết nối mạng của app thật khi làm bài (6.4); mở và để yên đã đo (#26) | Cần người bấm app theo các bước ở `docs/qa/privacy.md` | Ghi lại công cụ, PID, thời gian và kết quả vào `docs/qa/privacy.md` |
 | 6 | Test chứng minh không có nút tải mô hình | Trang FE | Thêm nút tạm thấy test đỏ |
 | 7 | Người làm giao diện đối chiếu `rc-contract` với `design.md` mục 2 và ký (2.2) | Trang FE | Nhận xét duyệt ghi trên PR |
 | 8 | Ghi kết quả B3, B4 vào kế hoạch; cập nhật trạng thái ADR-0001 (1.6) | Huy Lead | Mỗi ngưỡng ghi số đo hoặc ghi "chưa đo" |
