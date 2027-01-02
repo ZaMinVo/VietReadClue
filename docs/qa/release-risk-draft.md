@@ -1,6 +1,7 @@
 # Báo cáo rủi ro release: BẢN NHÁP, chưa trình duyệt
 
-Ngày 02/01/2027. Đo trên `main` tại `59f3a33`, Mac của đội.
+Ngày 02/01/2027. Bảng kiểm tra đo trên `main` tại `59f3a33`, Mac của đội. Mục quay lui và quyền riêng tư cập nhật sau khi
+`main` có `6283d9f` (PR #24); không chạy lại bảng kiểm tra ở commit đó.
 
 ## Kết luận: **Not ready**
 
@@ -20,8 +21,8 @@ dùng để thử trên máy tự dựng, không phát cho người khác.
 | `cargo audit` | đạt, 4 cảnh báo đã cho phép |
 | `clippy` và `test -p rc-service` với `disable-claude-code`, `disable-codex`, `disable-api-key` | mỗi chế độ đạt, 61 test |
 
-CI của `59f3a33` còn đang chạy lúc viết. Lần CI xanh gần nhất thấy trên `main` là `ae92bc5`; hai lần sau đó bị hủy
-do có commit mới. Chưa dựng thử gói và chưa bấm thử app trong lần đo này.
+CI trên `main` của `59f3a33` bị hủy do có commit mới; của `6283d9f` còn đang xếp hàng lúc cập nhật. Lần CI xanh gần nhất
+thấy trên `main` là `ae92bc5`. Chưa dựng thử gói và chưa bấm thử app trong lần đo này.
 
 ## Định nghĩa hoàn thành
 
@@ -31,10 +32,22 @@ do có commit mới. Chưa dựng thử gói và chưa bấm thử app trong l�
 | 2 | `fmt`, `clippy`, `test`, `deny`, `audit` đạt trên CI | **Còn thiếu** | Đạt tại máy | CI xanh ở đúng commit phát hành |
 | 3 | Mọi engine phát hành đạt B1 hoặc B2 bằng mã thật | **Còn thiếu** | [Bước thử B2](../spikes/harness.md): Claude Code đạt phần kỹ thuật, Codex đạt có điều kiện, bằng mã thử; [chạy Codex qua mã app](../spikes/codex-e2e.md) ở bản cũ | Giáo viên chấm chất lượng; API key chưa thử; đo lại bằng mã và phiên bản CLI của bản phát hành; chốt engine nào được bật |
 | 4 | Câu kèm sẵn có giáo viên duyệt; không vi phạm bản quyền | **Còn thiếu** | [content/README.md](../../content/README.md): văn bản do AI soạn, chủ dự án đã đồng ý | Giáo viên duyệt 10 bộ; kiểm dữ kiện các bộ 1, 4, 5, 6; chưa rà trùng lặp văn bản |
-| 5 | Luồng học sinh không mở mạng; khóa không có trong log, file xuất | **Đạt một phần** | Test `privacy` chạy trong sandbox chặn mạng; test trong `rc-ai/src/api.rs`: lỗi không chứa khóa; app chỉ in lỗi khởi động, dữ liệu xuất lấy từ cơ sở dữ liệu còn khóa nằm trong Keychain (đọc mã) | Theo dõi mạng của app thật; kết nối trễ; các điểm ở [privacy.md](privacy.md); test quét file xuất tìm khóa |
+| 5 | Luồng học sinh không mở mạng; khóa không có trong log, file xuất | **Đạt một phần** | Trên `main`: test `privacy` chạy trong sandbox chặn mạng; test trong `rc-ai/src/api.rs`: lỗi không chứa khóa; app chỉ in lỗi khởi động, dữ liệu xuất lấy từ cơ sở dữ liệu còn khóa nằm trong Keychain (đọc mã). Chưa merge: xem mục "Quyền riêng tư đang chờ merge" | Đo mạng app thật **lúc làm bài**; kết nối trễ hơn 10 giây; các điểm ở [privacy.md](privacy.md); test quét file xuất tìm khóa |
 | 6 | App ký, công chứng, cài và gỡ trên Mac thứ hai | **Còn thiếu** | Script đóng gói [chưa ký](../../packaging/README.md) | Tài khoản Apple Developer, ký, công chứng, thử trên máy thứ hai |
 | 7 | Ít nhất 4/5 học sinh tự làm xong một bài | **Còn thiếu** | Không có | Đồng ý của phụ huynh, buổi dùng thử |
 | 8 | Chủ dự án duyệt release trước khi merge | **Còn thiếu** | Không có | Duyệt sau khi đọc báo cáo bản cuối. Mã đã vào `main` trước bước này; `main` chưa phải bản phát hành |
+
+### Quyền riêng tư đang chờ merge
+
+Hai PR dưới đây **chưa merge** và CI còn đang chạy lúc viết, nên chưa tính là bằng chứng của `main`.
+
+- [PR #26](https://github.com/ZaMinVo/VietReadClue/pull/26) (`6ae437c`): app thật dựng từ `59f3a33`, mở và để yên hơn 5 phút,
+  không thấy kết nối bằng `nettop`/`lsof` (hai công cụ này bỏ sót kết nối ngắn); một lượt khác trong sandbox cấm mạng
+  và `fork` không bị giết. Đã soát câu chữ và các bước, **không đo lại**. Lúc làm bài, ôn, xem thống kê và khu người
+  lớn chưa đo.
+- [PR #27](https://github.com/ZaMinVo/VietReadClue/pull/27) (`5a6fc52`): test chờ thêm 10 giây để bắt kết nối trễ, nhập chữ, ảnh, PDF
+  qua nút trên giao diện (ảnh và PDF chỉ tới bản nháp), chạy tới lượt kiểm và lượt giải bằng engine giả. Cấy lệnh mạng
+  tạm thì test đỏ. Chưa gồm kéo thả tệp, PDF quét, báo lỗi câu hỏi, hủy việc, xóa bài, và không chạy CLI thật.
 
 ## Rủi ro còn mở
 
@@ -64,8 +77,8 @@ do có commit mới. Chưa dựng thử gói và chưa bấm thử app trong l�
 - Chưa có bản nào được phát hành (không có tag hay release trên GitHub), nên hiện không có người dùng để quay lui.
 - Mã: revert merge commit qua PR.
 - App: giữ bản trước kèm mã kiểm; trước khi nâng cấp, thoát app và sao lưu `~/Library/Application Support/ReadClue/`.
-  Quay lui thì cất dữ liệu hiện tại, khôi phục bản sao lưu, rồi thay app. Chưa thử giữa hai phiên bản. Hướng dẫn trên
-  `main` còn thiếu bước khôi phục; PR #24 bổ sung, chưa merge lúc viết.
+  Quay lui thì cất dữ liệu hiện tại, khôi phục bản sao lưu, rồi thay app; chưa có bản sao lưu thì dừng. Các bước ở
+  [packaging/README.md](../../packaging/README.md). Chưa thử giữa hai phiên bản app.
 - Dữ liệu: `user_version` hiện là 1; app từ chối cơ sở dữ liệu có mức cao hơn thay vì ghi đè.
 - Engine lỗi: dựng lại với cờ tắt engine tương ứng. Bản đã cài không tắt từ xa được, phải phát bản mới.
 - Câu hỏi kèm sẵn sai: phát bản mới; chưa kiểm việc thay bộ đã nằm trong máy người dùng.
@@ -84,9 +97,9 @@ Trước khi phát cần chỉ định người nhận báo lỗi và nhịp rà
 
 ## Để đổi kết luận
 
-- **Ready with conditions** (chỉ cho thử nội bộ, không có học sinh): CI xanh ở commit thử, kiểm tay đủ luồng, xong
-  các test quyền riêng tư còn thiếu.
+- **Ready with conditions** (chỉ cho thử nội bộ, không có học sinh): CI xanh ở commit thử, kiểm tay đủ luồng, PR #26
+  và #27 đã merge, và đo mạng app thật lúc làm bài không thấy kết nối.
 - **Ready**: đủ cả 8 điều kiện.
 
 [trace.md](trace.md) được đối chiếu ở `aac2ca6`, cũ hơn commit đo ở đây; một số mục "Còn thiếu" trong đó đã được làm
-sau và cần cập nhật. Mục bổ sung test quyền riêng tư thì chưa.
+sau và cần cập nhật. Mục bổ sung test quyền riêng tư đang chờ ở PR #27.
