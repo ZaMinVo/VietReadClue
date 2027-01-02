@@ -146,7 +146,7 @@ pub fn apply_theme(ctx: &egui::Context) {
         ..Default::default()
     };
     style.spacing.item_spacing = egui::vec2(8.0, 8.0);
-    style.spacing.button_padding = egui::vec2(12.0, 4.0);
+    style.spacing.button_padding = egui::vec2(12.0, 8.0);
     style.spacing.window_margin = egui::Margin::same(16);
 
     style.text_styles.insert(

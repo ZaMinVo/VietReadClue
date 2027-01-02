@@ -677,11 +677,19 @@ impl PracticeState {
                             .inner_margin(egui::Margin::symmetric(12, 8))
                             .show(ui, |ui| {
                                 ui.set_width(ui.available_width());
-                                ui.label(
-                                    RichText::new("Chọn lý do báo sai (chỉ lưu trên máy):")
-                                        .font(bold_font(14.0))
-                                        .color(WARN_TEXT),
-                                );
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label(
+                                        RichText::new("Chọn lý do báo sai (chỉ lưu trên máy):")
+                                            .font(bold_font(14.0))
+                                            .color(WARN_TEXT),
+                                    );
+                                    if ui.button("Gửi báo cáo").clicked() {
+                                        command = Some(Command::ReportQuestion {
+                                            id: question.id,
+                                            reason: self.report_reason,
+                                        });
+                                    }
+                                });
                                 for reason in [
                                     ReportReason::WrongAnswer,
                                     ReportReason::TwoAnswers,
@@ -694,12 +702,6 @@ impl PracticeState {
                                         reason,
                                         report_reason_label(reason),
                                     );
-                                }
-                                if ui.button("Gửi báo cáo").clicked() {
-                                    command = Some(Command::ReportQuestion {
-                                        id: question.id,
-                                        reason: self.report_reason,
-                                    });
                                 }
                             });
                     }

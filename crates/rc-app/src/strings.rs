@@ -34,50 +34,50 @@ pub fn error_message(kind: &ErrorKind) -> ErrorText {
         E::FileTooLarge { max_bytes } => {
             let max_mb = (*max_bytes as f64) / (1024.0 * 1024.0);
             ErrorText::new(
-                format!("Tệp quá lớn (tối đa {max_mb:.1} MB)."),
+                format!("Tệp quá lớn (tối đa {max_mb:.1} MB)"),
                 "Chọn tệp nhỏ hơn hoặc tách văn bản thành từng bài ngắn.",
             )
         }
         E::UnsupportedFile => ErrorText::new(
-            "Định dạng tệp chưa được hỗ trợ.",
+            "Định dạng tệp chưa được hỗ trợ",
             "Chọn tệp PDF, ảnh (PNG/JPG) hoặc dán trực tiếp văn bản.",
         ),
         E::CorruptFile => ErrorText::new(
-            "Không đọc được tệp vì tệp bị hỏng hoặc không đúng cấu trúc.",
+            "Không đọc được tệp vì tệp bị hỏng hoặc không đúng cấu trúc",
             "Kiểm tra lại tệp gốc hoặc dán nội dung văn bản vào ô nhập.",
         ),
         E::PdfHasNoText => ErrorText::new(
-            "Tệp PDF này không có lớp chữ để trích xuất.",
+            "Tệp PDF này không có lớp chữ để trích xuất",
             "Xuất trang PDF thành ảnh để nhận dạng chữ hoặc dán văn bản.",
         ),
         E::PdfLocked => ErrorText::new(
-            "Tệp PDF đang bị khóa bằng mật khẩu.",
+            "Tệp PDF đang bị khóa bằng mật khẩu",
             "Mở khóa tệp PDF trước rồi nhập lại vào VietReadClue.",
         ),
         E::NoTextFound => ErrorText::new(
-            "Không tìm thấy chữ trong tệp vừa chọn.",
+            "Không tìm thấy chữ trong tệp vừa chọn",
             "Thử ảnh rõ nét hơn, đủ sáng hoặc dán trực tiếp văn bản.",
         ),
         E::TextLength { words, min, max } => ErrorText::new(
-            format!("Độ dài bài ({words} từ) chưa nằm trong khoảng {min}–{max} từ."),
+            format!("Độ dài bài ({words} từ) chưa nằm trong khoảng {min}–{max} từ"),
             "Thêm hoặc cắt bớt nội dung để bài nằm đúng khoảng cho phép rồi lưu lại.",
         ),
         E::AdultRequired => ErrorText::new(
-            "Tính năng này chỉ dành cho khu người lớn.",
+            "Tính năng này chỉ dành cho khu người lớn",
             "Mở khu người lớn và xác nhận bạn từ 18 tuổi trở lên trước khi tiếp tục.",
         ),
         E::NotSignedIn => ErrorText::new(
-            "Chưa đăng nhập công cụ AI đã chọn.",
+            "Chưa đăng nhập công cụ AI đã chọn",
             "Vào khu người lớn để đăng nhập hoặc nhập khóa API rồi thử lại.",
         ),
         E::CliMissing => ErrorText::new(
-            "Chưa cài đặt công cụ AI trên máy này.",
+            "Chưa cài đặt công cụ AI trên máy này",
             "Cài đặt công cụ tương ứng hoặc chọn cách kết nối khác trong khu người lớn.",
         ),
         E::CliTooOld { found } => {
             let [major, minor, patch] = CLAUDE_MIN_VERSION;
             ErrorText::new(
-                format!("Claude Code đang cài ({found}) quá cũ."),
+                format!("Claude Code đang cài ({found}) quá cũ"),
                 format!(
                     "Cần bản {major}.{minor}.{patch} trở lên. Chạy `claude update` trong Terminal rồi mở lại khu người lớn để kiểm tra."
                 ),
@@ -85,20 +85,20 @@ pub fn error_message(kind: &ErrorKind) -> ErrorText {
         }
         E::CliUnmeasured { found } => ErrorText::new(
             if found.is_empty() {
-                "Không đọc được phiên bản công cụ AI đang cài nên chưa dùng được.".to_owned()
+                "Không đọc được phiên bản công cụ AI đang cài nên chưa dùng được".to_owned()
             } else {
-                format!("Phiên bản công cụ AI đang cài ({found}) chưa được kiểm an toàn.")
+                format!("Phiên bản công cụ AI đang cài ({found}) chưa được kiểm an toàn")
             },
             format!(
                 "Với Codex, app đã kiểm bản {CODEX_MEASURED_VERSION} (cài đúng bản đó). Với công cụ khác, cài phiên bản app đã kiểm hoặc chọn cách kết nối khác trong khu người lớn."
             ),
         ),
         E::ConsentRequired => ErrorText::new(
-            "Cần đồng ý điều khoản trước khi gửi bài cho AI.",
+            "Cần đồng ý điều khoản trước khi gửi bài cho AI",
             "Xem trước nội dung sẽ gửi và xác nhận đồng ý trong khu người lớn.",
         ),
         E::Offline => ErrorText::new(
-            "Không có kết nối mạng.",
+            "Không có kết nối mạng",
             "Kiểm tra mạng rồi thử lại, hoặc tiếp tục làm bài kèm sẵn offline.",
         ),
         E::RateLimited { retry_after_s } => {
@@ -106,77 +106,77 @@ pub fn error_message(kind: &ErrorKind) -> ErrorText {
                 Some(s) => format!("Đợi khoảng {s} giây rồi gửi lại yêu cầu."),
                 None => "Đợi một lúc rồi gửi lại yêu cầu.".to_owned(),
             };
-            ErrorText::new("Bạn đang gửi yêu cầu hơi nhanh.", next)
+            ErrorText::new("Bạn đang gửi yêu cầu hơi nhanh", next)
         }
         E::Refused => ErrorText::new(
-            "Dịch vụ AI từ chối xử lý yêu cầu này.",
+            "Dịch vụ AI từ chối xử lý yêu cầu này",
             "Kiểm tra nội dung bài đọc hoặc thử chọn công cụ AI khác.",
         ),
         E::TimedOut => ErrorText::new(
-            "Yêu cầu mất quá nhiều thời gian và đã dừng.",
+            "Yêu cầu mất quá nhiều thời gian và đã dừng",
             "Thử lại khi mạng ổn định hơn hoặc chọn bài đọc ngắn hơn.",
         ),
         E::BadModelOutput => ErrorText::new(
-            "Kết quả từ AI không đúng định dạng cần thiết.",
+            "Kết quả từ AI không đúng định dạng cần thiết",
             "Thử tạo lại câu hỏi một lần nữa.",
         ),
         E::NoUsableQuestions { dropped } => ErrorText::new(
-            format!("Chưa giữ được câu hỏi nào hợp lệ (đã loại {dropped} câu)."),
+            format!("Chưa giữ được câu hỏi nào hợp lệ (đã loại {dropped} câu)"),
             "Thử tạo lại hoặc chọn bài đọc có thông tin rõ ràng hơn.",
         ),
         E::Busy => ErrorText::new(
-            "Đang có một lượt tạo câu hỏi khác đang chạy.",
+            "Đang có một lượt tạo câu hỏi khác đang chạy",
             "Đợi lượt hiện tại xong hoặc bấm Hủy trước khi tạo lượt mới.",
         ),
         E::EngineCrashed => ErrorText::new(
-            "Công cụ AI dừng đột ngột.",
+            "Công cụ AI dừng đột ngột",
             "Thử lại yêu cầu. Nếu vẫn lặp lại, khởi động lại app.",
         ),
         E::NotInThisBuild => ErrorText::new(
-            "Tính năng này chưa có trong bản VietReadClue hiện tại.",
+            "Tính năng này chưa có trong bản VietReadClue hiện tại",
             "Dùng các bài kèm sẵn hoặc chọn công cụ khác đang sẵn sàng.",
         ),
         E::ModelMissing => ErrorText::new(
-            "Chưa có mô hình AI trên máy.",
+            "Chưa có mô hình AI trên máy",
             "Vào khu người lớn để tải mô hình hoặc dùng bộ câu hỏi kèm sẵn.",
         ),
         E::ChecksumMismatch => ErrorText::new(
-            "Tệp mô hình tải về không khớp mã kiểm tra an toàn.",
+            "Tệp mô hình tải về không khớp mã kiểm tra an toàn",
             "Xóa tệp lỗi và tải lại để đảm bảo an toàn.",
         ),
         E::DiskFull { need_bytes } => {
             let need_gb = (*need_bytes as f64) / (1024.0 * 1024.0 * 1024.0);
             ErrorText::new(
-                format!("Ổ đĩa không đủ chỗ trống (cần thêm khoảng {need_gb:.1} GB)."),
+                format!("Ổ đĩa không đủ chỗ trống (cần thêm khoảng {need_gb:.1} GB)"),
                 "Giải phóng bớt dung lượng trên máy rồi thử lại.",
             )
         }
         E::NotEnoughMemory => ErrorText::new(
-            "Máy không đủ bộ nhớ để chạy tác vụ này.",
+            "Máy không đủ bộ nhớ để chạy tác vụ này",
             "Đóng bớt các ứng dụng đang mở rồi thử lại.",
         ),
         E::SetVersionUnsupported { found } => ErrorText::new(
-            format!("Phiên bản tệp bộ câu hỏi ({found}) chưa được hỗ trợ."),
+            format!("Phiên bản tệp bộ câu hỏi ({found}) chưa được hỗ trợ"),
             "Cập nhật VietReadClue lên bản mới hơn hoặc xin lại tệp đúng định dạng.",
         ),
         E::SetInvalid => ErrorText::new(
-            "Tệp bộ câu hỏi không hợp lệ hoặc bị thiếu dữ liệu.",
+            "Tệp bộ câu hỏi không hợp lệ hoặc bị thiếu dữ liệu",
             "Kiểm tra lại tệp .readclue hoặc xuất lại từ khu người lớn.",
         ),
         E::NotAllApproved { pending } => ErrorText::new(
-            format!("Còn {pending} câu hỏi chưa được người lớn duyệt."),
+            format!("Còn {pending} câu hỏi chưa được người lớn duyệt"),
             "Vào khu người lớn để duyệt hết các câu chờ trước khi làm hoặc xuất.",
         ),
         E::NotFound => ErrorText::new(
-            "Không tìm thấy dữ liệu được yêu cầu.",
+            "Không tìm thấy dữ liệu được yêu cầu",
             "Tải lại danh sách bài đọc và thử lại.",
         ),
         E::PermissionDenied => ErrorText::new(
-            "Không có quyền truy cập tệp hoặc thư mục này.",
+            "Không có quyền truy cập tệp hoặc thư mục này",
             "Chọn vị trí lưu khác mà bạn có quyền ghi, ví dụ thư mục Tài liệu.",
         ),
         E::Storage => ErrorText::new(
-            "Không thể lưu hoặc đọc dữ liệu trên máy.",
+            "Không thể lưu hoặc đọc dữ liệu trên máy",
             "Kiểm tra dung lượng ổ đĩa và quyền truy cập rồi thử lại.",
         ),
     }
