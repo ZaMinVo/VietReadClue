@@ -7,8 +7,8 @@ Trạng thái: **đạt** (mã và test tự động phủ yêu cầu), **đạt
 
 | Trạng thái | Số yêu cầu |
 | --- | --- |
-| đạt | 27 |
-| đạt một phần | 1 |
+| đạt | 26 |
+| đạt một phần | 2 |
 | thiếu | 0 |
 | hoãn theo ADR | 2 |
 | cần người | 2 |
@@ -32,7 +32,7 @@ Các test dùng CLI giả, máy chủ giả và kho khóa giả. Chưa thử đ�
 | Yêu cầu | Trạng thái | Bằng chứng |
 | --- | --- | --- |
 | Chỉ trong khu người lớn | đạt | `rc-fake/tests/fake.rs:111 adult_area_and_consent_are_required`; `rc-service/tests/review.rs:195` (rời khu người lớn thì hủy) |
-| Không giữ thông tin đăng nhập của CLI | đạt | `rc-ai/tests/auth.rs:97 auth_sign_in_runs_vendor_login_in_terminal_and_waits_for_status`; `rc-app/tests/pr_def_and_fixes.rs:629 cli_not_installed_shows_install_instructions`; `rc-ai/tests/cli.rs:351` (quá hạn khi hỏi trạng thái) |
+| Không giữ thông tin đăng nhập của CLI | đạt một phần | `rc-ai/tests/auth.rs:97 auth_sign_in_runs_vendor_login_in_terminal_and_waits_for_status`; `rc-app/tests/pr_def_and_fixes.rs:629 cli_not_installed_shows_install_instructions`; thiếu test cho kịch bản CLI không trả lời thì trạng thái ghi "Chưa rõ" |
 | Đồng ý trước khi gửi | đạt | `rc-app/tests/adult.rs:99 adult_never_sends_generate_quiz_without_consent`, `:212`; `rc-service/tests/review.rs:200` (rút đồng ý thì hủy); `rc-service/tests/service.rs:306` |
 | Chỉ gửi bài đã che số | đạt | `rc-ai/tests/mask.rs:57-253`; `rc-ai/tests/pipeline.rs:214`, `:227`; `rc-service/tests/preview.rs:9` |
 | Khóa API trong kho khóa | đạt | mã `rc-ai/src/secrets.rs`; `rc-service/tests/system.rs:11 api_key_engine_follows_the_stored_key`; `rc-app/tests/pr_def_and_fixes.rs:429` (khóa bị từ chối), `:465`, `:513` (xóa khóa); `rc-contract/tests/contract.rs:29` |
