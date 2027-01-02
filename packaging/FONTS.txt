@@ -7,3 +7,7 @@ egui-icons (tập con của         MIT                            LICENSE-egui-
 emoji-icon-font)
 
 Ba phông sau là phông mặc định của egui, lấy từ crate epaint_default_fonts 0.38.1.
+
+Bản quyền Ubuntu Light (nguyên văn mục copyright trong bảng "name" của Ubuntu-Light.ttf,
+crate epaint_default_fonts 0.38.1; UFL.txt của crate không có dòng này):
+Copyright 2011 Canonical Ltd.  Licensed under the Ubuntu Font Licence 1.0
