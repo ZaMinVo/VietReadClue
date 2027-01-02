@@ -76,16 +76,16 @@ fn a_reviewed_set_can_be_imported_and_finished_on_the_real_core() {
     wait_for(&mut app, "Trạng thái:");
     app.state_mut().adult.import_set_path = set.to_str().unwrap().to_owned();
     click(&mut app, "Nhập tệp .readclue");
-    wait_for(&mut app, "Đã nhập bộ câu hỏi: Vườn rau của ông.");
+    wait_for(&mut app, "Đã nhập bộ câu hỏi: Vườn rau của ông");
     shot(&mut app, "01-nhap-bo.png");
 
     app.state_mut().active_tab = Tab::Practice;
     click(&mut app, "Bắt đầu làm bài: Vườn rau của ông");
     // Câu giữa cố ý trả lời sai để thấy lõi chấm thật.
     let picks = [
-        ("Tưới rau", "Chính xác!"),
-        ("Ngọn cây", "Chưa đúng."),
-        ("Rơm", "Chính xác!"),
+        ("Tưới rau", "Chính xác"),
+        ("Ngọn cây", "Chưa đúng"),
+        ("Rơm", "Chính xác"),
     ];
     for (i, (pick, verdict)) in picks.into_iter().enumerate() {
         wait_for(&mut app, &format!("Câu {}/3", i + 1));

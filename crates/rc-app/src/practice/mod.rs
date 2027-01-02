@@ -10,9 +10,10 @@ use rc_contract::{
 
 use crate::strings::{AI_GENERATED_LABEL, level_label, report_reason_label, set_origin_label};
 use crate::theme::{
-    ACCENT, ACCENT_SOFT, BG_CARD, BORDER_SUBTLE, ERR_BG, ERR_TEXT, EVIDENCE_BG, EVIDENCE_TEXT,
-    EVIDENCE_UNDERLINE, OK_BG, OK_TEXT, PASSAGE_FONT_SIZE, PASSAGE_LINE_HEIGHT, TEXT_MUTED,
-    TEXT_PRIMARY, WARN_BG, WARN_TEXT, bold_font,
+    ACCENT, ACCENT_SOFT, BG_CARD, BG_PAPER, BORDER_SUBTLE, CARD_RADIUS, ERR_BG, ERR_TEXT,
+    EVIDENCE_BG, EVIDENCE_TEXT, EVIDENCE_UNDERLINE, INNER_RADIUS, OK_BG, OK_TEXT,
+    PASSAGE_FONT_SIZE, PASSAGE_LINE_HEIGHT, RULE_SUBTLE, TAG_RADIUS, TEXT_MUTED, TEXT_PRIMARY,
+    TEXT_SECONDARY, WARN_BG, WARN_TEXT, bold_font,
 };
 
 /// Một đoạn văn bản sau khi cắt theo các `Span` căn cứ.
@@ -212,19 +213,22 @@ impl PracticeState {
     fn show_set_list(&mut self, ui: &mut Ui) -> PracticeAction {
         let mut action = PracticeAction::None;
 
-        ui.horizontal_wrapped(|ui| {
+        ui.horizontal(|ui| {
             ui.heading("Chọn bài đọc hiểu");
-            ui.add_space(8.0);
-            if ui.button("Tải lại danh sách").clicked() {
-                self.loading_sets = true;
-                action = PracticeAction::Send(Command::ListSets);
-            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button("Tải lại danh sách").clicked() {
+                    self.loading_sets = true;
+                    action = PracticeAction::Send(Command::ListSets);
+                }
+            });
         });
+        ui.add_space(4.0);
         ui.label(
-            RichText::new("Đọc hiểu offline — không cần mạng hay tài khoản học sinh.")
+            RichText::new("Đọc hiểu offline, không cần mạng hay tài khoản học sinh")
+                .size(14.0)
                 .color(TEXT_MUTED),
         );
-        ui.add_space(12.0);
+        ui.add_space(16.0);
 
         if self.loading_sets && self.sets.is_empty() {
             ui.label(RichText::new("Đang tải danh sách bài đọc…").color(TEXT_MUTED));
@@ -235,15 +239,16 @@ impl PracticeState {
             egui::Frame::group(ui.style())
                 .fill(BG_CARD)
                 .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-                .corner_radius(8)
+                .corner_radius(CARD_RADIUS)
+                .inner_margin(egui::Margin::same(16))
                 .show(ui, |ui| {
                     ui.label(
-                        RichText::new("Chưa có bộ câu hỏi nào sẵn sàng.")
+                        RichText::new("Chưa có bộ câu hỏi nào sẵn sàng")
                             .font(bold_font(16.0)),
                     );
                     ui.label(
                         RichText::new(
-                            "Bạn có thể bấm \"Tải lại danh sách\" hoặc nhờ người lớn nhập bài ở mục Nhập bài.",
+                            "Bạn có thể bấm \"Tải lại danh sách\" hoặc nhờ người lớn nhập bài ở mục Nhập bài",
                         )
                         .color(TEXT_MUTED),
                     );
@@ -255,17 +260,28 @@ impl PracticeState {
             .id_salt("practice_set_list")
             .show(ui, |ui| {
                 for set in &self.sets {
-                    egui::Frame::NONE
-                        .fill(BG_CARD)
+                    let card_resp = egui::Frame::NONE
+                        .fill(BG_PAPER)
                         .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-                        .corner_radius(8)
-                        .inner_margin(egui::Margin::same(14))
+                        .corner_radius(CARD_RADIUS)
+                        .shadow(egui::Shadow {
+                            offset: [0, 2],
+                            blur: 8,
+                            spread: 0,
+                            color: Color32::from_black_alpha(10),
+                        })
+                        .inner_margin(egui::Margin {
+                            left: 24,
+                            right: 20,
+                            top: 20,
+                            bottom: 20,
+                        })
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
                             ui.horizontal_wrapped(|ui| {
                                 ui.label(
                                     RichText::new(&set.title)
-                                        .font(bold_font(17.0))
+                                        .font(bold_font(18.0))
                                         .color(TEXT_PRIMARY),
                                 );
                                 origin_badge(ui, set.origin, set.ai_generated);
@@ -273,9 +289,10 @@ impl PracticeState {
                             ui.add_space(4.0);
                             ui.label(
                                 RichText::new(format!("{} câu hỏi", set.questions))
+                                    .size(13.0)
                                     .color(TEXT_MUTED),
                             );
-                            ui.add_space(8.0);
+                            ui.add_space(12.0);
                             let btn_label = format!("Bắt đầu làm bài: {}", set.title);
                             if ui
                                 .add(
@@ -291,7 +308,14 @@ impl PracticeState {
                                     PracticeAction::Send(Command::StartPractice { set: set.id });
                             }
                         });
-                    ui.add_space(10.0);
+                    // Gáy sách chàm mảnh bên trái thẻ bài đọc
+                    let rect = card_resp.response.rect;
+                    let spine = egui::Rect::from_min_max(
+                        egui::pos2(rect.left(), rect.top() + 8.0),
+                        egui::pos2(rect.left() + 4.0, rect.bottom() - 8.0),
+                    );
+                    ui.painter().rect_filled(spine, 2.0, ACCENT);
+                    ui.add_space(12.0);
                 }
             });
 
@@ -308,7 +332,7 @@ impl PracticeState {
 
         let total = session.questions.len();
         if total == 0 {
-            ui.label("Bộ này chưa có câu hỏi nào.");
+            ui.label("Bộ này chưa có câu hỏi nào");
             if ui.button("Quay lại danh sách bài").clicked() {
                 self.view = PracticeView::SetList;
             }
@@ -320,20 +344,54 @@ impl PracticeState {
         let answer = self.first_answers.get(&question.id).cloned();
 
         // Thanh điều hướng phiên làm bài
-        ui.horizontal_wrapped(|ui| {
-            if ui.button("< Danh sách bài").clicked() {
+        if ui.available_width() >= 560.0 {
+            ui.horizontal_wrapped(|ui| {
+                if ui.button("< Danh sách bài").clicked() {
+                    self.view = PracticeView::SetList;
+                    return;
+                }
+                ui.separator();
+                ui.label(
+                    RichText::new(format!("Câu {}/{total}", idx + 1))
+                        .font(bold_font(15.0))
+                        .color(TEXT_PRIMARY),
+                );
+                let progress_ratio = ((idx + 1) as f32 / total as f32).clamp(0.0, 1.0);
+                let (bar_rect, _) =
+                    ui.allocate_exact_size(egui::vec2(56.0, 6.0), egui::Sense::hover());
+                ui.painter().rect_filled(bar_rect, 3.0, ACCENT_SOFT);
+                let fill_rect = egui::Rect::from_min_size(
+                    bar_rect.min,
+                    egui::vec2(bar_rect.width() * progress_ratio, bar_rect.height()),
+                );
+                ui.painter().rect_filled(fill_rect, 3.0, ACCENT);
+                badge(ui, level_label(question.level), ACCENT_SOFT, ACCENT);
+                origin_badge(ui, question.origin, question.ai_generated);
+            });
+        } else {
+            let mut back_clicked = false;
+            ui.horizontal_wrapped(|ui| {
+                if ui.button("< Danh sách bài").clicked() {
+                    back_clicked = true;
+                    return;
+                }
+                ui.separator();
+                ui.label(
+                    RichText::new(format!("Câu {}/{total}", idx + 1))
+                        .font(bold_font(15.0))
+                        .color(TEXT_PRIMARY),
+                );
+            });
+            if back_clicked {
                 self.view = PracticeView::SetList;
-                return;
+                return action;
             }
-            ui.separator();
-            ui.label(
-                RichText::new(format!("Câu {}/{total}", idx + 1))
-                    .font(bold_font(15.0))
-                    .color(TEXT_PRIMARY),
-            );
-            badge(ui, level_label(question.level), ACCENT_SOFT, ACCENT);
-            origin_badge(ui, question.origin, question.ai_generated);
-        });
+            ui.add_space(4.0);
+            ui.horizontal_wrapped(|ui| {
+                badge(ui, level_label(question.level), ACCENT_SOFT, ACCENT);
+                origin_badge(ui, question.origin, question.ai_generated);
+            });
+        }
         ui.add_space(8.0);
 
         let evidence_spans = answer
@@ -344,10 +402,12 @@ impl PracticeState {
 
         let is_wide = ui.available_width() >= 780.0;
         if is_wide {
-            let half = (ui.available_width() - 16.0) * 0.5;
+            let total_w = (ui.available_width() - 16.0).max(400.0);
+            let passage_w = total_w * 0.58;
+            let question_w = total_w - passage_w;
             ui.horizontal_top(|ui| {
                 ui.allocate_ui_with_layout(
-                    egui::vec2(half, ui.available_height()),
+                    egui::vec2(passage_w, ui.available_height()),
                     egui::Layout::top_down(egui::Align::Min),
                     |ui| {
                         if self.show_passage_panel(
@@ -355,6 +415,7 @@ impl PracticeState {
                             evidence_spans,
                             answer.is_some(),
                             should_scroll,
+                            false,
                         ) {
                             self.pending_scroll_to_evidence = None;
                         }
@@ -362,14 +423,22 @@ impl PracticeState {
                 );
                 ui.add_space(16.0);
                 ui.allocate_ui_with_layout(
-                    egui::vec2(half, ui.available_height()),
+                    egui::vec2(question_w, ui.available_height()),
                     egui::Layout::top_down(egui::Align::Min),
                     |ui| {
-                        if let Some(cmd) =
-                            self.show_question_panel(ui, &session, idx, &question, answer.as_ref())
-                        {
-                            action = PracticeAction::Send(cmd);
-                        }
+                        ScrollArea::vertical()
+                            .id_salt("practice_question_scroll")
+                            .show(ui, |ui| {
+                                if let Some(cmd) = self.show_question_panel(
+                                    ui,
+                                    &session,
+                                    idx,
+                                    &question,
+                                    answer.as_ref(),
+                                ) {
+                                    action = PracticeAction::Send(cmd);
+                                }
+                            });
                     },
                 );
             });
@@ -378,7 +447,13 @@ impl PracticeState {
                 .id_salt("practice_narrow_scroll")
                 .show(ui, |ui| {
                     let passage_resp = ui.scope(|ui| {
-                        self.show_passage_panel(ui, evidence_spans, answer.is_some(), should_scroll)
+                        self.show_passage_panel(
+                            ui,
+                            evidence_spans,
+                            answer.is_some(),
+                            should_scroll,
+                            true,
+                        )
                     });
                     if passage_resp.inner {
                         self.pending_scroll_to_evidence = None;
@@ -403,13 +478,27 @@ impl PracticeState {
         spans: &[Span],
         show_evidence: bool,
         scroll_to_evidence: bool,
+        is_stacked: bool,
     ) -> bool {
         let mut did_scroll = false;
-        egui::Frame::NONE
-            .fill(BG_CARD)
+        let pad_x = if ui.available_width() < 520.0 { 16 } else { 24 };
+        let pad_y = if is_stacked { 16 } else { 24 };
+        let frame_resp = egui::Frame::NONE
+            .fill(BG_PAPER)
             .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-            .corner_radius(8)
-            .inner_margin(egui::Margin::same(14))
+            .corner_radius(CARD_RADIUS)
+            .shadow(egui::Shadow {
+                offset: [0, 2],
+                blur: 10,
+                spread: 0,
+                color: Color32::from_black_alpha(12),
+            })
+            .inner_margin(egui::Margin {
+                left: pad_x,
+                right: 16,
+                top: pad_y,
+                bottom: pad_y,
+            })
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 let Some(doc) = &self.document else {
@@ -419,23 +508,30 @@ impl PracticeState {
 
                 ui.label(
                     RichText::new(&doc.title)
-                        .font(bold_font(18.0))
+                        .font(bold_font(20.0))
                         .color(TEXT_PRIMARY),
                 );
                 if show_evidence && !spans.is_empty() {
+                    ui.add_space(4.0);
                     ui.label(
                         RichText::new(
-                            "Phần tô nền bạc hà và gạch chân chàm là căn cứ cho câu hỏi hiện tại.",
+                            "Phần tô nền bạc hà và gạch chân chàm là căn cứ cho câu hỏi hiện tại",
                         )
                         .small()
                         .color(TEXT_MUTED),
                     );
                 }
                 ui.add_space(8.0);
+                let (rule_rect, _) = ui.allocate_exact_size(
+                    egui::vec2(ui.available_width(), 1.0),
+                    egui::Sense::hover(),
+                );
+                ui.painter().rect_filled(rule_rect, 0.0, RULE_SUBTLE);
+                ui.add_space(if is_stacked { 8.0 } else { 12.0 });
 
                 let segments = highlight_spans(&doc.text, spans);
                 let mut job = egui::text::LayoutJob::default();
-                job.wrap.max_width = ui.available_width();
+                job.wrap.max_width = (ui.available_width() - 16.0).max(120.0);
 
                 let base_fmt = TextFormat {
                     font_id: egui::FontId::proportional(PASSAGE_FONT_SIZE),
@@ -476,7 +572,7 @@ impl PracticeState {
 
                 let scroll_output = ScrollArea::vertical()
                     .id_salt("passage_body_scroll")
-                    .max_height(460.0)
+                    .max_height(if is_stacked { 380.0 } else { 460.0 })
                     .show(ui, |ui| {
                         let resp = ui.label(galley);
                         if scroll_to_evidence && let Some(local_rect) = highlight_local_rect {
@@ -487,6 +583,13 @@ impl PracticeState {
                     });
                 self.last_passage_scroll_y = scroll_output.state.clamped_offset().y;
             });
+        // Dải đánh dấu trang chàm mảnh ở mép trên trang sách
+        let prect = frame_resp.response.rect;
+        let bookmark = egui::Rect::from_min_max(
+            egui::pos2(prect.left() + 12.0, prect.top()),
+            egui::pos2(prect.right() - 12.0, prect.top() + 3.0),
+        );
+        ui.painter().rect_filled(bookmark, 1.5, ACCENT);
         did_scroll
     }
 
@@ -503,8 +606,8 @@ impl PracticeState {
         egui::Frame::NONE
             .fill(BG_CARD)
             .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-            .corner_radius(8)
-            .inner_margin(egui::Margin::same(14))
+            .corner_radius(CARD_RADIUS)
+            .inner_margin(egui::Margin::same(16))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.label(
@@ -512,7 +615,7 @@ impl PracticeState {
                         .font(bold_font(17.0))
                         .color(TEXT_PRIMARY),
                 );
-                ui.add_space(10.0);
+                ui.add_space(12.0);
 
                 let locked = answer.is_some() || self.submitting_answer;
                 for (opt_idx, opt) in question.options.iter().enumerate() {
@@ -553,9 +656,9 @@ impl PracticeState {
                     }
                 } else if let Some(result) = answer {
                     let (bg, fg, heading) = if result.correct {
-                        (OK_BG, OK_TEXT, "Chính xác!")
+                        (OK_BG, OK_TEXT, "Chính xác")
                     } else {
-                        (ERR_BG, ERR_TEXT, "Chưa đúng.")
+                        (ERR_BG, ERR_TEXT, "Chưa đúng")
                     };
 
                     let correct_text = question
@@ -568,11 +671,11 @@ impl PracticeState {
 
                     egui::Frame::NONE
                         .fill(bg)
-                        .corner_radius(6)
-                        .inner_margin(egui::Margin::same(10))
+                        .corner_radius(INNER_RADIUS)
+                        .inner_margin(egui::Margin::symmetric(12, 8))
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
-                            ui.label(RichText::new(heading).font(bold_font(16.0)).color(fg));
+                            ui.label(RichText::new(heading).font(bold_font(15.0)).color(fg));
                             if !result.correct && !correct_text.is_empty() {
                                 ui.label(
                                     RichText::new(format!("Đáp án đúng: {correct_text}")).color(fg),
@@ -595,28 +698,44 @@ impl PracticeState {
                             ui.label(
                                 RichText::new("Căn cứ trong bài:")
                                     .font(bold_font(14.0))
-                                    .color(TEXT_PRIMARY),
+                                    .color(TEXT_SECONDARY),
                             );
+                            ui.add_space(4.0);
                             for quote in quotes {
                                 let resp = egui::Frame::NONE
                                     .fill(EVIDENCE_BG)
-                                    .corner_radius(6)
-                                    .inner_margin(egui::Margin::same(8))
+                                    .corner_radius(egui::CornerRadius {
+                                        nw: INNER_RADIUS,
+                                        ne: INNER_RADIUS,
+                                        sw: 2,
+                                        se: 2,
+                                    })
+                                    .inner_margin(egui::Margin {
+                                        left: 16,
+                                        right: 12,
+                                        top: 8,
+                                        bottom: 8,
+                                    })
                                     .show(ui, |ui| {
                                         ui.set_width(ui.available_width());
                                         ui.label(RichText::new(quote).color(EVIDENCE_TEXT));
                                     });
                                 let rect = resp.response.rect;
+                                ui.painter().vline(
+                                    rect.left() + 1.5,
+                                    rect.top() + 2.0..=rect.bottom(),
+                                    Stroke::new(3.0, EVIDENCE_UNDERLINE),
+                                );
                                 ui.painter().hline(
-                                    rect.left() + 4.0..=rect.right() - 4.0,
-                                    rect.bottom() - 1.5,
-                                    Stroke::new(2.5, EVIDENCE_UNDERLINE),
+                                    rect.left()..=rect.right(),
+                                    rect.bottom() - 1.0,
+                                    Stroke::new(2.0, EVIDENCE_UNDERLINE),
                                 );
                             }
                         }
                     }
 
-                    ui.add_space(10.0);
+                    ui.add_space(8.0);
                     let total = session.questions.len();
                     ui.horizontal_wrapped(|ui| {
                         let next_label = if idx + 1 < total {
@@ -656,17 +775,17 @@ impl PracticeState {
                     });
 
                     if self.report_saved_for == Some(question.id) {
-                        ui.add_space(6.0);
+                        ui.add_space(8.0);
                         ui.label(
-                            RichText::new("Đã lưu báo cáo trên máy (không gửi ra ngoài).")
+                            RichText::new("Đã lưu báo cáo trên máy (không gửi ra ngoài)")
                                 .color(OK_TEXT),
                         );
                     } else if self.reporting {
                         ui.add_space(8.0);
                         egui::Frame::NONE
                             .fill(WARN_BG)
-                            .corner_radius(6)
-                            .inner_margin(egui::Margin::same(10))
+                            .corner_radius(INNER_RADIUS)
+                            .inner_margin(egui::Margin::symmetric(12, 8))
                             .show(ui, |ui| {
                                 ui.set_width(ui.available_width());
                                 ui.label(
@@ -713,7 +832,7 @@ impl PracticeState {
         egui::Frame::NONE
             .fill(BG_CARD)
             .stroke(Stroke::new(1.0, BORDER_SUBTLE))
-            .corner_radius(8)
+            .corner_radius(CARD_RADIUS)
             .inner_margin(egui::Margin::same(20))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width().min(560.0));
@@ -727,7 +846,7 @@ impl PracticeState {
                 if let Some(level) = self.last_level_after {
                     ui.label(format!("Mức hiện tại: {}", level_label(level)));
                 }
-                ui.add_space(14.0);
+                ui.add_space(16.0);
                 ui.horizontal_wrapped(|ui| {
                     if ui
                         .add(
@@ -757,10 +876,13 @@ impl PracticeState {
 fn badge(ui: &mut Ui, text: &str, bg: Color32, fg: Color32) {
     egui::Frame::NONE
         .fill(bg)
-        .corner_radius(4)
-        .inner_margin(egui::Margin::symmetric(7, 3))
+        .corner_radius(TAG_RADIUS)
+        .inner_margin(egui::Margin::symmetric(8, 4))
         .show(ui, |ui| {
-            ui.label(RichText::new(text).small().color(fg));
+            ui.add(
+                egui::Label::new(RichText::new(text).small().color(fg))
+                    .wrap_mode(egui::TextWrapMode::Extend),
+            );
         });
 }
 

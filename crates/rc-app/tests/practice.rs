@@ -80,7 +80,7 @@ fn practice_does_not_leak_answer_before_submit_and_completes_by_keyboard() {
 
     assert!(harness.query_by_label_contains("Câu 1/5").is_some());
     assert!(
-        harness.query_by_label_contains("Chính xác!").is_none()
+        harness.query_by_label_contains("Chính xác").is_none()
             && harness.query_by_label_contains("Chưa đúng").is_none(),
         "trước khi trả lời không được hiện đúng/sai"
     );
@@ -106,7 +106,7 @@ fn practice_does_not_leak_answer_before_submit_and_completes_by_keyboard() {
         harness.run();
 
         // Must show verdict + explanation + evidence label
-        let has_verdict = harness.query_by_label_contains("Chính xác!").is_some()
+        let has_verdict = harness.query_by_label_contains("Chính xác").is_some()
             || harness.query_by_label_contains("Chưa đúng").is_some();
         assert!(has_verdict, "phải hiện kết quả sau khi trả lời câu {idx}");
         assert!(
@@ -159,6 +159,8 @@ fn practice_report_question_saves_locally_and_shows_confirmation() {
     harness.run();
     harness.get_by_label_contains("Có hai đáp án đúng").click();
     harness.run();
+    harness.get_by_label("Gửi báo cáo").scroll_to_me();
+    harness.run_steps(3);
     harness.get_by_label("Gửi báo cáo").click();
     harness.run();
 
