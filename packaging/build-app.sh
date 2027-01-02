@@ -11,7 +11,11 @@ version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)"
 # có thể đưa file vừa dựng đi nơi khác, khiến bước chép lấy nhầm file cũ.
 host="$(rustc -vV | sed -n 's/^host: //p')"
 [ -n "$host" ] || { echo "không đọc được đích của rustc" >&2; exit 1; }
-cargo build --release --locked -p rc-main --target "$host" --target-dir "$root/target"
+# Giữ lại thông điệp của cargo để biết crate phông nằm ở đâu; lỗi biên dịch vẫn hiện trên stderr.
+messages="$(mktemp)"
+trap 'rm -f "$messages"' EXIT
+cargo build --release --locked -p rc-main --target "$host" --target-dir "$root/target" \
+  --message-format=json-render-diagnostics > "$messages"
 
 out="$root/target/package"
 app="$out/VietReadClue.app"
@@ -23,9 +27,8 @@ cp "$root/target/$host/release/rc-main" "$app/Contents/MacOS/VietReadClue"
 cp "$root/crates/rc-app/assets/fonts/OFL.txt" "$app/Contents/Resources/OFL-BeVietnamPro.txt"
 # Phông mặc định của egui cũng nằm trong file chạy. Khi đổi phiên bản crate thì soát lại danh sách phông
 # trong packaging/FONTS.txt rồi mới sửa số phiên bản ở đây.
-fonts="$(cargo metadata --offline --locked --format-version 1 --filter-platform "$host" |
-  grep -o '"manifest_path":"[^"]*/epaint_default_fonts-0\.38\.1/Cargo\.toml"' | cut -d'"' -f4)" ||
-  { echo "không thấy epaint_default_fonts 0.38.1 để lấy giấy phép phông" >&2; exit 1; }
+fonts="$(grep -o '"manifest_path":"[^"]*/epaint_default_fonts-0\.38\.1/Cargo\.toml"' "$messages" | cut -d'"' -f4 | sort -u)" ||
+  { echo "bản build không dùng epaint_default_fonts 0.38.1: soát lại danh sách phông" >&2; exit 1; }
 fonts="${fonts%/Cargo.toml}/fonts"
 cp "$fonts/Hack-Regular.txt" "$app/Contents/Resources/LICENSE-Hack.txt"
 cp "$fonts/UFL.txt" "$app/Contents/Resources/LICENSE-Ubuntu-Light-UFL.txt"

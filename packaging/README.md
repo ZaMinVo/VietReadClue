@@ -41,6 +41,8 @@ Khóa API nằm trong Keychain, không nằm trong bản sao này.
 
 ## Quay lui
 
+Chưa có bản sao lưu tạo trước khi nâng cấp thì **dừng ở đây, không làm bước 2**: app sẽ mở ra trống.
+
 1. Thoát app.
 2. Cất dữ liệu hiện tại sang chỗ khác (đổi tên, không xóa):
 
